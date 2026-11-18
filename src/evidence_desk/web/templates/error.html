@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ status_code }} · {{ app_name }}{% endblock %}
+{% block content %}
+  <section class="auth-panel">
+    <h1>{{ message }}</h1>
+    <p class="muted">Request failed ({{ status_code }})</p>
+    <p><a class="button button-ghost" href="/">Return home</a></p>
+  </section>
+{% endblock %}
