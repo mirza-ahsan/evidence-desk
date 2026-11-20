@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}New case · {{ app_name }}{% endblock %}
+{% block content %}
+  <div class="case-workspace">
+    <nav class="case-path" aria-label="Breadcrumb">
+      <a href="{{ url_for('case_list').path }}">All cases</a>
+    </nav>
+    <header class="page-heading"><h1>New case</h1></header>
+    {% include 'cases/form.html' %}
+  </div>
+{% endblock %}

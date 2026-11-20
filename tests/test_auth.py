@@ -49,7 +49,7 @@ def test_admin_login_and_session(
 
     home = client.get("/")
     assert home.status_code == 200
-    assert "Audit log" in home.text
+    assert "New case" in home.text
 
     me = client.get("/api/me")
     assert me.status_code == 200
