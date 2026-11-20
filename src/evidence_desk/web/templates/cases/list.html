@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Cases · {{ app_name }}{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', path='case-form.js') }}" defer></script>
+{% endblock %}
+{% block content %}
+  <div class="case-workspace">
+    <header class="page-heading workspace-heading">
+      <h1>Cases</h1>
+      <a id="new-case" class="button" href="{{ url_for('case_new').path }}">New case</a>
+    </header>
+
+    {% if cases %}
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Case register">
+        <table class="case-table" aria-label="Your cases">
+          <thead>
+            <tr>
+              <th scope="col">Case</th>
+              <th scope="col">Status</th>
+              <th scope="col">Created (UTC)</th>
+              <th scope="col">Manifests</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for case in cases %}
+              <tr>
+                <td>
+                  <a href="{{ url_for('case_detail', case_number=case.case_number).path }}">
+                    {{ case.title }}
+                  </a>
+                </td>
+                <td><span class="case-status case-status-{{ case.status }}">{{ case.status | capitalize }}</span></td>
+                <td><time datetime="{{ case.created_at }}">{{ case.created_at[:10] }}</time></td>
+                <td>{{ case.manifest_count }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="muted">No cases yet.</p>
+    {% endif %}
+    <dialog id="new-case-dialog" class="audit-dialog" aria-labelledby="new-case-title"
+            {% if error %}data-reopen{% endif %}>
+      <div class="dialog-heading">
+        <h2 id="new-case-title">New case</h2>
+        <form method="dialog">
+          <button type="submit" class="button button-quiet">Close</button>
+        </form>
+      </div>
+      {% with modal=true %}{% include 'cases/form.html' %}{% endwith %}
+    </dialog>
+  </div>
+{% endblock %}
