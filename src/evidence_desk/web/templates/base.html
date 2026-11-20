@@ -21,6 +21,8 @@
         </a>
         <nav class="site-nav" aria-label="Primary">
           {% if current_user %}
+            <a href="{{ url_for('case_list').path }}"
+               {% if request.url.path == '/' or request.url.path.startswith('/cases') %}aria-current="page"{% endif %}>Cases</a>
             {% if current_user.role == "admin" %}
               <a href="/admin/audit" {% if request.url.path == '/admin/audit' %}aria-current="page"{% endif %}>Audit log</a>
             {% endif %}

@@ -17,9 +17,12 @@ from evidence_desk.api.deps import (
     require_user,
 )
 from evidence_desk.core.config import Settings
+from evidence_desk.core.errors import AppError, NotFoundError
 from evidence_desk.db.database import Database
 from evidence_desk.repositories.audit import AuditRepository
+from evidence_desk.repositories.cases import find_case, list_cases
 from evidence_desk.services.auth import AuthService, AuthUser
+from evidence_desk.services.cases import create_case
 from evidence_desk.web.templating import render
 
 router = APIRouter(include_in_schema=False)
@@ -29,10 +32,11 @@ router = APIRouter(include_in_schema=False)
 def home(
     request: Request,
     user: Annotated[AuthUser | None, Depends(get_current_user)],
+    database: Annotated[Database, Depends(get_database)],
 ) -> HTMLResponse:
     if user is None:
         return render(request, "index.html")
-    return render(request, "index.html")
+    return case_list(request, user, database)
 
 
 @router.get("/login", response_class=HTMLResponse, response_model=None)
@@ -110,3 +114,62 @@ def admin_audit(
     with database.connect() as connection:
         events = AuditRepository().list_recent(connection, limit=200)
     return render(request, "admin/audit.html", {"events": events})
+
+
+@router.get("/cases", response_class=HTMLResponse)
+def case_list(
+    request: Request,
+    user: Annotated[AuthUser, Depends(require_user)],
+    database: Annotated[Database, Depends(get_database)],
+) -> HTMLResponse:
+    with database.connect() as connection:
+        cases = list_cases(connection, user.id)
+    return render(request, "cases/list.html", {"cases": cases})
+
+
+@router.get("/cases/new", response_class=HTMLResponse)
+def case_new(
+    request: Request,
+    _user: Annotated[AuthUser, Depends(require_user)],
+) -> HTMLResponse:
+    return render(request, "cases/new.html")
+
+
+@router.post("/cases", response_model=None)
+def case_create(
+    request: Request,
+    user: Annotated[AuthUser, Depends(require_user)],
+    _csrf: Annotated[None, Depends(require_csrf)],
+    database: Annotated[Database, Depends(get_database)],
+    title: Annotated[str, Form()] = "",
+    modal: Annotated[bool, Form()] = False,
+) -> HTMLResponse | RedirectResponse:
+    try:
+        number = create_case(
+            database, user, title, str(getattr(request.state, "request_id", "unknown"))
+        )
+    except AppError as exc:
+        with database.connect() as connection:
+            cases = list_cases(connection, user.id)
+        return render(
+            request,
+            "cases/list.html" if modal else "cases/new.html",
+            {"cases": cases, "title": title, "error": exc.message},
+            status_code=exc.status_code,
+        )
+    location = request.url_for("case_detail", case_number=number).path
+    return RedirectResponse(location, status_code=303)
+
+
+@router.get("/cases/{case_number}", response_class=HTMLResponse)
+def case_detail(
+    request: Request,
+    case_number: str,
+    user: Annotated[AuthUser, Depends(require_user)],
+    database: Annotated[Database, Depends(get_database)],
+) -> HTMLResponse:
+    with database.connect() as connection:
+        case = find_case(connection, user.id, case_number)
+        if case is None:
+            raise NotFoundError("Case not found")
+    return render(request, "cases/detail.html", {"case": case})
