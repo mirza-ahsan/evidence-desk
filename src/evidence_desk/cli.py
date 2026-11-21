@@ -10,11 +10,13 @@ import argparse
 import getpass
 import sys
 from collections.abc import Sequence
+from pathlib import Path
 
 from evidence_desk.core.config import get_settings
 from evidence_desk.core.errors import AppError
 from evidence_desk.db.database import Database
 from evidence_desk.services.auth import AuthService
+from evidence_desk.services.manifests import register_manifest
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -31,6 +33,11 @@ def _build_parser() -> argparse.ArgumentParser:
         default="analyst",
         help="Role to assign (default: analyst).",
     )
+    register = subparsers.add_parser(
+        "register-manifest", help="Register a trusted case manifest from a local file."
+    )
+    register.add_argument("--case", required=True, help="Case number shown on the case page.")
+    register.add_argument("manifest", type=Path, help="Trusted manifest JSON file.")
     return parser
 
 
@@ -60,6 +67,15 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(exc.message, file=sys.stderr)
             return 1
         print(f"Created {user.role} user '{user.username}'.")
+        return 0
+
+    if args.command == "register-manifest":
+        try:
+            created = register_manifest(database, args.case, args.manifest)
+        except AppError as exc:
+            print(exc.message, file=sys.stderr)
+            return 1
+        print("Manifest registered." if created else "Manifest already registered.")
         return 0
 
     parser.print_help()
