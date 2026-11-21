@@ -21,6 +21,7 @@ from evidence_desk.core.errors import AppError, NotFoundError
 from evidence_desk.db.database import Database
 from evidence_desk.repositories.audit import AuditRepository
 from evidence_desk.repositories.cases import find_case, list_cases
+from evidence_desk.repositories.manifests import list_case_manifests
 from evidence_desk.services.auth import AuthService, AuthUser
 from evidence_desk.services.cases import create_case
 from evidence_desk.web.templating import render
@@ -172,4 +173,5 @@ def case_detail(
         case = find_case(connection, user.id, case_number)
         if case is None:
             raise NotFoundError("Case not found")
-    return render(request, "cases/detail.html", {"case": case})
+        manifests = list_case_manifests(connection, case["id"])
+    return render(request, "cases/detail.html", {"case": case, "manifests": manifests})

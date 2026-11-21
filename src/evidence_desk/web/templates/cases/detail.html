@@ -24,5 +24,23 @@
         </div>
       </dl>
     </section>
+    <section class="case-section case-panel" aria-labelledby="references-heading">
+      <h2 id="references-heading">Trusted manifests</h2>
+      {% for manifest in manifests %}
+        <details class="manifest-entry">
+          <summary>{{ manifest.artifact_filename }}</summary>
+          <dl class="detail-facts">
+            <div class="detail-field">
+              <dt>Expected SHA-256</dt><dd class="mono">{{ manifest.expected_sha256 }}</dd>
+            </div>
+            <div class="detail-field">
+              <dt>Schema version</dt><dd>{{ manifest.schema_version }}</dd>
+            </div>
+          </dl>
+        </details>
+      {% else %}
+        <p class="muted">No trusted manifests registered.</p>
+      {% endfor %}
+    </section>
   </div>
 {% endblock %}
