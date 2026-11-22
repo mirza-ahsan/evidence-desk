@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}{{ app_name }}{% endblock %}</title>
     <script src="{{ url_for('static', path='theme.js') }}?v=3"></script>
-    <link rel="stylesheet" href="{{ url_for('static', path='app.css') }}?v=8">
+    <link rel="stylesheet" href="{{ url_for('static', path='app.css') }}?v=18">
     {% block scripts %}{% endblock %}
   </head>
   <body>
@@ -19,15 +19,15 @@
           </svg>
           {{ app_name }}
         </a>
-        <nav class="site-nav" aria-label="Primary">
-          {% if current_user %}
+        {% if current_user %}
+          <nav class="site-nav" aria-label="Primary">
             <a href="{{ url_for('case_list').path }}"
                {% if request.url.path == '/' or request.url.path.startswith('/cases') %}aria-current="page"{% endif %}>Cases</a>
             {% if current_user.role == "admin" %}
               <a href="/admin/audit" {% if request.url.path == '/admin/audit' %}aria-current="page"{% endif %}>Audit log</a>
             {% endif %}
-          {% endif %}
-        </nav>
+          </nav>
+        {% endif %}
         <div class="header-actions">
           <div class="theme-picker" role="group" aria-label="Color theme" hidden>
             <button type="button" data-set-theme="light" aria-pressed="false" aria-label="Light mode" title="Light mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
@@ -36,7 +36,7 @@
           {% if current_user %}
             <form method="post" action="/logout">
               <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-              <button type="submit" class="button button-quiet icon-button" aria-label="Sign out" title="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5m-1-8h11m-4-4 4 4-4 4"/></svg></button>
+              <button type="submit" class="button button-quiet icon-button sign-out" aria-label="Sign out" title="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5m-1-8h11m-4-4 4 4-4 4"/></svg></button>
             </form>
           {% endif %}
         </div>

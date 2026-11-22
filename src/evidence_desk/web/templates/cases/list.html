@@ -1,14 +1,15 @@
 {% extends "base.html" %}
+{% from "page-header.html" import page_header %}
+{% from "status.html" import case_status %}
 {% block title %}Cases · {{ app_name }}{% endblock %}
 {% block scripts %}
   <script src="{{ url_for('static', path='case-form.js') }}" defer></script>
 {% endblock %}
 {% block content %}
-  <div class="case-workspace">
-    <header class="page-heading workspace-heading">
-      <h1>Cases</h1>
+  <div class="workbench">
+    {% call page_header("Cases", "Create and review your browser forensics cases.") %}
       <a id="new-case" class="button" href="{{ url_for('case_new').path }}">New case</a>
-    </header>
+    {% endcall %}
 
     {% if cases %}
       <div class="table-wrap" tabindex="0" role="region" aria-label="Case register">
@@ -29,7 +30,7 @@
                     {{ case.title }}
                   </a>
                 </td>
-                <td><span class="case-status case-status-{{ case.status }}">{{ case.status | capitalize }}</span></td>
+                <td>{{ case_status(case.status) }}</td>
                 <td><time datetime="{{ case.created_at }}">{{ case.created_at[:10] }}</time></td>
                 <td>{{ case.manifest_count }}</td>
               </tr>
