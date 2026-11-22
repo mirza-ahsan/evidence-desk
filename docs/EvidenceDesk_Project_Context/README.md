@@ -9,6 +9,7 @@ This folder is shared context for teammates and AI coding assistants. Read `AI_W
 ## Documents
 - `PROJECT_OVERVIEW.md` — purpose, users, scope and boundaries.
 - `REQUIREMENTS.md` — objectives, FR-1 to FR-7 and acceptance evidence.
+- `UI_CONSTRAINTS.md` — shared UI components, layout, themes, and evidence display.
 - `ARCHITECTURE_AND_SECURITY.md` — architecture, roles and security controls.
 - `DATA_AND_MANIFEST.md` — synthetic input, timestamps, event normalization and trusted manifest.
 - `TESTING_AND_FIXTURES.md` — fixtures, mandatory tests and metrics.
