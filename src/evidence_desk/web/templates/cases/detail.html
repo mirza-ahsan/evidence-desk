@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "page-header.html" import page_header %}
+{% from "status.html" import case_status %}
+{% block title %}{{ case.title }} · {{ app_name }}{% endblock %}
+{% block content %}
+  <div class="workbench">
+    {{ page_header(case.title, "Examiner: " ~ case.examiner,
+                   url_for('case_list').path, "Back to cases") }}
+    <section class="case-section case-panel" aria-labelledby="case-details-heading">
+      <h2 id="case-details-heading">Case details</h2>
+      <dl class="detail-facts">
+        <div class="detail-field">
+          <dt>Status</dt><dd>{{ case_status(case.status) }}</dd>
+        </div>
+        <div class="detail-field">
+          <dt>Case number</dt><dd class="mono">{{ case.case_number }}</dd>
+        </div>
+        <div class="detail-field">
+          <dt>Source</dt><dd>{{ case.source | capitalize }}</dd>
+        </div>
+        <div class="detail-field">
+          <dt>Created (UTC)</dt>
+          <dd><time datetime="{{ case.created_at }}">{{ case.created_at[:19] | replace('T', ' ') }}</time></dd>
+        </div>
+      </dl>
+    </section>
+    <section class="case-section case-panel" aria-labelledby="references-heading">
+      <h2 id="references-heading">Trusted manifests</h2>
+      {% for manifest in manifests %}
+        <details class="manifest-entry">
+          <summary>{{ manifest.artifact_filename }}</summary>
+          <dl class="detail-facts">
+            <div class="detail-field">
+              <dt>Expected SHA-256</dt><dd class="mono">{{ manifest.expected_sha256 }}</dd>
+            </div>
+            <div class="detail-field">
+              <dt>Schema version</dt><dd>{{ manifest.schema_version }}</dd>
+            </div>
+          </dl>
+        </details>
+      {% else %}
+        <p class="muted">No trusted manifests registered.</p>
+      {% endfor %}
+    </section>
+  </div>
+{% endblock %}

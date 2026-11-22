@@ -1,1 +1,1 @@
-"""HTTP API routes and request/response models."""
+"""HTTP API and HTML routes."""

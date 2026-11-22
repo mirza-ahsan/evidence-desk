@@ -1,1 +1,3 @@
-"""Evidence Desk: server-rendered app for case evidence."""
+"""EvidenceDesk application package."""
+
+__version__ = "0.1.0"
