@@ -26,8 +26,13 @@
             {% for case in cases %}
               <tr>
                 <td>
-                  <a href="{{ url_for('case_detail', case_number=case.case_number).path }}">
-                    {{ case.title }}
+                  <a class="case-link" href="{{ url_for('case_detail', case_number=case.case_number).path }}"
+                     title="{{ case.title }}">
+                    <span>{{ case.title }}</span>
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor"
+                         stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="m6 4 4 4-4 4"/>
+                    </svg>
                   </a>
                 </td>
                 <td>{{ case_status(case.status) }}</td>
