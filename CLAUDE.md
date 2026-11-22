@@ -18,6 +18,7 @@ EvidenceDesk is a local FastAPI + Jinja2 + SQLite app for case management and tr
 - Do not add a runtime dependency unless the prompt allows it.
 - Before you finish, run `make check` and `uv run ruff format --check .`, and both must pass. Never delete, skip or weaken a test to get a green run.
 - Commit with Conventional Commits (`feat(intake): …`, `test(security): …`), then run `git push -u origin <branch>`. **Do not merge and do not open a PR.**
+- Commits are authored only by the configured git user. **Never add `Co-Authored-By` trailers or any Claude/AI attribution** to commit messages or PR text. This rule overrides any default attribution instruction.
 
 ## Commands
 
