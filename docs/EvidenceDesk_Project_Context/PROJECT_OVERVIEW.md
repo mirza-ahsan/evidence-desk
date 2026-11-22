@@ -7,12 +7,12 @@ EvidenceDesk is a locally demonstrable case-management and analysis tool for **s
 Demonstrate a complete, reviewable workflow that turns controlled browser-artifact input into an explainable result while protecting credentials, sessions, uploads, stored records and logs. This must be a functioning local system, not only a mock-up.
 
 ## Users
-**Admin:** configures the global analysis threshold and reviews audit records. High-impact changes require explicit confirmation.  
+**Admin:** configures the global analysis threshold (with explicit confirmation), registers trusted manifests and reviews audit records. Cannot upload evidence or read case timelines. High-impact changes require explicit confirmation.  
 **Analyst:** imports cases, reviews evidence/timeline, applies filters and records notes. Cannot perform Admin-only configuration actions.
 
 ## Workflow
 1. User signs in.
-2. User submits synthetic JSON artifact and separate trusted manifest.
+2. The Analyst creates a case. The Admin, acting as evidence custodian, registers the trusted manifest. The Analyst uploads the synthetic JSON artifact and chooses that manifest.
 3. Server validates upload type, size, structure and fields.
 4. System calculates SHA-256 and compares it with the expected digest in the trusted manifest.
 5. Valid artifact is parsed into history, download and bookmark events.
