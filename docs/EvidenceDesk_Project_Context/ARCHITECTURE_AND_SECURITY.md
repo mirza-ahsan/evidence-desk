@@ -9,10 +9,12 @@
 
 Security logic must not live only in presentation code.
 
-## Suggested stack
-Python, FastAPI, SQLite, Jinja2, light JavaScript, Pico.css or Bootstrap, pytest/FastAPI TestClient; argon2-cffi or passlib[bcrypt] for password hashing. Docker is optional. Must run locally from VS Code on ordinary laptops.
+## Stack (ratified, D-05)
+Python ≥ 3.12, FastAPI, Jinja2 with the project's own CSS (see `UI_CONSTRAINTS.md`), stdlib `sqlite3` with numbered SQL migrations, argon2-cffi, pytest/TestClient, Ruff, strict mypy and uv. Docker is optional. The app must run locally from VS Code on ordinary laptops.
 
 ## Roles
+The authoritative access matrix is `docs/contracts/application.md` §1 (D-25).
+
 - **Admin:** configure global threshold; review audit records; perform Admin-only actions.
 - **Analyst:** import/review cases, view evidence/timeline, filter and add notes; cannot change Admin configuration.
 
@@ -25,7 +27,7 @@ Show current and proposed values; require explicit confirmation; recheck Admin r
 | Area | Required approach |
 |---|---|
 | Passwords | Secure password hashing; never store/log plaintext. |
-| Sessions | Signed, HttpOnly, SameSite cookies with expiry. |
+| Sessions | An opaque random token in an HttpOnly, SameSite=Lax cookie with an 8-hour expiry. The server stores only HMAC-SHA256(secret, token) (D-28), and logout revokes the session. |
 | CSRF | Token on every state-changing cookie-authenticated request. |
 | RBAC | Server-side Admin/Analyst enforcement; generic denial and audit entry. |
 | Rate limiting | Login and upload; return 429 and log. In-memory limiter may reset on restart; document this. |
@@ -39,7 +41,7 @@ Show current and proposed values; require explicit confirmation; recheck Admin r
 SQLite triggers/append-only interface deter ordinary application-level edits but are not cryptographically tamper-proof.
 
 ## Secret setup and recovery
-Document how to create/configure the local signing key without committing it and how to restrict file access. If lost/exposed: stop app, generate replacement, update config, restart. Existing signed sessions may become invalid; users sign in again. Back up SQLite data and trusted fixtures/manifests separately. Document restore steps and verify login, case viewing and audit-log checks. Do not promise session recovery after key rotation.
+The authoritative version is D-27 to D-29 in the decision log; the setup guide (S13) implements it. Document how to create/configure the local secret key without committing it and how to restrict file access. If lost/exposed: stop app, generate replacement, update config, restart. Existing signed sessions may become invalid; users sign in again. Back up SQLite data and trusted fixtures/manifests separately. Document restore steps and verify login, case viewing and audit-log checks. Do not promise session recovery after key rotation.
 
 ## Threat model
 Provide architecture and level-1 data-flow diagrams. Include at least eight threats; identify affected DFD flow/store and mitigation. Consider unauthorized access/privilege escalation, CSRF, brute force/upload abuse, malformed/oversized files, artifact/manifest substitution, SQL injection, secret leakage, unauthorized threshold changes, unsafe report rendering and audit-log modification. Use actual agreed DFD IDs; do not invent them before diagramming.
