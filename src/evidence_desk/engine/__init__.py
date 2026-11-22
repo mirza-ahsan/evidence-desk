@@ -1,1 +1,1 @@
-"""Core domain logic for processing case evidence."""
+"""Independently testable forensics engine."""
