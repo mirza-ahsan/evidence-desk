@@ -21,6 +21,7 @@ def event(
     url: str,
     timestamp: str,
     title: str | None = None,
+    record_index: int = 0,
 ) -> TimelineEvent:
     return TimelineEvent(
         id=event_id,
@@ -28,6 +29,7 @@ def event(
         url=url,
         title=title,
         event_time_utc=datetime.fromisoformat(timestamp.replace("Z", "+00:00")),
+        record_index=record_index,
     )
 
 
@@ -80,14 +82,19 @@ def test_timestamp_normalization_rejects_naive_values() -> None:
 
 
 def test_timeline_is_sorted_and_deduplicated() -> None:
-    first = event("1", "visit", "https://example.test/a", "2026-01-01T10:00:00Z")
-    duplicate = event("2", "visit", "https://example.test/a", "2026-01-01T10:00:00Z")
-    later = event("3", "bookmark", "https://example.test/a", "2026-01-01T11:00:00Z")
+    first = event("1", "visit", "https://example.test/a", "2026-01-01T10:00:00Z", record_index=0)
+    duplicate = event(
+        "2", "visit", "https://example.test/a", "2026-01-01T10:00:00Z", record_index=1
+    )
+    later = event("3", "bookmark", "https://example.test/a", "2026-01-01T11:00:00Z", record_index=2)
 
-    unique, removed = deduplicate([later, duplicate, first])
+    unique, skipped = deduplicate([later, duplicate, first])
 
     assert [item.id for item in unique] == ["1", "3"]
-    assert removed == 1
+    assert len(skipped) == 1
+    assert skipped[0].record_index == 1
+    assert skipped[0].reason_code == "DUPLICATE"
+    assert skipped[0].duplicate_of_record_index == 0
     assert [item.id for item in sort_events([later, first])] == ["1", "3"]
 
 
@@ -133,14 +140,16 @@ def test_rules_below_threshold_are_clear() -> None:
     assert result.decision == "clear"
 
 
-def test_default_dedupe_keeps_cross_type_events() -> None:
-    visited = event("1", "visit", "https://example.test", "2026-01-01T10:00:00Z")
-    bookmarked = event("2", "bookmark", "https://example.test", "2026-01-01T10:00:00Z")
+def test_dedupe_keeps_cross_type_events() -> None:
+    visited = event("1", "visit", "https://example.test", "2026-01-01T10:00:00Z", record_index=0)
+    bookmarked = event(
+        "2", "bookmark", "https://example.test", "2026-01-01T10:00:00Z", record_index=1
+    )
 
-    unique, removed = deduplicate([visited, bookmarked])
+    unique, skipped = deduplicate([visited, bookmarked])
 
     assert len(unique) == 2
-    assert removed == 0
+    assert skipped == []
 
 
 def test_utc_datetime_fixture_is_aware() -> None:
