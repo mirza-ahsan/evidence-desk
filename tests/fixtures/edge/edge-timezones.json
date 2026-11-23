@@ -1,0 +1,138 @@
+{
+  "events": [
+    {
+      "record_id": "tz-01",
+      "timestamp": "2026-11-02T09:15:00Z",
+      "title": "UTC",
+      "type": "visit",
+      "url": "https://en.wikipedia.org/wiki/Coordinated_Universal_Time"
+    },
+    {
+      "record_id": "tz-02",
+      "timestamp": "2026-11-02T14:15:00+05:00",
+      "title": "PKT",
+      "type": "visit",
+      "url": "https://en.wikipedia.org/wiki/Pakistan_Standard_Time"
+    },
+    {
+      "filename": "rfc3339.txt",
+      "record_id": "tz-03",
+      "timestamp": "2026-11-01T23:30:00-08:00",
+      "type": "download",
+      "url": "https://www.rfc-editor.org/rfc/rfc3339.txt"
+    },
+    {
+      "record_id": "tz-04",
+      "timestamp": "2026-11-02T09:15:00.250Z",
+      "title": "ISO 8601",
+      "type": "visit",
+      "url": "https://en.wikipedia.org/wiki/ISO_8601"
+    },
+    {
+      "folder": "Time",
+      "record_id": "tz-05",
+      "timestamp": "2026-11-02T10:00:00.123456+05:30",
+      "title": "IST",
+      "type": "bookmark",
+      "url": "https://en.wikipedia.org/wiki/Indian_Standard_Time"
+    },
+    {
+      "record_id": "tz-06",
+      "timestamp": 1793610900,
+      "title": "Unix time",
+      "type": "visit",
+      "url": "https://en.wikipedia.org/wiki/Unix_time"
+    },
+    {
+      "filename": "rfc5545.txt",
+      "record_id": "tz-07",
+      "timestamp": 1793622600,
+      "type": "download",
+      "url": "https://www.rfc-editor.org/rfc/rfc5545.txt"
+    },
+    {
+      "record_id": "tz-08",
+      "timestamp": "2026-07-15T12:00:00",
+      "title": "Eastern Time Zone",
+      "type": "visit",
+      "url": "https://en.wikipedia.org/wiki/Eastern_Time_Zone"
+    },
+    {
+      "folder": "Time",
+      "record_id": "tz-09",
+      "timestamp": "2026-11-20T12:00:00",
+      "title": "timeanddate.com",
+      "type": "bookmark",
+      "url": "https://www.timeanddate.com/"
+    },
+    {
+      "record_id": "tz-10",
+      "timestamp": "2026-11-03T18:45:00z",
+      "title": "Military time zone",
+      "type": "visit",
+      "url": "https://en.wikipedia.org/wiki/Military_time_zone"
+    },
+    {
+      "filename": "rfc2822.txt",
+      "record_id": "tz-11",
+      "timestamp": "2026-11-04T00:00:00+00:00",
+      "type": "download",
+      "url": "https://www.rfc-editor.org/rfc/rfc2822.txt"
+    },
+    {
+      "record_id": "tz-12",
+      "timestamp": "2026-11-05T03:00:00+05:00",
+      "title": "Time zone",
+      "type": "visit",
+      "url": "https://en.wikipedia.org/wiki/Time_zone"
+    },
+    {
+      "folder": "Time",
+      "record_id": "tz-13",
+      "timestamp": "2026-11-06T08:00:00.750",
+      "title": "DST",
+      "type": "bookmark",
+      "url": "https://en.wikipedia.org/wiki/Daylight_saving_time"
+    },
+    {
+      "record_id": "tz-14",
+      "timestamp": "2028-02-29T23:59:59-01:00",
+      "title": "February 29",
+      "type": "visit",
+      "url": "https://en.wikipedia.org/wiki/February_29"
+    },
+    {
+      "filename": "pg1342.txt",
+      "record_id": "tz-15",
+      "timestamp": "2026-12-31T22:00:00-05:00",
+      "type": "download",
+      "url": "https://www.gutenberg.org/cache/epub/1342/pg1342.txt"
+    },
+    {
+      "folder": "Time",
+      "record_id": "tz-16",
+      "timestamp": 1793872800,
+      "title": "IANA time zones",
+      "type": "bookmark",
+      "url": "https://www.iana.org/time-zones"
+    },
+    {
+      "record_id": "tz-17",
+      "timestamp": "1999-12-31T23:59:59Z",
+      "title": "Year 2000 problem",
+      "type": "visit",
+      "url": "https://en.wikipedia.org/wiki/Year_2000_problem"
+    },
+    {
+      "filename": "rfc1305.txt",
+      "record_id": "tz-18",
+      "timestamp": 4102444801,
+      "type": "download",
+      "url": "https://www.rfc-editor.org/rfc/rfc1305.txt"
+    }
+  ],
+  "format": "evidencedesk.browser-artifact",
+  "profile_label": "Synthetic profile — edge: timezones",
+  "schema_version": "1",
+  "source_timezone": "America/New_York"
+}

@@ -1,0 +1,9 @@
+{
+  "artifact_filename": "adverse-02-anti-forensics.json",
+  "expected_sha256": "1b6da5ed614d2deb690bcd30cfb3b793dfaace3b31ad50257f91a88c0d2ba9a3",
+  "metadata": {
+    "fixture_id": "adverse-02-anti-forensics",
+    "prepared_by": "fixture-generator"
+  },
+  "schema_version": "1"
+}

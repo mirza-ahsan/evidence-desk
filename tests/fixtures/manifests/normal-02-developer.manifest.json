@@ -1,0 +1,9 @@
+{
+  "artifact_filename": "normal-02-developer.json",
+  "expected_sha256": "56d1b0276b975bb8ba1037bedcf1cf393110271d9b4768f6728e065be4e1b4f0",
+  "metadata": {
+    "fixture_id": "normal-02-developer",
+    "prepared_by": "fixture-generator"
+  },
+  "schema_version": "1"
+}
