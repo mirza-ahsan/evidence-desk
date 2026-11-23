@@ -1,4 +1,4 @@
-"""Server-rendered pages: landing, authentication, dashboard, and audit view."""
+"""Landing page and case pages."""
 
 from __future__ import annotations
 
@@ -8,18 +8,15 @@ from fastapi import APIRouter, Depends, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 
 from evidence_desk.api.deps import (
+    deny_access,
     get_auth_service,
     get_current_user,
     get_database,
-    get_settings,
-    require_admin,
     require_csrf,
     require_user,
 )
-from evidence_desk.core.config import Settings
 from evidence_desk.core.errors import AppError, NotFoundError
 from evidence_desk.db.database import Database
-from evidence_desk.repositories.audit import AuditRepository
 from evidence_desk.repositories.cases import find_case, list_cases
 from evidence_desk.repositories.manifests import list_case_manifests
 from evidence_desk.services.auth import AuthService, AuthUser
@@ -38,83 +35,6 @@ def home(
     if user is None:
         return render(request, "index.html")
     return case_list(request, user, database)
-
-
-@router.get("/login", response_class=HTMLResponse, response_model=None)
-def login_page(
-    request: Request,
-    user: Annotated[AuthUser | None, Depends(get_current_user)],
-) -> HTMLResponse | RedirectResponse:
-    if user is not None:
-        return RedirectResponse("/", status_code=303)
-    return render(request, "auth/login.html")
-
-
-@router.post("/login", response_class=HTMLResponse, response_model=None)
-def login_submit(
-    request: Request,
-    username: Annotated[str, Form()],
-    password: Annotated[str, Form()],
-    _csrf: Annotated[None, Depends(require_csrf)],
-    auth: Annotated[AuthService, Depends(get_auth_service)],
-    settings: Annotated[Settings, Depends(get_settings)],
-) -> HTMLResponse | RedirectResponse:
-    client_ip = request.client.host if request.client is not None else None
-    result = auth.login(
-        username=username,
-        password=password,
-        correlation_id=str(getattr(request.state, "request_id", "unknown")),
-        ip_address=client_ip,
-        user_agent=request.headers.get("user-agent"),
-    )
-    if result is None:
-        return render(
-            request,
-            "auth/login.html",
-            {"error": "Invalid username or password."},
-            status_code=401,
-        )
-
-    response = RedirectResponse("/", status_code=303)
-    response.set_cookie(
-        settings.session_cookie_name,
-        result.token,
-        max_age=settings.session_ttl_seconds,
-        httponly=True,
-        samesite="lax",
-        secure=settings.session_cookie_secure,
-        path="/",
-    )
-    return response
-
-
-@router.post("/logout", response_model=None)
-def logout(
-    request: Request,
-    _csrf: Annotated[None, Depends(require_csrf)],
-    user: Annotated[AuthUser, Depends(require_user)],
-    auth: Annotated[AuthService, Depends(get_auth_service)],
-    settings: Annotated[Settings, Depends(get_settings)],
-) -> RedirectResponse:
-    auth.logout(
-        token=request.cookies.get(settings.session_cookie_name),
-        user=user,
-        correlation_id=str(getattr(request.state, "request_id", "unknown")),
-    )
-    response = RedirectResponse("/login", status_code=303)
-    response.delete_cookie(settings.session_cookie_name, path="/")
-    return response
-
-
-@router.get("/admin/audit", response_class=HTMLResponse, response_model=None)
-def admin_audit(
-    request: Request,
-    _admin: Annotated[AuthUser, Depends(require_admin)],
-    database: Annotated[Database, Depends(get_database)],
-) -> HTMLResponse:
-    with database.connect() as connection:
-        events = AuditRepository().list_recent(connection, limit=200)
-    return render(request, "admin/audit.html", {"events": events})
 
 
 @router.get("/cases", response_class=HTMLResponse)
@@ -168,10 +88,22 @@ def case_detail(
     case_number: str,
     user: Annotated[AuthUser, Depends(require_user)],
     database: Annotated[Database, Depends(get_database)],
+    auth: Annotated[AuthService, Depends(get_auth_service)],
 ) -> HTMLResponse:
     with database.connect() as connection:
         case = find_case(connection, user.id, case_number)
-        if case is None:
-            raise NotFoundError("Case not found")
-        manifests = list_case_manifests(connection, case["id"])
+        manifests = list_case_manifests(connection, case["id"]) if case is not None else []
+    if case is None:
+        # A missing case and another user's case return the same generic 404,
+        # and both are audited as access.denied (D-25).
+        # CONTRACT-GAP: application.md §4 lists `required_role` but gives no
+        # value for object-ownership denials; "owner" is used for them.
+        raise deny_access(
+            request,
+            auth,
+            user,
+            NotFoundError("Case not found"),
+            required_role="owner",
+            target=case_number,
+        )
     return render(request, "cases/detail.html", {"case": case, "manifests": manifests})

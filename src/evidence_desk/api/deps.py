@@ -8,10 +8,11 @@ from fastapi import Depends, Request
 from fastapi.templating import Jinja2Templates
 
 from evidence_desk.core.config import Settings
-from evidence_desk.core.errors import AuthenticationError, AuthorizationError, CsrfError
+from evidence_desk.core.errors import AppError, AuthenticationError, AuthorizationError, CsrfError
 from evidence_desk.core.security import constant_time_equal
 from evidence_desk.db.database import Database
 from evidence_desk.services.auth import AuthService, AuthUser
+from evidence_desk.web.rate_limit import RateLimits
 
 
 def get_settings(request: Request) -> Settings:
@@ -27,6 +28,42 @@ def get_database(request: Request) -> Database:
 def get_auth_service(request: Request) -> AuthService:
     service: AuthService = request.app.state.auth_service
     return service
+
+
+def get_rate_limits(request: Request) -> RateLimits:
+    limits: RateLimits = request.app.state.rate_limits
+    return limits
+
+
+def get_request_id(request: Request) -> str:
+    return str(getattr(request.state, "request_id", "unknown"))
+
+
+def deny_access(
+    request: Request,
+    auth: AuthService,
+    user: AuthUser,
+    error: AppError,
+    *,
+    required_role: str,
+    target: str | None = None,
+) -> AppError:
+    """Audit an access denial as ``access.denied`` and return ``error`` to raise.
+
+    The caller raises the returned error, so the client still receives the same
+    generic 403/404 it would without auditing (D-25). Only the URL path is
+    recorded, never the query string.
+    """
+    auth.record_access_denied(
+        user=user,
+        method=request.method,
+        path=request.url.path,
+        required_role=required_role,
+        reason=error.code,
+        correlation_id=get_request_id(request),
+        target=target,
+    )
+    return error
 
 
 def get_templates(request: Request) -> Jinja2Templates:
@@ -54,10 +91,12 @@ def require_user(
 
 
 def require_admin(
+    request: Request,
     user: Annotated[AuthUser, Depends(require_user)],
+    auth: Annotated[AuthService, Depends(get_auth_service)],
 ) -> AuthUser:
     if user.role != "admin":
-        raise AuthorizationError()
+        raise deny_access(request, auth, user, AuthorizationError(), required_role="admin")
     return user
 
 
