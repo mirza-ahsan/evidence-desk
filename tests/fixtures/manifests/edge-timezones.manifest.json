@@ -1,0 +1,9 @@
+{
+  "artifact_filename": "edge-timezones.json",
+  "expected_sha256": "018dfed0404e0ed9496a2efce9ae5b670226eb2339b00fd642692063d714d69c",
+  "metadata": {
+    "fixture_id": "edge-timezones",
+    "prepared_by": "fixture-generator"
+  },
+  "schema_version": "1"
+}

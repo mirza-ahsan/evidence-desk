@@ -1,0 +1,9 @@
+{
+  "artifact_filename": "normal-03-shopper.json",
+  "expected_sha256": "f95c0ebe7b0cbbdf992dede4c17aaeec3e85ee0bf7367f3be0dbc8338cd7a0e5",
+  "metadata": {
+    "fixture_id": "normal-03-shopper",
+    "prepared_by": "fixture-generator"
+  },
+  "schema_version": "1"
+}

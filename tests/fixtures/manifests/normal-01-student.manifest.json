@@ -1,0 +1,9 @@
+{
+  "artifact_filename": "normal-01-student.json",
+  "expected_sha256": "f568fdc27dc3b1a6bcea5d3ef0ce8e96de8b8c41c09ab745c969ec56e0fdd71d",
+  "metadata": {
+    "fixture_id": "normal-01-student",
+    "prepared_by": "fixture-generator"
+  },
+  "schema_version": "1"
+}

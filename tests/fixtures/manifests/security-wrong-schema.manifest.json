@@ -1,0 +1,9 @@
+{
+  "artifact_filename": "security-wrong-schema.json",
+  "expected_sha256": "3d58d67071287f927a64b1c717c54167675de1f1d91930ee7e48ec7400ef652a",
+  "metadata": {
+    "fixture_id": "security-wrong-schema",
+    "prepared_by": "fixture-generator"
+  },
+  "schema_version": "1"
+}

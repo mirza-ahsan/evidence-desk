@@ -1,0 +1,103 @@
+{
+  "events": [
+    {
+      "record_id": "a1-01",
+      "timestamp": "2026-11-18T21:02:00Z",
+      "title": "windows password recovery tool - Google Search",
+      "type": "visit",
+      "url": "https://www.google.com/search?q=windows+password+recovery+tool"
+    },
+    {
+      "record_id": "a1-02",
+      "timestamp": "2026-11-18T21:04:10Z",
+      "title": "GitHub - gentilkiwi/mimikatz: A little tool to play with Windows security",
+      "type": "visit",
+      "url": "https://github.com/gentilkiwi/mimikatZ"
+    },
+    {
+      "record_id": "a1-03",
+      "timestamp": 1795035960,
+      "title": "GitHub - AlessandroZ/LaZagne: Credentials recovery project",
+      "type": "visit",
+      "url": "https://github.com/AlessandroZ/LaZagne"
+    },
+    {
+      "bytes": 9311534,
+      "filename": "lazagne.exe",
+      "mime_type": "application/x-msdownload",
+      "record_id": "a1-04",
+      "state": "complete",
+      "timestamp": "2026-11-19T02:08:30+05:00",
+      "type": "download",
+      "url": "https://github.com/AlessandroZ/LaZagne/releases/download/v2.4.6/LaZagne.exe"
+    },
+    {
+      "record_id": "a1-05",
+      "timestamp": "2026-11-18T21:15:00Z",
+      "title": "Microsoft Defender Antivirus - Wikipedia",
+      "type": "visit",
+      "url": "https://en.wikipedia.org/wiki/Microsoft_Defender_Antivirus"
+    },
+    {
+      "record_id": "a1-06",
+      "timestamp": "2026-11-18T16:20:00-05:00",
+      "title": "Windows security | Microsoft Learn",
+      "type": "visit",
+      "url": "https://learn.microsoft.com/en-us/windows/security/"
+    },
+    {
+      "bytes": 1564880,
+      "filename": "7z2408-linux-x64.tar.xz",
+      "mime_type": "application/x-xz",
+      "record_id": "a1-07",
+      "state": "complete",
+      "timestamp": "2026-11-18T21:30:00Z",
+      "type": "download",
+      "url": "https://www.7-zip.org/a/7z2408-linux-x64.tar.xz"
+    },
+    {
+      "bytes": 340014,
+      "filename": "rfc4120.txt",
+      "mime_type": "text/plain",
+      "record_id": "a1-08",
+      "state": "complete",
+      "timestamp": 1795038000,
+      "type": "download",
+      "url": "https://www.rfc-editor.org/rfc/rfc4120.txt"
+    },
+    {
+      "folder": "Tools",
+      "record_id": "a1-09",
+      "timestamp": "2026-11-18T21:05:00Z",
+      "title": "gentilkiwi · GitHub",
+      "type": "bookmark",
+      "url": "https://github.com/gentilkiwi"
+    },
+    {
+      "folder": "Bookmarks Bar",
+      "record_id": "a1-10",
+      "timestamp": "2026-11-18T22:00:00Z",
+      "title": "Microsoft Learn",
+      "type": "bookmark",
+      "url": "https://learn.microsoft.com/"
+    },
+    {
+      "record_id": "a1-11",
+      "timestamp": "2026-11-18T22:10:00Z",
+      "title": "BBC News",
+      "type": "visit",
+      "url": "https://www.bbc.co.uk/news"
+    },
+    {
+      "folder": "Reading",
+      "record_id": "a1-12",
+      "timestamp": 1795040400,
+      "title": "Credential - Wikipedia",
+      "type": "bookmark",
+      "url": "https://en.wikipedia.org/wiki/Credential"
+    }
+  ],
+  "format": "evidencedesk.browser-artifact",
+  "profile_label": "Synthetic profile — adverse: credential tooling",
+  "schema_version": "1"
+}
