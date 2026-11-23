@@ -16,6 +16,7 @@ from evidence_desk.core.errors import register_exception_handlers
 from evidence_desk.core.logging import RequestLoggingMiddleware, configure_logging
 from evidence_desk.db.database import Database
 from evidence_desk.services.auth import AuthService
+from evidence_desk.services.rules import seed_rule_catalogue
 from evidence_desk.web.middleware import (
     CsrfCookieMiddleware,
     RequestContextMiddleware,
@@ -37,6 +38,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         resolved_settings.ensure_directories()
         database.initialize()
+        seed_rule_catalogue(database)
         yield
 
     app = FastAPI(
