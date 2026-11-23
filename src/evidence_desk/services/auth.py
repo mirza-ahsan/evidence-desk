@@ -20,6 +20,8 @@ from evidence_desk.repositories.sessions import SessionRepository
 from evidence_desk.repositories.users import UserRecord, UserRepository
 
 VALID_ROLES = frozenset({"admin", "analyst"})
+# Bound user-controlled request paths before they are written to the audit log.
+MAX_AUDITED_PATH_LENGTH = 256
 
 
 @dataclass(frozen=True, slots=True)
@@ -71,7 +73,7 @@ class AuthService:
                     connection,
                     action="auth.login",
                     target="session",
-                    result="denied",
+                    result="failure",
                     reason="invalid_credentials",
                     actor_username=normalized_username or None,
                     correlation_id=correlation_id,
@@ -85,7 +87,7 @@ class AuthService:
             self._sessions.create(
                 connection,
                 user_id=user.id,
-                token_hash=hash_token(token),
+                token_hash=self._token_hash(token),
                 expires_at=expires_at,
                 ip_address=ip_address,
                 user_agent=user_agent,
@@ -110,7 +112,7 @@ class AuthService:
         if not token:
             return None
         with self._database.connect() as connection:
-            session = self._sessions.get_active_by_token_hash(connection, hash_token(token))
+            session = self._sessions.get_active_by_token_hash(connection, self._token_hash(token))
             if session is None:
                 return None
             user = self._users.get_by_id(connection, session.user_id)
@@ -122,7 +124,7 @@ class AuthService:
         if not token:
             return
         with self._database.transaction() as connection:
-            self._sessions.revoke(connection, hash_token(token))
+            self._sessions.revoke(connection, self._token_hash(token))
             self._audit.append(
                 connection,
                 action="auth.logout",
@@ -164,8 +166,58 @@ class AuthService:
                 actor_username="cli",
                 role="admin",
                 reason="created through management CLI",
+                metadata={"created_role": user.role},
             )
             return self._to_auth_user(user)
+
+    def record_access_denied(
+        self,
+        *,
+        user: AuthUser,
+        method: str,
+        path: str,
+        required_role: str,
+        reason: str,
+        correlation_id: str,
+        target: str | None = None,
+    ) -> None:
+        """Audit an authorization or object-ownership denial (D-25).
+
+        ``path`` must be the URL path only, never the query string.
+        """
+        bounded_path = path[:MAX_AUDITED_PATH_LENGTH]
+        with self._database.transaction() as connection:
+            self._audit.append(
+                connection,
+                action="access.denied",
+                target=(target or bounded_path)[:MAX_AUDITED_PATH_LENGTH],
+                result="denied",
+                reason=reason,
+                actor_user_id=user.id,
+                actor_username=user.username,
+                role=user.role,
+                correlation_id=correlation_id,
+                metadata={"method": method, "path": bounded_path, "required_role": required_role},
+            )
+
+    def record_rate_limited(
+        self, *, username: str, scope: str, target: str | None, correlation_id: str
+    ) -> None:
+        """Audit a request blocked by a rate limit (D-26). Never records the password."""
+        with self._database.transaction() as connection:
+            self._audit.append(
+                connection,
+                action="auth.rate_limited",
+                target=target,
+                result="denied",
+                reason="RATE_LIMITED",
+                actor_username=username.strip() or None,
+                correlation_id=correlation_id,
+                metadata={"scope": scope},
+            )
+
+    def _token_hash(self, token: str) -> str:
+        return hash_token(token, self._settings.secret_key.get_secret_value())
 
     @staticmethod
     def _to_auth_user(user: UserRecord) -> AuthUser:
