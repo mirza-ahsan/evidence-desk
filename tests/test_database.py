@@ -20,7 +20,7 @@ def test_migrations_are_idempotent(settings: Settings) -> None:
         versions = [
             row["version"] for row in connection.execute("SELECT version FROM schema_migrations")
         ]
-    assert versions == [1]
+    assert versions == [1, 2]
 
 
 def test_schema_contains_required_tables_and_defaults(settings: Settings) -> None:
