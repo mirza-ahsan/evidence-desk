@@ -9,6 +9,46 @@ from typing import Any
 
 from evidence_desk.core.time import now_iso
 
+# Per-action metadata allowlist (contracts/application.md §4, D-30). Any key not
+# listed for an action is dropped before the event is written; an action that
+# is not listed keeps no metadata at all. Secrets therefore never reach the log
+# even if a caller passes them by mistake.
+AUDIT_METADATA_ALLOWLIST: dict[str, frozenset[str]] = {
+    "auth.login": frozenset(),
+    "auth.logout": frozenset(),
+    "auth.rate_limited": frozenset({"scope"}),
+    "access.denied": frozenset({"method", "path", "required_role"}),
+    "user.create": frozenset({"created_role"}),
+    "case.create": frozenset(),
+    "manifest.register": frozenset({"artifact_filename", "expected_sha256", "schema_version"}),
+    "evidence.upload": frozenset(
+        {
+            "size_bytes",
+            "actual_sha256",
+            "expected_sha256",
+            "manifest_id",
+            "event_count",
+            "duplicate_count",
+            "quarantined_count",
+        }
+    ),
+    "analysis.run": frozenset(
+        {"analysis_result_id", "score", "threshold", "decision", "matched_rules"}
+    ),
+    "config.threshold.change": frozenset({"old_value", "new_value"}),
+    "config.threshold.cancel": frozenset({"old_value", "proposed_value"}),
+    "note.create": frozenset({"note_id", "length"}),
+    "report.export": frozenset({"report_id", "content_hash"}),
+}
+
+
+def filter_metadata(action: str, metadata: dict[str, Any] | None) -> dict[str, Any]:
+    """Keep only the metadata keys allowed for ``action``."""
+    if not metadata:
+        return {}
+    allowed = AUDIT_METADATA_ALLOWLIST.get(action, frozenset())
+    return {key: value for key, value in metadata.items() if key in allowed}
+
 
 @dataclass(frozen=True, slots=True)
 class AuditEvent:
@@ -42,8 +82,11 @@ class AuditRepository:
         correlation_id: str | None = None,
         metadata: dict[str, Any] | None = None,
     ) -> int:
+        allowed_metadata = filter_metadata(action, metadata)
         metadata_json = (
-            json.dumps(metadata, sort_keys=True, separators=(",", ":")) if metadata else None
+            json.dumps(allowed_metadata, sort_keys=True, separators=(",", ":"))
+            if allowed_metadata
+            else None
         )
         cursor = connection.execute(
             """

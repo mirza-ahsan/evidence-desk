@@ -48,6 +48,11 @@ class NotFoundError(AppError):
         super().__init__("NOT_FOUND", message, status_code=404)
 
 
+class RateLimitedError(AppError):
+    def __init__(self, message: str = "Too many attempts. Please wait and try again.") -> None:
+        super().__init__("RATE_LIMITED", message, status_code=429)
+
+
 def _request_id(request: Request) -> str:
     return str(getattr(request.state, "request_id", "unknown"))
 

@@ -40,9 +40,13 @@ def generate_token(nbytes: int = 32) -> str:
     return secrets.token_urlsafe(nbytes)
 
 
-def hash_token(token: str) -> str:
-    """Hash an opaque token before storing it server-side."""
-    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+def hash_token(token: str, secret_key: str) -> str:
+    """Return HMAC-SHA256(secret_key, token) as hex, for server-side storage (D-28).
+
+    Keying the digest means a copied database alone cannot be used to match
+    tokens, and rotating the secret invalidates every stored session.
+    """
+    return hmac.new(secret_key.encode("utf-8"), token.encode("utf-8"), hashlib.sha256).hexdigest()
 
 
 def constant_time_equal(left: str, right: str) -> bool:

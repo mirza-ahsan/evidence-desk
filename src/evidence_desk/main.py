@@ -21,6 +21,7 @@ from evidence_desk.web.middleware import (
     RequestContextMiddleware,
     SecurityHeadersMiddleware,
 )
+from evidence_desk.web.rate_limit import RateLimits
 from evidence_desk.web.routes import router as pages_router
 
 
@@ -53,6 +54,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.database = database
     app.state.auth_service = auth_service
     app.state.templates = templates
+    # In-memory limiter state; it resets on restart by design (D-26).
+    app.state.rate_limits = RateLimits.create()
 
     app.add_middleware(
         CsrfCookieMiddleware,
@@ -78,4 +81,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     return app
 
 
-app = create_app()
+def __getattr__(name: str) -> FastAPI:
+    """Build ``evidence_desk.main:app`` on first access, not at import time.
+
+    Settings refuse a missing secret key (D-27), so creating the app eagerly
+    would make a plain import fail. Uvicorn resolves ``main:app`` through
+    ``getattr``, which lands here; the instance is then cached on the module.
+    """
+    if name == "app":
+        application = create_app()
+        globals()["app"] = application
+        return application
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
