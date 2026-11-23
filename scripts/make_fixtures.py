@@ -568,6 +568,8 @@ EDGE_MISSING_FIELDS = artifact(
          "title": "Visit with no URL"},
         {"record_id": "m-v2", "type": "visit", "url": "https://www.wikipedia.org/",
          "title": "Visit with no timestamp"},
+        # CONTRACT-GAP: §1.2 gives no code for a wrong-typed URL; INVALID_URL is assumed
+        # (MISSING_URL is kept for an absent key). Null and blank URLs are avoided here.
         ev("visit", "m-v3", "2026-11-26T09:02:00Z", 12345),
         ev("visit", "m-v4", "2026-11-26T09:03:00Z", "https://www.wikipedia.org/wiki/Main_Page"),
         ev("visit", "m-v5", "2026-11-26T09:04:00Z", "https://www.bbc.co.uk/news",
@@ -608,7 +610,9 @@ EDGE_MISSING_FIELDS = artifact(
         {"record_id": "m-x1", "timestamp": "2026-11-26T12:00:00Z",
          "url": "https://www.wikipedia.org/", "title": "No type"},
         ev("cookie", "m-x2", "2026-11-26T12:01:00Z", "https://www.wikipedia.org/"),
-        # 28 record_id of the wrong type: the event is kept, with a field warning
+        # 28 record_id of the wrong type: the event is kept, with a field warning.
+        # CONTRACT-GAP: record_id is listed as optional in §1.2, so the optional-field
+        # rule (null + INVALID_OPTIONAL_FIELD) is assumed to apply to it as well.
         {"record_id": 9001, "type": "visit", "timestamp": "2026-11-26T12:02:00Z",
          "url": "https://stackoverflow.com/", "title": "Stack Overflow"},
         # 29-31 complete, valid records
@@ -851,11 +855,16 @@ def manifest_for(fixture: Fixture) -> dict[str, Any]:
         "schema_version": "1",
         "artifact_filename": f"{fixture.fixture_id}.json",
         "expected_sha256": hashlib.sha256(fixture.payload).hexdigest(),
+        # CONTRACT-GAP: the §2 example shows fixture_id "adverse-01"; the full §4 ID is used
+        # so that every fixture_id is unique and matches its file name.
         "metadata": {"prepared_by": "fixture-generator", "fixture_id": fixture.fixture_id},
     }
 
 
 def outcomes_for(corpus: list[Fixture]) -> dict[str, Any]:
+    # CONTRACT-GAP: no contract fixes the outcomes.json shape. Beyond the fields the S03
+    # prompt requires, it adds quarantined_records, warning_fields and
+    # alternate_threshold (adverse-04 at threshold 6), described under "assumptions".
     return {
         "outcomes_version": "1",
         "assumptions": {
