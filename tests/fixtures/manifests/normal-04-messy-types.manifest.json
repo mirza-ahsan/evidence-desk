@@ -1,0 +1,9 @@
+{
+  "artifact_filename": "normal-04-messy-types.json",
+  "expected_sha256": "34e6734d3990a7acc9b0b02aaea991ef6fe955b998370cd065ef2bdd2cd50cfe",
+  "metadata": {
+    "fixture_id": "normal-04-messy-types",
+    "prepared_by": "fixture-generator"
+  },
+  "schema_version": "1"
+}

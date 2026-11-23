@@ -1,0 +1,103 @@
+{
+  "events": [
+    {
+      "record_id": "a4-01",
+      "timestamp": "2026-11-25T10:00:00Z",
+      "title": "Pastebin raw paste",
+      "type": "visit",
+      "url": "https://pastebin.com/raw/Xy7Qp2Lm"
+    },
+    {
+      "record_id": "a4-02",
+      "timestamp": "2026-11-25T15:10:00+05:00",
+      "title": "Best free VPN for travellers (fictional review)",
+      "type": "visit",
+      "url": "https://reviews.example.com/best-free-vpn"
+    },
+    {
+      "record_id": "a4-03",
+      "timestamp": 1795602000,
+      "title": "Wikipedia",
+      "type": "visit",
+      "url": "https://www.wikipedia.org/"
+    },
+    {
+      "record_id": "a4-04",
+      "timestamp": "2026-11-25T05:30:00-05:00",
+      "title": "Reuters",
+      "type": "visit",
+      "url": "https://www.reuters.com/"
+    },
+    {
+      "record_id": "a4-05",
+      "timestamp": "2026-11-25T10:40:00.125Z",
+      "title": "BBC News",
+      "type": "visit",
+      "url": "https://www.bbc.co.uk/news"
+    },
+    {
+      "bytes": 225487,
+      "filename": "rfc5321.txt",
+      "mime_type": "text/plain",
+      "record_id": "a4-06",
+      "state": "complete",
+      "timestamp": "2026-11-25T10:50:00Z",
+      "type": "download",
+      "url": "https://www.rfc-editor.org/rfc/rfc5321.txt"
+    },
+    {
+      "bytes": 607788,
+      "filename": "pg1661.txt",
+      "mime_type": "text/plain",
+      "record_id": "a4-07",
+      "state": "complete",
+      "timestamp": 1795604400,
+      "type": "download",
+      "url": "https://www.gutenberg.org/cache/epub/1661/pg1661.txt"
+    },
+    {
+      "bytes": 184120,
+      "filename": "rfc6749.txt",
+      "mime_type": "text/plain",
+      "record_id": "a4-08",
+      "state": "complete",
+      "timestamp": "2026-11-25T16:10:00+05:00",
+      "type": "download",
+      "url": "https://www.rfc-editor.org/rfc/rfc6749.txt"
+    },
+    {
+      "folder": "Reading",
+      "record_id": "a4-09",
+      "timestamp": "2026-11-25T11:20:00Z",
+      "title": "Wikipedia",
+      "type": "bookmark",
+      "url": "https://www.wikipedia.org/"
+    },
+    {
+      "folder": "News",
+      "record_id": "a4-10",
+      "timestamp": "2026-11-25T11:30:00Z",
+      "title": "Reuters",
+      "type": "bookmark",
+      "url": "https://www.reuters.com/"
+    },
+    {
+      "folder": "News",
+      "record_id": "a4-11",
+      "timestamp": 1795606800,
+      "title": "BBC News",
+      "type": "bookmark",
+      "url": "https://www.bbc.co.uk/news"
+    },
+    {
+      "record_id": "a4-12",
+      "timestamp": "2026-11-25T11:50:00Z",
+      "title": "Stack Overflow",
+      "type": "visit",
+      "url": "https://stackoverflow.com/"
+    }
+  ],
+  "format": "evidencedesk.browser-artifact",
+  "profile_label": "Synthetic profile — adverse: threshold boundary",
+  "schema_version": "1"
+}

@@ -1,0 +1,9 @@
+{
+  "artifact_filename": "security-not-json.json",
+  "expected_sha256": "c06303dd848a80e9e774747ca5f185ba68129bb55e4842c72ed477340fc8100c",
+  "metadata": {
+    "fixture_id": "security-not-json",
+    "prepared_by": "fixture-generator"
+  },
+  "schema_version": "1"
+}

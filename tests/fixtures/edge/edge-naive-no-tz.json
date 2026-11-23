@@ -1,0 +1,95 @@
+{
+  "events": [
+    {
+      "record_id": "n-01",
+      "timestamp": "2026-11-27T09:00:00",
+      "title": "Wikipedia",
+      "type": "visit",
+      "url": "https://www.wikipedia.org/"
+    },
+    {
+      "record_id": "n-02",
+      "timestamp": "2026-11-27T09:05:00Z",
+      "title": "BBC News",
+      "type": "visit",
+      "url": "https://www.bbc.co.uk/news"
+    },
+    {
+      "filename": "rfc5280.txt",
+      "record_id": "n-03",
+      "timestamp": "2026-11-27T09:10:00.500",
+      "type": "download",
+      "url": "https://www.rfc-editor.org/rfc/rfc5280.txt"
+    },
+    {
+      "filename": "rfc6125.txt",
+      "record_id": "n-04",
+      "timestamp": "2026-11-27T09:15:00+01:00",
+      "type": "download",
+      "url": "https://www.rfc-editor.org/rfc/rfc6125.txt"
+    },
+    {
+      "folder": "Reading",
+      "record_id": "n-05",
+      "timestamp": "2026-11-27T09:20:00",
+      "title": "Nature",
+      "type": "bookmark",
+      "url": "https://www.nature.com/"
+    },
+    {
+      "folder": "Reading",
+      "record_id": "n-06",
+      "timestamp": 1795771500,
+      "title": "Project Gutenberg",
+      "type": "bookmark",
+      "url": "https://www.gutenberg.org/"
+    },
+    {
+      "record_id": "n-07",
+      "timestamp": "2026-11-27T21:30:00",
+      "title": "Reuters",
+      "type": " History ",
+      "url": "https://www.reuters.com/"
+    },
+    {
+      "record_id": "n-08",
+      "timestamp": "2026-11-27T09:35:00-03:00",
+      "title": "Stack Overflow",
+      "type": "visit",
+      "url": "https://stackoverflow.com/"
+    },
+    {
+      "filename": "rfc5246.txt",
+      "record_id": "n-09",
+      "timestamp": "2026-11-27T09:40:00",
+      "type": "Downloads",
+      "url": "https://www.rfc-editor.org/rfc/rfc5246.txt"
+    },
+    {
+      "filename": "rfc6066.txt",
+      "record_id": "n-10",
+      "timestamp": 1795772700,
+      "type": "download",
+      "url": "https://www.rfc-editor.org/rfc/rfc6066.txt"
+    },
+    {
+      "folder": "Reference",
+      "record_id": "n-11",
+      "timestamp": "2026-11-27T09:50:00.000001",
+      "title": "IANA",
+      "type": "Favourite",
+      "url": "https://www.iana.org/"
+    },
+    {
+      "folder": "Reference",
+      "record_id": "n-12",
+      "timestamp": "2026-11-27T09:55:00z",
+      "title": "RFC Editor",
+      "type": "bookmark",
+      "url": "https://www.rfc-editor.org/"
+    }
+  ],
+  "format": "evidencedesk.browser-artifact",
+  "profile_label": "Synthetic profile — edge: naive timestamps without a source timezone",
+  "schema_version": "1"
+}

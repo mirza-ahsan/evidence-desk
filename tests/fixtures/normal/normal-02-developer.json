@@ -1,0 +1,103 @@
+{
+  "events": [
+    {
+      "record_id": "h-101",
+      "timestamp": "2026-11-09T09:00:00Z",
+      "title": "GitHub - python/cpython: The Python programming language",
+      "type": "visit",
+      "url": "https://github.com/python/cpython"
+    },
+    {
+      "record_id": "h-102",
+      "timestamp": "2026-11-09T14:05:12+05:00",
+      "title": "What's New In Python 3.12",
+      "type": "visit",
+      "url": "https://docs.python.org/3/whatsnew/3.12.html"
+    },
+    {
+      "record_id": "h-103",
+      "timestamp": 1794238200,
+      "title": "fastapi · PyPI",
+      "type": "visit",
+      "url": "https://pypi.org/project/fastapi/"
+    },
+    {
+      "record_id": "h-104",
+      "timestamp": "2026-11-09T15:45:00.5Z",
+      "title": "Newest 'python' Questions - Stack Overflow",
+      "type": "visit",
+      "url": "https://stackoverflow.com/questions/tagged/python"
+    },
+    {
+      "record_id": "h-105",
+      "timestamp": "2026-11-10T06:11:00-05:00",
+      "title": "Python Releases for Windows",
+      "type": "visit",
+      "url": "https://www.python.org/downloads/windows/"
+    },
+    {
+      "record_id": "h-106",
+      "timestamp": "2026-11-10T11:20:00Z",
+      "title": "Git - Documentation",
+      "type": "visit",
+      "url": "https://git-scm.com/doc"
+    },
+    {
+      "bytes": 26542312,
+      "filename": "python-3.12.7-amd64.exe",
+      "mime_type": "application/x-msdownload",
+      "record_id": "d-101",
+      "state": "complete",
+      "timestamp": "2026-11-10T11:12:30Z",
+      "type": "download",
+      "url": "https://www.python.org/ftp/python/3.12.7/python-3.12.7-amd64.exe"
+    },
+    {
+      "bytes": 41239876,
+      "filename": "cpython-main.zip",
+      "mime_type": "application/zip",
+      "record_id": "d-102",
+      "state": "interrupted",
+      "timestamp": 1794309060,
+      "type": "download",
+      "url": "https://codeload.github.com/python/cpython/zip/refs/heads/main"
+    },
+    {
+      "bytes": 29061244,
+      "filename": "node-v22.11.0-linux-x64.tar.xz",
+      "mime_type": "application/x-xz",
+      "record_id": "d-103",
+      "state": "complete",
+      "timestamp": "2026-11-10T20:00:00+09:00",
+      "type": "download",
+      "url": "https://nodejs.org/dist/v22.11.0/node-v22.11.0-linux-x64.tar.xz"
+    },
+    {
+      "folder": "Bookmarks Bar/Dev",
+      "record_id": "b-101",
+      "timestamp": "2026-11-09T09:01:00Z",
+      "title": "GitHub",
+      "type": "bookmark",
+      "url": "https://github.com/"
+    },
+    {
+      "folder": "Bookmarks Bar/Dev/Python",
+      "record_id": "b-102",
+      "timestamp": 1794423600,
+      "title": "The Python Standard Library",
+      "type": "bookmark",
+      "url": "https://docs.python.org/3/library/"
+    },
+    {
+      "folder": "Bookmarks Bar/Dev/Web",
+      "record_id": "b-103",
+      "timestamp": "2026-11-11T19:30:00Z",
+      "title": "HTTP | MDN",
+      "type": "bookmark",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP"
+    }
+  ],
+  "format": "evidencedesk.browser-artifact",
+  "profile_label": "Synthetic profile — developer workstation",
+  "schema_version": "1"
+}

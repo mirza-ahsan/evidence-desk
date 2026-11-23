@@ -1,0 +1,103 @@
+{
+  "events": [
+    {
+      "record_id": "a2-01",
+      "timestamp": "2026-11-20T23:40:00Z",
+      "title": "how to clear browser history permanently - Google Search",
+      "type": "visit",
+      "url": "https://www.google.com/search?q=how+to+clear+browser+history+permanently"
+    },
+    {
+      "record_id": "a2-02",
+      "timestamp": "2026-11-20T23:42:00Z",
+      "title": "BleachBit - Clean Your System and Free Disk Space",
+      "type": "visit",
+      "url": "https://www.bleachbit.org/"
+    },
+    {
+      "bytes": 12688434,
+      "filename": "BleachBit-4.6.0-setup.exe",
+      "mime_type": "application/x-msdownload",
+      "record_id": "a2-03",
+      "state": "complete",
+      "timestamp": "2026-11-21T04:43:15+05:00",
+      "type": "download",
+      "url": "https://download.bleachbit.org/BleachBit-4.6.0-setup.exe"
+    },
+    {
+      "record_id": "a2-04",
+      "timestamp": "2026-11-20T23:55:00Z",
+      "title": "Upload files - MEGA",
+      "type": "visit",
+      "url": "https://mega.nz/filerequest"
+    },
+    {
+      "record_id": "a2-05",
+      "timestamp": 1795219500,
+      "title": "Wikipedia",
+      "type": "visit",
+      "url": "https://www.wikipedia.org/"
+    },
+    {
+      "record_id": "a2-06",
+      "timestamp": "2026-11-20T18:00:00-05:00",
+      "title": "Reuters",
+      "type": "visit",
+      "url": "https://www.reuters.com/"
+    },
+    {
+      "bytes": 174313,
+      "filename": "pg11.txt",
+      "mime_type": "text/plain",
+      "record_id": "a2-07",
+      "state": "complete",
+      "timestamp": "2026-11-20T23:20:00Z",
+      "type": "download",
+      "url": "https://www.gutenberg.org/cache/epub/11/pg11.txt"
+    },
+    {
+      "bytes": 422279,
+      "filename": "rfc2616.txt",
+      "mime_type": "text/plain",
+      "record_id": "a2-08",
+      "state": "complete",
+      "timestamp": 1795219800,
+      "type": "download",
+      "url": "https://www.rfc-editor.org/rfc/rfc2616.txt"
+    },
+    {
+      "folder": "News",
+      "record_id": "a2-09",
+      "timestamp": "2026-11-20T23:00:30Z",
+      "title": "Reuters",
+      "type": "bookmark",
+      "url": "https://www.reuters.com/"
+    },
+    {
+      "folder": "Reading",
+      "record_id": "a2-10",
+      "timestamp": "2026-11-20T23:21:00Z",
+      "title": "Project Gutenberg",
+      "type": "bookmark",
+      "url": "https://www.gutenberg.org/"
+    },
+    {
+      "folder": "Reading",
+      "record_id": "a2-11",
+      "timestamp": 1795219560,
+      "title": "Wikipedia",
+      "type": "bookmark",
+      "url": "https://www.wikipedia.org/"
+    },
+    {
+      "record_id": "a2-12",
+      "timestamp": "2026-11-21T00:20:00Z",
+      "title": "BBC Weather",
+      "type": "visit",
+      "url": "https://www.bbc.co.uk/weather"
+    }
+  ],
+  "format": "evidencedesk.browser-artifact",
+  "profile_label": "Synthetic profile — adverse: anti-forensics",
+  "schema_version": "1"
+}

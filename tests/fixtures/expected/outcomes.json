@@ -1,0 +1,566 @@
+{
+  "assumptions": {
+    "duplicate_pairs": "[duplicate record_index, kept record_index]",
+    "duplicates": "skipped records with reason_code DUPLICATE",
+    "event_counts": "kept timeline events per canonical type, after quarantine and duplicate removal",
+    "paths": "relative to the fixtures root (tests/fixtures)",
+    "quarantined": "skipped records by reason_code, excluding DUPLICATE",
+    "quarantined_records": "[record_index, reason_code]",
+    "rule_catalogue_version": 1,
+    "threshold": 5,
+    "utc_by_record_id": "event_time_utc as produced by core.time.to_utc_iso",
+    "warning_fields": "[record_index, field]",
+    "warnings": "field warnings by code"
+  },
+  "fixtures": [
+    {
+      "expect": {
+        "accepted": true,
+        "decision": "clear",
+        "duplicates": 0,
+        "event_counts": {
+          "bookmark": 3,
+          "download": 3,
+          "visit": 7
+        },
+        "matched_rules": [],
+        "quarantined": {},
+        "score": 0,
+        "warnings": {}
+      },
+      "fixture_id": "normal-01-student",
+      "label": "normal",
+      "manifest": "manifests/normal-01-student.manifest.json",
+      "path": "normal/normal-01-student.json"
+    },
+    {
+      "expect": {
+        "accepted": true,
+        "decision": "clear",
+        "duplicates": 0,
+        "event_counts": {
+          "bookmark": 3,
+          "download": 3,
+          "visit": 6
+        },
+        "matched_rules": [
+          "R-EXEC"
+        ],
+        "quarantined": {},
+        "score": 3,
+        "warnings": {}
+      },
+      "fixture_id": "normal-02-developer",
+      "label": "normal",
+      "manifest": "manifests/normal-02-developer.manifest.json",
+      "path": "normal/normal-02-developer.json"
+    },
+    {
+      "expect": {
+        "accepted": true,
+        "decision": "clear",
+        "duplicates": 0,
+        "event_counts": {
+          "bookmark": 4,
+          "download": 2,
+          "visit": 6
+        },
+        "matched_rules": [],
+        "quarantined": {},
+        "score": 0,
+        "warnings": {}
+      },
+      "fixture_id": "normal-03-shopper",
+      "label": "normal",
+      "manifest": "manifests/normal-03-shopper.manifest.json",
+      "path": "normal/normal-03-shopper.json"
+    },
+    {
+      "expect": {
+        "accepted": true,
+        "decision": "clear",
+        "duplicates": 0,
+        "event_counts": {
+          "bookmark": 4,
+          "download": 3,
+          "visit": 5
+        },
+        "matched_rules": [
+          "R-ANON"
+        ],
+        "quarantined": {},
+        "score": 2,
+        "warnings": {
+          "INVALID_OPTIONAL_FIELD": 1
+        }
+      },
+      "fixture_id": "normal-04-messy-types",
+      "label": "normal",
+      "manifest": "manifests/normal-04-messy-types.manifest.json",
+      "path": "normal/normal-04-messy-types.json"
+    },
+    {
+      "expect": {
+        "accepted": true,
+        "decision": "flagged",
+        "duplicates": 0,
+        "event_counts": {
+          "bookmark": 3,
+          "download": 3,
+          "visit": 6
+        },
+        "matched_rules": [
+          "R-CRED",
+          "R-EXEC"
+        ],
+        "quarantined": {},
+        "score": 8,
+        "warnings": {}
+      },
+      "fixture_id": "adverse-01-credential-tools",
+      "label": "adverse",
+      "manifest": "manifests/adverse-01-credential-tools.manifest.json",
+      "path": "adverse/adverse-01-credential-tools.json"
+    },
+    {
+      "expect": {
+        "accepted": true,
+        "decision": "flagged",
+        "duplicates": 0,
+        "event_counts": {
+          "bookmark": 3,
+          "download": 3,
+          "visit": 6
+        },
+        "matched_rules": [
+          "R-ANTI",
+          "R-EXEC",
+          "R-EXFIL"
+        ],
+        "quarantined": {},
+        "score": 10,
+        "warnings": {}
+      },
+      "fixture_id": "adverse-02-anti-forensics",
+      "label": "adverse",
+      "manifest": "manifests/adverse-02-anti-forensics.manifest.json",
+      "path": "adverse/adverse-02-anti-forensics.json"
+    },
+    {
+      "expect": {
+        "accepted": true,
+        "decision": "flagged",
+        "duplicates": 0,
+        "event_counts": {
+          "bookmark": 5,
+          "download": 2,
+          "visit": 5
+        },
+        "matched_rules": [
+          "R-ANON",
+          "R-EXFIL",
+          "R-EXPL"
+        ],
+        "quarantined": {},
+        "score": 9,
+        "warnings": {}
+      },
+      "fixture_id": "adverse-03-bookmarks",
+      "label": "adverse",
+      "manifest": "manifests/adverse-03-bookmarks.manifest.json",
+      "path": "adverse/adverse-03-bookmarks.json"
+    },
+    {
+      "expect": {
+        "accepted": true,
+        "alternate_threshold": {
+          "decision": "clear",
+          "threshold": 6
+        },
+        "decision": "flagged",
+        "duplicates": 0,
+        "event_counts": {
+          "bookmark": 3,
+          "download": 3,
+          "visit": 6
+        },
+        "matched_rules": [
+          "R-ANON",
+          "R-EXFIL"
+        ],
+        "quarantined": {},
+        "score": 5,
+        "warnings": {}
+      },
+      "fixture_id": "adverse-04-threshold-boundary",
+      "label": "adverse",
+      "manifest": "manifests/adverse-04-threshold-boundary.manifest.json",
+      "path": "adverse/adverse-04-threshold-boundary.json"
+    },
+    {
+      "expect": {
+        "accepted": true,
+        "decision": "clear",
+        "duplicates": 0,
+        "event_counts": {
+          "bookmark": 4,
+          "download": 4,
+          "visit": 8
+        },
+        "matched_rules": [],
+        "quarantined": {
+          "TIMESTAMP_OUT_OF_RANGE": 2
+        },
+        "quarantined_records": [
+          [
+            16,
+            "TIMESTAMP_OUT_OF_RANGE"
+          ],
+          [
+            17,
+            "TIMESTAMP_OUT_OF_RANGE"
+          ]
+        ],
+        "score": 0,
+        "utc_by_record_id": {
+          "tz-01": "2026-11-02T09:15:00.000000Z",
+          "tz-02": "2026-11-02T09:15:00.000000Z",
+          "tz-03": "2026-11-02T07:30:00.000000Z",
+          "tz-04": "2026-11-02T09:15:00.250000Z",
+          "tz-05": "2026-11-02T04:30:00.123456Z",
+          "tz-06": "2026-11-02T09:15:00.000000Z",
+          "tz-07": "2026-11-02T12:30:00.000000Z",
+          "tz-08": "2026-07-15T16:00:00.000000Z",
+          "tz-09": "2026-11-20T17:00:00.000000Z",
+          "tz-10": "2026-11-03T18:45:00.000000Z",
+          "tz-11": "2026-11-04T00:00:00.000000Z",
+          "tz-12": "2026-11-04T22:00:00.000000Z",
+          "tz-13": "2026-11-06T13:00:00.750000Z",
+          "tz-14": "2028-03-01T00:59:59.000000Z",
+          "tz-15": "2027-01-01T03:00:00.000000Z",
+          "tz-16": "2026-11-05T10:00:00.000000Z"
+        },
+        "warnings": {}
+      },
+      "fixture_id": "edge-timezones",
+      "label": "edge",
+      "manifest": "manifests/edge-timezones.manifest.json",
+      "path": "edge/edge-timezones.json"
+    },
+    {
+      "expect": {
+        "accepted": true,
+        "decision": "clear",
+        "duplicates": 0,
+        "event_counts": {
+          "bookmark": 3,
+          "download": 5,
+          "visit": 4
+        },
+        "matched_rules": [],
+        "quarantined": {
+          "INVALID_RECORD": 4,
+          "INVALID_TIMESTAMP": 3,
+          "INVALID_URL": 4,
+          "MISSING_TIMESTAMP": 4,
+          "MISSING_TYPE": 1,
+          "MISSING_URL": 3,
+          "UNKNOWN_EVENT_TYPE": 1
+        },
+        "quarantined_records": [
+          [
+            0,
+            "MISSING_URL"
+          ],
+          [
+            1,
+            "MISSING_TIMESTAMP"
+          ],
+          [
+            2,
+            "INVALID_URL"
+          ],
+          [
+            5,
+            "MISSING_TIMESTAMP"
+          ],
+          [
+            6,
+            "INVALID_TIMESTAMP"
+          ],
+          [
+            7,
+            "MISSING_URL"
+          ],
+          [
+            8,
+            "MISSING_TIMESTAMP"
+          ],
+          [
+            9,
+            "INVALID_URL"
+          ],
+          [
+            13,
+            "INVALID_TIMESTAMP"
+          ],
+          [
+            15,
+            "MISSING_URL"
+          ],
+          [
+            16,
+            "MISSING_TIMESTAMP"
+          ],
+          [
+            17,
+            "INVALID_URL"
+          ],
+          [
+            20,
+            "INVALID_TIMESTAMP"
+          ],
+          [
+            21,
+            "INVALID_URL"
+          ],
+          [
+            22,
+            "INVALID_RECORD"
+          ],
+          [
+            23,
+            "INVALID_RECORD"
+          ],
+          [
+            24,
+            "INVALID_RECORD"
+          ],
+          [
+            25,
+            "INVALID_RECORD"
+          ],
+          [
+            26,
+            "MISSING_TYPE"
+          ],
+          [
+            27,
+            "UNKNOWN_EVENT_TYPE"
+          ]
+        ],
+        "score": 0,
+        "warning_fields": [
+          [
+            4,
+            "title"
+          ],
+          [
+            11,
+            "bytes"
+          ],
+          [
+            12,
+            "bytes"
+          ],
+          [
+            14,
+            "mime_type"
+          ],
+          [
+            19,
+            "folder"
+          ],
+          [
+            28,
+            "record_id"
+          ]
+        ],
+        "warnings": {
+          "INVALID_OPTIONAL_FIELD": 6
+        }
+      },
+      "fixture_id": "edge-missing-fields",
+      "label": "edge",
+      "manifest": "manifests/edge-missing-fields.manifest.json",
+      "path": "edge/edge-missing-fields.json"
+    },
+    {
+      "expect": {
+        "accepted": true,
+        "decision": "clear",
+        "duplicate_pairs": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            7,
+            6
+          ],
+          [
+            8,
+            6
+          ],
+          [
+            10,
+            9
+          ],
+          [
+            11,
+            9
+          ],
+          [
+            12,
+            9
+          ],
+          [
+            16,
+            15
+          ],
+          [
+            17,
+            15
+          ],
+          [
+            19,
+            15
+          ],
+          [
+            24,
+            15
+          ]
+        ],
+        "duplicates": 14,
+        "event_counts": {
+          "bookmark": 4,
+          "download": 4,
+          "visit": 3
+        },
+        "matched_rules": [],
+        "quarantined": {},
+        "score": 0,
+        "warnings": {}
+      },
+      "fixture_id": "edge-duplicates",
+      "label": "edge",
+      "manifest": "manifests/edge-duplicates.manifest.json",
+      "path": "edge/edge-duplicates.json"
+    },
+    {
+      "expect": {
+        "accepted": true,
+        "decision": "clear",
+        "duplicates": 0,
+        "event_counts": {
+          "bookmark": 2,
+          "download": 2,
+          "visit": 2
+        },
+        "matched_rules": [],
+        "quarantined": {
+          "NAIVE_TIMESTAMP": 6
+        },
+        "quarantined_records": [
+          [
+            0,
+            "NAIVE_TIMESTAMP"
+          ],
+          [
+            2,
+            "NAIVE_TIMESTAMP"
+          ],
+          [
+            4,
+            "NAIVE_TIMESTAMP"
+          ],
+          [
+            6,
+            "NAIVE_TIMESTAMP"
+          ],
+          [
+            8,
+            "NAIVE_TIMESTAMP"
+          ],
+          [
+            10,
+            "NAIVE_TIMESTAMP"
+          ]
+        ],
+        "score": 0,
+        "warnings": {}
+      },
+      "fixture_id": "edge-naive-no-tz",
+      "label": "edge",
+      "manifest": "manifests/edge-naive-no-tz.manifest.json",
+      "path": "edge/edge-naive-no-tz.json"
+    },
+    {
+      "expect": {
+        "accepted": false,
+        "error_code": "HASH_MISMATCH"
+      },
+      "fixture_id": "security-tampered",
+      "label": "security",
+      "manifest": "manifests/adverse-01-credential-tools.manifest.json",
+      "path": "security/security-tampered.json"
+    },
+    {
+      "expect": {
+        "accepted": false,
+        "error_code": "INVALID_JSON"
+      },
+      "fixture_id": "security-malformed",
+      "label": "security",
+      "manifest": "manifests/security-malformed.manifest.json",
+      "path": "security/security-malformed.json"
+    },
+    {
+      "expect": {
+        "accepted": false,
+        "error_code": "UNSUPPORTED_SCHEMA"
+      },
+      "fixture_id": "security-wrong-schema",
+      "label": "security",
+      "manifest": "manifests/security-wrong-schema.manifest.json",
+      "path": "security/security-wrong-schema.json"
+    },
+    {
+      "expect": {
+        "accepted": false,
+        "error_code": "NOT_UTF8"
+      },
+      "fixture_id": "security-not-json",
+      "label": "security",
+      "manifest": "manifests/security-not-json.manifest.json",
+      "path": "security/security-not-json.json"
+    },
+    {
+      "expect": {
+        "accepted": false,
+        "error_code": "EMPTY_FILE"
+      },
+      "fixture_id": "security-empty",
+      "label": "security",
+      "manifest": "manifests/security-empty.manifest.json",
+      "path": "security/security-empty.json"
+    }
+  ],
+  "outcomes_version": "1"
+}
