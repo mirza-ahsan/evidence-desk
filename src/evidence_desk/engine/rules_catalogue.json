@@ -1,0 +1,62 @@
+[
+  {
+    "code": "R-CRED",
+    "name": "Credential theft tooling",
+    "version": 1,
+    "weight": 5,
+    "event_types": ["visit", "download", "bookmark"],
+    "fields": ["url", "title", "filename"],
+    "keywords": ["mimikatz", "lazagne", "hashcat", "password dump", "credential dump"],
+    "description": "Tools or content commonly used to extract stored credentials."
+  },
+  {
+    "code": "R-ANTI",
+    "name": "Anti-forensics activity",
+    "version": 1,
+    "weight": 4,
+    "event_types": ["visit", "download", "bookmark"],
+    "fields": ["url", "title", "filename"],
+    "keywords": ["bleachbit", "ccleaner", "clear browser history", "wipe free space", "timestomp"],
+    "description": "Tools or guidance commonly used to remove or alter traces of activity."
+  },
+  {
+    "code": "R-EXPL",
+    "name": "Exploit or leak forum",
+    "version": 1,
+    "weight": 4,
+    "event_types": ["visit", "download", "bookmark"],
+    "fields": ["url", "title"],
+    "keywords": ["exploit-db.com", "breachforums", "0day", "leaked database"],
+    "description": "Sites that publish exploits or trade leaked data."
+  },
+  {
+    "code": "R-EXEC",
+    "name": "Executable or script download",
+    "version": 1,
+    "weight": 3,
+    "event_types": ["download"],
+    "fields": ["filename"],
+    "keywords": [".exe", ".scr", ".bat", ".ps1", ".vbs", ".msi"],
+    "description": "Downloaded files whose names suggest an executable or script."
+  },
+  {
+    "code": "R-EXFIL",
+    "name": "File-sharing or paste site",
+    "version": 1,
+    "weight": 3,
+    "event_types": ["visit", "download", "bookmark"],
+    "fields": ["url"],
+    "keywords": ["pastebin.com", "mega.nz", "transfer.sh", "anonfiles", "file.io"],
+    "description": "Services that can be used to move data out of an environment."
+  },
+  {
+    "code": "R-ANON",
+    "name": "Anonymisation service",
+    "version": 1,
+    "weight": 2,
+    "event_types": ["visit", "download", "bookmark"],
+    "fields": ["url", "title"],
+    "keywords": ["torproject.org", ".onion", "free vpn", "proxy list"],
+    "description": "Services used to hide the origin of network traffic."
+  }
+]
