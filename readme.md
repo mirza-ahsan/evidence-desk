@@ -13,11 +13,20 @@ EvidenceDesk is a local case‑management and analysis tool for synthetic browse
 
 ## Quick start
 ```bash
-cp .env.example .env          # set a real secret before sharing the app
 make install                  # uv sync --all-extras
+uv run evidence-desk init     # creates .env with a random secret key (0600); never overwrites one
+make db-init                  # apply migrations
 make create-admin             # prompts for username and password
 make run                      # http://127.0.0.1:8000
 ```
+
+The app refuses to start without a real `EVIDENCE_DESK_SECRET_KEY`, except when
+`EVIDENCE_DESK_ENVIRONMENT=test`. `.env` is gitignored, so never commit it. To
+change other settings, copy the lines you need from `.env.example` into `.env`.
+
+**Rotating the secret key.** If the key is lost or exposed, stop the app, run
+`uv run evidence-desk init --rotate-secret`, then restart. Session tokens are
+stored as HMAC-SHA256 under the key, so rotation signs every user out.
 
 ## Useful entry points
 | Path | Purpose |
@@ -46,7 +55,7 @@ make clean        # remove caches and build artefacts
 ```text
 src/evidence_desk/
 ├── main.py             FastAPI factory, lifespan, middleware wiring
-├── cli.py              init‑db and create‑user commands
+├── cli.py              init, init‑db, create‑user and register‑manifest commands
 ├── core/               configuration, errors, logging, security, UTC helpers
 ├── db/                 connection management and versioned SQL migrations
 ├── repositories/       SQL access for users, sessions, and append‑only audit
@@ -59,7 +68,10 @@ The security and forensic logic stays out of the presentation layer. Repositorie
 
 ## Scaffold guarantees
 - Server‑side authentication, session lookup, and Admin/Analyst RBAC.
-- Argon2id password hashes; session tokens stored as SHA‑256 hashes.
+- Argon2id password hashes; session tokens stored as HMAC‑SHA256(secret key, token).
+- A required secret key, created by `evidence-desk init` and rotated with `--rotate-secret`.
+- Login rate limit: 5 failed attempts per (client IP, username) in 5 minutes return `429`. The limiter is in memory, so it resets when the app restarts.
+- Admin‑route and case‑ownership denials are audited as `access.denied`; audit metadata passes a per‑action allowlist.
 - Double‑submit CSRF protection for state‑changing requests.
 - Generic denial responses with correlation IDs; no tracebacks or secret leakage.
 - Append‑only audit events enforced by the repository API and SQLite triggers.
@@ -74,7 +86,7 @@ The security and forensic logic stays out of the presentation layer. Repositorie
 - Case CRUD, timeline persistence/UI, and filters.
 - Rules administration and Admin threshold workflow.
 - Notes and deterministic HTML report renderer.
-- Rate limiting, fixture corpus, threat‑model diagrams, and the mandatory T1–T6 evidence log.
+- Upload rate limiting, fixture corpus, threat‑model diagrams, and the mandatory T1–T6 evidence log.
 
 ## Documentation
 - [`docs/README.md`](docs/README.md) – documentation index.
