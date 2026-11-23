@@ -1,0 +1,9 @@
+{
+  "artifact_filename": "security-empty.json",
+  "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "metadata": {
+    "fixture_id": "security-empty",
+    "prepared_by": "fixture-generator"
+  },
+  "schema_version": "1"
+}

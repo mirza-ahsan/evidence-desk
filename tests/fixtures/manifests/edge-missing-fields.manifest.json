@@ -1,0 +1,9 @@
+{
+  "artifact_filename": "edge-missing-fields.json",
+  "expected_sha256": "88592ac2f2a89d2c27634eac5161967c4c61639ac0399d86846196bb3a742c4c",
+  "metadata": {
+    "fixture_id": "edge-missing-fields",
+    "prepared_by": "fixture-generator"
+  },
+  "schema_version": "1"
+}

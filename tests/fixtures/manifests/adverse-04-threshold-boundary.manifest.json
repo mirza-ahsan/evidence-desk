@@ -1,0 +1,9 @@
+{
+  "artifact_filename": "adverse-04-threshold-boundary.json",
+  "expected_sha256": "6a830666eb0e0e9e47f8ca563098488b26993d328286c66cf0525ab7c951569c",
+  "metadata": {
+    "fixture_id": "adverse-04-threshold-boundary",
+    "prepared_by": "fixture-generator"
+  },
+  "schema_version": "1"
+}

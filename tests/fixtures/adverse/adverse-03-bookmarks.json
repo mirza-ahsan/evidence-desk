@@ -1,0 +1,102 @@
+{
+  "events": [
+    {
+      "record_id": "a3-01",
+      "timestamp": "2026-11-23T19:30:00Z",
+      "title": "Wikipedia",
+      "type": "visit",
+      "url": "https://www.wikipedia.org/"
+    },
+    {
+      "record_id": "a3-02",
+      "timestamp": "2026-11-24T00:35:00+05:00",
+      "title": "BBC News",
+      "type": "visit",
+      "url": "https://www.bbc.co.uk/news"
+    },
+    {
+      "record_id": "a3-03",
+      "timestamp": 1795462800,
+      "title": "Stack Overflow",
+      "type": "visit",
+      "url": "https://stackoverflow.com/"
+    },
+    {
+      "record_id": "a3-04",
+      "timestamp": "2026-11-23T14:45:00-05:00",
+      "title": "Reuters",
+      "type": "visit",
+      "url": "https://www.reuters.com/"
+    },
+    {
+      "bytes": 235053,
+      "filename": "rfc7230.txt",
+      "mime_type": "text/plain",
+      "record_id": "a3-05",
+      "state": "complete",
+      "timestamp": "2026-11-23T19:50:00Z",
+      "type": "download",
+      "url": "https://www.rfc-editor.org/rfc/rfc7230.txt"
+    },
+    {
+      "bytes": 807231,
+      "filename": "pg98.txt",
+      "mime_type": "text/plain",
+      "record_id": "a3-06",
+      "state": "complete",
+      "timestamp": "2026-11-23T19:55:00.75Z",
+      "type": "download",
+      "url": "https://www.gutenberg.org/cache/epub/98/pg98.txt"
+    },
+    {
+      "folder": "Bookmarks Bar/Private",
+      "record_id": "a3-07",
+      "timestamp": "2026-11-23T20:00:00Z",
+      "title": "Market (fictional)",
+      "type": "bookmark",
+      "url": "http://fictionalmarket7xq2kd3vb.onion/"
+    },
+    {
+      "folder": "Bookmarks Bar/Private",
+      "record_id": "a3-08",
+      "timestamp": "2026-11-23T20:05:00+00:00",
+      "title": "Pastes by fictional_user",
+      "type": "bookmark",
+      "url": "https://pastebin.com/u/fictional_user"
+    },
+    {
+      "folder": "Bookmarks Bar/Private",
+      "record_id": "a3-09",
+      "timestamp": 1795464600,
+      "title": "Exploit Database",
+      "type": "bookmark",
+      "url": "https://www.exploit-db.com/"
+    },
+    {
+      "folder": "Bookmarks Bar",
+      "record_id": "a3-10",
+      "timestamp": "2026-11-23T20:15:00Z",
+      "title": "Wikipedia",
+      "type": "bookmark",
+      "url": "https://www.wikipedia.org/"
+    },
+    {
+      "folder": "Bookmarks Bar/Dev",
+      "record_id": "a3-11",
+      "timestamp": "2026-11-23T20:20:00Z",
+      "title": "Stack Overflow",
+      "type": "bookmark",
+      "url": "https://stackoverflow.com/"
+    },
+    {
+      "record_id": "a3-12",
+      "timestamp": "2026-11-23T20:30:00Z",
+      "title": "BBC Sport",
+      "type": "visit",
+      "url": "https://www.bbc.co.uk/sport"
+    }
+  ],
+  "format": "evidencedesk.browser-artifact",
+  "profile_label": "Synthetic profile — adverse: bookmarks only",
+  "schema_version": "1"
+}

@@ -1,0 +1,106 @@
+{
+  "events": [
+    {
+      "record_id": "x-001",
+      "timestamp": "2026-11-16T10:00:00Z",
+      "title": "Technology | The Guardian",
+      "transition": "typed",
+      "type": " History ",
+      "url": "https://www.theguardian.com/technology",
+      "visit_count": 3
+    },
+    {
+      "record_id": "x-002",
+      "timestamp": 1794824400,
+      "title": "Technology News | Reuters",
+      "type": "visits",
+      "url": "https://www.reuters.com/technology/"
+    },
+    {
+      "record_id": "x-003",
+      "timestamp": "2026-11-16T15:30:00+05:00",
+      "title": "Free VPN comparison: what the fine print says",
+      "type": "PAGE_VISIT",
+      "url": "https://reviews.example.com/free-vpn-comparison"
+    },
+    {
+      "record_id": "x-004",
+      "timestamp": "2026-11-16T11:45:00.000Z",
+      "title": "  Wikipedia  ",
+      "type": "Visit",
+      "url": "https://www.wikipedia.org/"
+    },
+    {
+      "bytes": "1.2 MB",
+      "filename": "rfc9110.txt",
+      "mime_type": "text/plain",
+      "record_id": "x-005",
+      "state": "complete",
+      "timestamp": "2026-11-16T12:00:00Z",
+      "type": "DOWNLOADS",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt"
+    },
+    {
+      "bytes": 448821,
+      "danger_type": "not_dangerous",
+      "filename": "pg84.txt",
+      "mime_type": "text/plain",
+      "record_id": "x-006",
+      "state": "complete",
+      "timestamp": "2026-11-16T07:30:00-05:00",
+      "type": " Downloads",
+      "url": "https://www.gutenberg.org/cache/epub/84/pg84.txt"
+    },
+    {
+      "filename": "rfc3986.txt",
+      "record_id": "x-007",
+      "timestamp": 1794835800,
+      "type": "download",
+      "url": "https://www.rfc-editor.org/rfc/rfc3986.txt"
+    },
+    {
+      "folder": "Favorites Bar",
+      "record_id": "x-008",
+      "timestamp": "2026-11-16T13:00:00Z",
+      "title": "The Guardian",
+      "type": "Favorite",
+      "url": "https://www.theguardian.com/"
+    },
+    {
+      "folder": "Favorites Bar/News",
+      "record_id": "x-009",
+      "timestamp": "2026-11-16T18:10:00+05:00",
+      "title": "BBC News",
+      "type": "favourite ",
+      "url": "https://www.bbc.com/news"
+    },
+    {
+      "folder": "  Other Bookmarks  ",
+      "guid": "00000000-0000-4000-8000-000000000001",
+      "record_id": "x-010",
+      "timestamp": 1794837600,
+      "title": "Nature",
+      "type": "BOOKMARKS",
+      "url": "https://www.nature.com/"
+    },
+    {
+      "record_id": "x-011",
+      "timestamp": "2026-11-17T09:00:00.5+00:00",
+      "title": "Wikipedia (bookmark)",
+      "type": "bookmark",
+      "url": "https://www.wikipedia.org/"
+    },
+    {
+      "record_id": "x-012",
+      "timestamp": "2026-11-17T09:15:00Z",
+      "title": "Computer science | Nature",
+      "type": "HISTORY",
+      "url": "  https://www.nature.com/subjects/computer-science  "
+    }
+  ],
+  "export_notes": "ignored key",
+  "exported_by": "SyntheticBrowser 0.9 (fictional)",
+  "format": "evidencedesk.browser-artifact",
+  "profile_label": "  Synthetic profile — messy export  ",
+  "schema_version": "1"
+}
