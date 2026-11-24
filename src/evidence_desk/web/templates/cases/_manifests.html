@@ -1,0 +1,48 @@
+{# Trusted manifests for a case. Read-only for the owning Analyst; the Admin
+   (evidence custodian, D-10) also gets the upload form. Context: case,
+   manifests, can_register_manifest, max_manifest_kib, manifest_error,
+   manifest_notice. #}
+<section class="case-section case-panel" aria-labelledby="manifests-heading">
+  <h2 id="manifests-heading">Trusted manifests</h2>
+  <p class="muted">
+    A hash match proves only that the uploaded bytes are identical to the bytes the custodian
+    hashed; it does not prove who created the data, where it came from, or that it was genuine.
+  </p>
+  {% if manifest_notice %}<p class="notice" role="status">{{ manifest_notice }}</p>{% endif %}
+  {% if manifest_error %}<p class="alert" role="alert">{{ manifest_error }}</p>{% endif %}
+  {% if manifests %}
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Trusted manifests">
+      <table class="manifest-table">
+        <thead>
+          <tr>
+            <th scope="col">Artifact filename</th>
+            <th scope="col">Expected SHA-256</th>
+            <th scope="col">Schema</th>
+            <th scope="col">Registered (UTC)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for manifest in manifests %}
+            <tr>
+              <td>{{ manifest.artifact_filename }}</td>
+              <td class="mono manifest-digest">{{ manifest.expected_sha256 }}</td>
+              <td>{{ manifest.schema_version }}</td>
+              <td><time datetime="{{ manifest.created_at }}">{{ manifest.created_at[:16] | replace('T', ' ') }}</time></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted">No trusted manifests registered.</p>
+  {% endif %}
+  {% if can_register_manifest %}
+    <form method="post" enctype="multipart/form-data" class="case-form manifest-form"
+          action="{{ url_for('manifest_register', case_number=case.case_number).path }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label for="manifest-file">Register a manifest (.json, at most {{ max_manifest_kib }} KiB)</label>
+      <input id="manifest-file" name="manifest" type="file" accept=".json,application/json" required>
+      <button type="submit" class="button">Register manifest</button>
+    </form>
+  {% endif %}
+</section>

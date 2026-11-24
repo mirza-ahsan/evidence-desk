@@ -24,7 +24,7 @@ from evidence_desk.core.envfile import (
 from evidence_desk.core.errors import AppError
 from evidence_desk.db.database import Database
 from evidence_desk.services.auth import AuthService
-from evidence_desk.services.manifests import register_manifest
+from evidence_desk.services.manifests import CLI_ACTOR, read_manifest_file, register_manifest
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -139,7 +139,8 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if args.command == "register-manifest":
         try:
-            created = register_manifest(database, args.case, args.manifest)
+            payload = read_manifest_file(args.manifest)
+            created = register_manifest(database, args.case, payload, CLI_ACTOR)
         except AppError as exc:
             print(exc.message, file=sys.stderr)
             return 1
