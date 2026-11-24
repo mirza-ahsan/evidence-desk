@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "page-header.html" import page_header %}
+{% block title %}Confirm threshold change · {{ app_name }}{% endblock %}
+{% block content %}
+  <div class="workbench">
+    {{ page_header("Confirm threshold change", back_href=url_for('admin_settings').path,
+                   back_label="Back to settings") }}
+
+    <section class="case-section case-panel" aria-labelledby="confirm-heading">
+      <h2 id="confirm-heading">Score threshold</h2>
+      <dl class="detail-facts">
+        <div class="detail-field">
+          <dt>Current</dt><dd class="mono" id="confirm-current">{{ review.current }}</dd>
+        </div>
+        <div class="detail-field">
+          <dt>Proposed</dt><dd class="mono" id="confirm-proposed">{{ review.proposed }}</dd>
+        </div>
+        <div class="detail-field">
+          <dt>Expires (UTC)</dt>
+          <dd class="mono"><time datetime="{{ review.expires_at }}">{{ review.expires_at[:19] | replace('T', ' ') }}</time></dd>
+        </div>
+      </dl>
+      <p class="muted settings-note">
+        Confirming changes the threshold from {{ review.current }} to {{ review.proposed }}
+        for analyses run from now on. The score is a triage indicator, not proof of malicious
+        activity or intent. This confirmation is valid for 5 minutes.
+      </p>
+      <form method="post" action="{{ url_for('admin_threshold_confirm').path }}" class="confirm-actions">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="token" value="{{ review.token }}">
+        <button type="submit" name="decision" value="confirm" class="button">Confirm change</button>
+        <button type="submit" name="decision" value="cancel" class="button button-quiet">Cancel</button>
+      </form>
+    </section>
+  </div>
+{% endblock %}

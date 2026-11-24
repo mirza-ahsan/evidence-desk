@@ -114,36 +114,103 @@ class AuditRepository:
     def list_recent(self, connection: sqlite3.Connection, *, limit: int = 100) -> list[AuditEvent]:
         bounded_limit = max(1, min(limit, 500))
         rows = connection.execute(
-            """
-            SELECT id, occurred_at, actor_user_id, actor_username, role, action,
-                   target, result, reason, correlation_id, metadata_json
+            f"""
+            SELECT {_AUDIT_COLUMNS}
             FROM audit_events
             ORDER BY id DESC
             LIMIT ?
-            """,
+            """,  # noqa: S608 - fixed column list only; values are bound
             (bounded_limit,),
         ).fetchall()
-        return [
-            AuditEvent(
-                id=int(row["id"]),
-                occurred_at=str(row["occurred_at"]),
-                actor_user_id=(
-                    int(row["actor_user_id"]) if row["actor_user_id"] is not None else None
-                ),
-                actor_username=(
-                    str(row["actor_username"]) if row["actor_username"] is not None else None
-                ),
-                role=str(row["role"]) if row["role"] is not None else None,
-                action=str(row["action"]),
-                target=str(row["target"]) if row["target"] is not None else None,
-                result=str(row["result"]),
-                reason=str(row["reason"]) if row["reason"] is not None else None,
-                correlation_id=(
-                    str(row["correlation_id"]) if row["correlation_id"] is not None else None
-                ),
-                metadata_json=(
-                    str(row["metadata_json"]) if row["metadata_json"] is not None else None
-                ),
-            )
-            for row in rows
-        ]
+        return [_to_event(row) for row in rows]
+
+    def count_filtered(self, connection: sqlite3.Connection, filters: AuditFilters) -> int:
+        where, params = _where_clause(filters)
+        row = connection.execute(
+            f"SELECT COUNT(*) AS total FROM audit_events {where}",  # noqa: S608 - see _where_clause
+            params,
+        ).fetchone()
+        return int(row["total"])
+
+    def list_filtered(
+        self,
+        connection: sqlite3.Connection,
+        filters: AuditFilters,
+        *,
+        limit: int,
+        offset: int,
+    ) -> list[AuditEvent]:
+        """Return one page of events matching ``filters``, newest first."""
+        where, params = _where_clause(filters)
+        rows = connection.execute(
+            f"""
+            SELECT {_AUDIT_COLUMNS}
+            FROM audit_events
+            {where}
+            ORDER BY id DESC
+            LIMIT ? OFFSET ?
+            """,  # noqa: S608 - fixed columns and placeholders; values are bound
+            (*params, max(1, min(limit, 500)), max(0, offset)),
+        ).fetchall()
+        return [_to_event(row) for row in rows]
+
+
+# Only fixed column names and placeholders are interpolated into SQL below;
+# every filter value is bound as a parameter.
+_AUDIT_COLUMNS = (
+    "id, occurred_at, actor_user_id, actor_username, role, action, "
+    "target, result, reason, correlation_id, metadata_json"
+)
+
+
+@dataclass(frozen=True, slots=True)
+class AuditFilters:
+    """Already-validated audit view filters; None means "any"."""
+
+    action: str | None = None
+    result: str | None = None
+    actor: str | None = None
+
+
+def _escape_like(value: str) -> str:
+    return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
+def _where_clause(filters: AuditFilters) -> tuple[str, tuple[str, ...]]:
+    conditions: list[str] = []
+    params: list[str] = []
+    if filters.action is not None:
+        conditions.append("action = ?")
+        params.append(filters.action)
+    if filters.result is not None:
+        conditions.append("result = ?")
+        params.append(filters.result)
+    if filters.actor is not None:
+        conditions.append("actor_username LIKE ? ESCAPE '\\'")
+        params.append(f"%{_escape_like(filters.actor)}%")
+    where = f"WHERE {' AND '.join(conditions)}" if conditions else ""
+    return where, tuple(params)
+
+
+def _optional_int(value: Any) -> int | None:
+    return int(value) if value is not None else None
+
+
+def _optional_str(value: Any) -> str | None:
+    return str(value) if value is not None else None
+
+
+def _to_event(row: sqlite3.Row) -> AuditEvent:
+    return AuditEvent(
+        id=int(row["id"]),
+        occurred_at=str(row["occurred_at"]),
+        actor_user_id=_optional_int(row["actor_user_id"]),
+        actor_username=_optional_str(row["actor_username"]),
+        role=_optional_str(row["role"]),
+        action=str(row["action"]),
+        target=_optional_str(row["target"]),
+        result=str(row["result"]),
+        reason=_optional_str(row["reason"]),
+        correlation_id=_optional_str(row["correlation_id"]),
+        metadata_json=_optional_str(row["metadata_json"]),
+    )
