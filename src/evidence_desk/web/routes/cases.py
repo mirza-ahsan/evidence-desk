@@ -1,29 +1,47 @@
-"""Landing page and case pages."""
+"""Landing page and case pages.
+
+Access (D-25, contracts/application.md §1): an Analyst lists, creates and opens
+only their own cases; an Admin lists every case (header columns only), opens
+any case header with its manifests, and registers manifests (D-10).
+"""
 
 from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Form, Request
+from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
 from fastapi.responses import HTMLResponse, RedirectResponse
 
 from evidence_desk.api.deps import (
-    deny_access,
-    get_auth_service,
     get_current_user,
     get_database,
+    get_request_id,
+    load_case_for_view,
+    require_admin,
+    require_analyst,
     require_csrf,
     require_user,
 )
-from evidence_desk.core.errors import AppError, NotFoundError
+from evidence_desk.core.errors import AppError
 from evidence_desk.db.database import Database
-from evidence_desk.repositories.cases import find_case, list_cases
-from evidence_desk.repositories.manifests import list_case_manifests
-from evidence_desk.services.auth import AuthService, AuthUser
-from evidence_desk.services.cases import create_case
+from evidence_desk.services.auth import AuthUser
+from evidence_desk.services.cases import (
+    ADMIN_ROLE,
+    CaseHeader,
+    case_manifests,
+    create_case,
+    list_cases_for,
+)
+from evidence_desk.services.manifests import MAX_MANIFEST_BYTES, register_manifest
 from evidence_desk.web.templating import render
 
 router = APIRouter(include_in_schema=False)
+
+# Fixed notices after a manifest upload; the query value only selects one.
+_MANIFEST_NOTICES = {
+    "registered": "Manifest registered.",
+    "unchanged": "This manifest was already registered; nothing changed.",
+}
 
 
 @router.get("/", response_class=HTMLResponse, response_model=None)
@@ -43,15 +61,17 @@ def case_list(
     user: Annotated[AuthUser, Depends(require_user)],
     database: Annotated[Database, Depends(get_database)],
 ) -> HTMLResponse:
-    with database.connect() as connection:
-        cases = list_cases(connection, user.id)
-    return render(request, "cases/list.html", {"cases": cases})
+    return render(
+        request,
+        "cases/list.html",
+        {"cases": list_cases_for(database, user), "is_admin": user.role == ADMIN_ROLE},
+    )
 
 
 @router.get("/cases/new", response_class=HTMLResponse)
 def case_new(
     request: Request,
-    _user: Annotated[AuthUser, Depends(require_user)],
+    _user: Annotated[AuthUser, Depends(require_analyst)],
 ) -> HTMLResponse:
     return render(request, "cases/new.html")
 
@@ -59,51 +79,92 @@ def case_new(
 @router.post("/cases", response_model=None)
 def case_create(
     request: Request,
-    user: Annotated[AuthUser, Depends(require_user)],
+    user: Annotated[AuthUser, Depends(require_analyst)],
     _csrf: Annotated[None, Depends(require_csrf)],
     database: Annotated[Database, Depends(get_database)],
     title: Annotated[str, Form()] = "",
     modal: Annotated[bool, Form()] = False,
 ) -> HTMLResponse | RedirectResponse:
     try:
-        number = create_case(
-            database, user, title, str(getattr(request.state, "request_id", "unknown"))
-        )
+        number = create_case(database, user, title, get_request_id(request))
     except AppError as exc:
-        with database.connect() as connection:
-            cases = list_cases(connection, user.id)
         return render(
             request,
             "cases/list.html" if modal else "cases/new.html",
-            {"cases": cases, "title": title, "error": exc.message},
+            {"cases": list_cases_for(database, user), "title": title, "error": exc.message},
             status_code=exc.status_code,
         )
     location = request.url_for("case_detail", case_number=number).path
     return RedirectResponse(location, status_code=303)
 
 
+def _render_case(
+    request: Request,
+    user: AuthUser,
+    database: Database,
+    case: CaseHeader,
+    *,
+    manifest_error: str | None = None,
+    status_code: int = 200,
+) -> HTMLResponse:
+    return render(
+        request,
+        "cases/detail.html",
+        {
+            "case": case,
+            "manifests": case_manifests(database, case),
+            "is_owner": case.is_owned_by(user),
+            "can_register_manifest": user.role == ADMIN_ROLE,
+            "max_manifest_kib": MAX_MANIFEST_BYTES // 1024,
+            "manifest_error": manifest_error,
+            "manifest_notice": _MANIFEST_NOTICES.get(request.query_params.get("manifest", "")),
+        },
+        status_code=status_code,
+    )
+
+
 @router.get("/cases/{case_number}", response_class=HTMLResponse)
 def case_detail(
     request: Request,
-    case_number: str,
     user: Annotated[AuthUser, Depends(require_user)],
+    case: Annotated[CaseHeader, Depends(load_case_for_view)],
     database: Annotated[Database, Depends(get_database)],
-    auth: Annotated[AuthService, Depends(get_auth_service)],
 ) -> HTMLResponse:
-    with database.connect() as connection:
-        case = find_case(connection, user.id, case_number)
-        manifests = list_case_manifests(connection, case["id"]) if case is not None else []
-    if case is None:
-        # A missing case and another user's case return the same generic 404,
-        # and both are audited as access.denied (D-25).
-        # CONTRACT-GAP: application.md §4 lists `required_role` but gives no
-        # value for object-ownership denials; "owner" is used for them.
-        raise deny_access(
-            request,
-            auth,
-            user,
-            NotFoundError("Case not found"),
-            required_role="owner",
-            target=case_number,
+    # An Admin sees the header and manifests only; owner-only sections
+    # (evidence, analysis, timeline, notes) are added by later sessions.
+    return _render_case(request, user, database, case)
+
+
+@router.post("/cases/{case_number}/manifests", response_model=None)
+def manifest_register(
+    request: Request,
+    admin: Annotated[AuthUser, Depends(require_admin)],
+    _csrf: Annotated[None, Depends(require_csrf)],
+    case: Annotated[CaseHeader, Depends(load_case_for_view)],
+    database: Annotated[Database, Depends(get_database)],
+    manifest: Annotated[UploadFile | None, File()] = None,
+) -> HTMLResponse | RedirectResponse:
+    """Admin (evidence custodian) registers a trusted manifest for a case (D-10)."""
+    # No file chosen gives an empty payload, which is rejected as INVALID_MANIFEST.
+    payload: bytes = b""
+    upload_filename: str | None = None
+    if manifest is not None:
+        # Read at most one byte past the cap; the service rejects anything larger.
+        payload = manifest.file.read(MAX_MANIFEST_BYTES + 1)
+        upload_filename = manifest.filename or None
+    try:
+        created = register_manifest(
+            database,
+            case.case_number,
+            payload,
+            admin,
+            upload_filename=upload_filename,
+            correlation_id=get_request_id(request),
         )
-    return render(request, "cases/detail.html", {"case": case, "manifests": manifests})
+    except AppError as exc:
+        return _render_case(
+            request, admin, database, case, manifest_error=exc.message, status_code=exc.status_code
+        )
+    location = request.url_for("case_detail", case_number=case.case_number).path
+    outcome = "registered" if created else "unchanged"
+    return RedirectResponse(f"{location}?manifest={outcome}", status_code=303)
