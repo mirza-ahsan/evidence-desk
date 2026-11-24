@@ -45,3 +45,34 @@ def set_score_threshold(
         """,
         (SCORE_THRESHOLD_KEY, str(value), timestamp, updated_by),
     )
+
+
+def compare_and_set_score_threshold(
+    connection: sqlite3.Connection,
+    *,
+    expected: int,
+    value: int,
+    updated_by: int | None,
+    timestamp: str,
+) -> bool:
+    """Store ``value`` only if the stored threshold still equals ``expected``.
+
+    The check and the write are one statement, so a change made by another
+    request between review and confirm cannot be overwritten (D-24). Returns
+    False, and writes nothing, when the stored value differs.
+    """
+    if (
+        not isinstance(value, int)
+        or isinstance(value, bool)
+        or not MIN_SCORE_THRESHOLD <= value <= MAX_SCORE_THRESHOLD
+    ):
+        raise ValueError("score_threshold must be an integer from 1 to 50")
+    cursor = connection.execute(
+        """
+        UPDATE settings
+        SET value = ?, updated_at = ?, updated_by = ?
+        WHERE key = ? AND CAST(value AS INTEGER) = ?
+        """,
+        (str(value), timestamp, updated_by, SCORE_THRESHOLD_KEY, expected),
+    )
+    return cursor.rowcount == 1

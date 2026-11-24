@@ -437,3 +437,32 @@ td.mono { white-space: nowrap; }
   vertical-align: middle;
   stroke-width: 2.3;
 }
+
+/* Admin settings and audit filters (S08) */
+.notice {
+  width: fit-content;
+  padding: .45rem .65rem;
+  background: var(--color-base-200);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-box);
+}
+.settings-note { max-width: 46rem; margin-block: .75rem; }
+.confirm-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.audit-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: .6rem .75rem;
+  margin-bottom: 1rem;
+}
+.filter-field { display: grid; gap: .25rem; min-width: 0; }
+.filter-field label { font-size: .9375rem; color: var(--muted); }
+.filter-actions { display: flex; gap: .5rem; }
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .75rem;
+  margin-top: 1rem;
+}
