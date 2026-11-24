@@ -83,3 +83,4 @@ To change a decision, add a row to the change record at the bottom. Do not edit 
 | Date | Decision | Change | Reason | Approved by |
 |---|---|---|---|---|
 | 2026-11-29 | All | Initial ratified baseline | Plan approved 2026-11-25 with conditions C1–C4 | _team to confirm_ |
+| 2026-11-29 | D-09, D-14, D-15, D-16, D-25 | Clarifications added in `contracts/artifact-and-manifest.md` §5 and the `access.denied` row of `application.md` §4 | Contract gaps found in Wave 1 (S01–S04). S03 and S04 agree on all 17 fixtures. | reviewer |

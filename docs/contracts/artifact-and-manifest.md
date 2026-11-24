@@ -164,3 +164,23 @@ Expected scores assume the default threshold of 5 and catalogue v1 (`contracts/a
 | `security-empty` | 0 bytes | `EMPTY_FILE` |
 
 Every rule fires at least once across the normal and adverse fixtures, so rule coverage is 100%. A test must enforce this. All domains and names are fictional or are well-known public sites; never include real personal browsing data.
+
+## 5. Clarifications ratified after Wave 1 (2026-11-29)
+
+The parser (S04) and the fixture corpus (S03) settled these independently, and they agree on all 17 fixtures. They are now binding.
+
+| Topic | Rule |
+|---|---|
+| Timestamp grammar | Strings must match `YYYY-MM-DDTHH:MM:SS[.fraction][Z\|z\|±HH:MM]`. Anything else (no seconds, date only, a space separator, `+0500`) is `INVALID_TIMESTAMP`. Fractions finer than microseconds are truncated in `event_time_utc`, while `raw_time` keeps the full value. The range bounds 2000-01-01 and 2100-01-01 are inclusive. |
+| Explicit `null` | Treated exactly like a missing key: required fields give `MISSING_*`, and optional fields give null with no warning. |
+| Blank or wrong-type required fields | `type`: `UNKNOWN_EVENT_TYPE`. `url`: `INVALID_URL`. A missing key or null gives `MISSING_TYPE` / `MISSING_URL`. |
+| Several failures in one record | Only the first is reported, checking in this order: type, then timestamp, then URL. |
+| Wrong-type `record_id` | Treated as an optional field: set to null with an `INVALID_OPTIONAL_FIELD` warning, and the event is kept. |
+| `source_timezone` | Must exactly match an IANA zone name (it is not trimmed). `profile_label` is trimmed. |
+| Strings with unpaired surrogates | Counted as the wrong type. |
+| `bytes` above 2⁶³−1 | `INVALID_OPTIONAL_FIELD`. |
+| Duplicate JSON keys | The last value wins (Python's `json` behaviour). |
+| Download fields with no column | `mime_type`, `size_bytes` and `state` go in `events.source_fields_json`, a JSON object with sorted keys. |
+| Type rank in the D-16 order | Alphabetical by canonical type: `bookmark` < `download` < `visit`. |
+| Rule seeding | Rules are seeded at app startup only. `init-db` does not seed them, so services must not assume rules exist before the first startup. |
+
