@@ -3,15 +3,58 @@
 {% from "status.html" import case_status %}
 {% block title %}Cases · {{ app_name }}{% endblock %}
 {% block scripts %}
-  <script src="{{ url_for('static', path='case-form.js') }}" defer></script>
+  {% if not is_admin %}
+    <script src="{{ url_for('static', path='case-form.js') }}" defer></script>
+  {% endif %}
 {% endblock %}
+{% macro case_link(case) -%}
+  <a class="case-link" href="{{ url_for('case_detail', case_number=case.case_number).path }}"
+     title="{{ case.title }}">
+    <span>{{ case.title }}</span>
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor"
+         stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m6 4 4 4-4 4"/>
+    </svg>
+  </a>
+{%- endmacro %}
 {% block content %}
   <div class="workbench">
-    {% call page_header("Cases", "Create and review your browser forensics cases.") %}
-      <a id="new-case" class="button" href="{{ url_for('case_new').path }}">New case</a>
-    {% endcall %}
+    {% if is_admin %}
+      {{ page_header("Cases", "All cases. Open one to view its header and register trusted manifests.") }}
+    {% else %}
+      {% call page_header("Cases", "Create and review your browser forensics cases.") %}
+        <a id="new-case" class="button" href="{{ url_for('case_new').path }}">New case</a>
+      {% endcall %}
+    {% endif %}
 
-    {% if cases %}
+    {% if cases and is_admin %}
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Case register">
+        <table class="case-table case-table-all" aria-label="All cases">
+          <thead>
+            <tr>
+              <th scope="col">Case number</th>
+              <th scope="col">Title</th>
+              <th scope="col">Owner</th>
+              <th scope="col">Status</th>
+              <th scope="col">Created</th>
+              <th scope="col">Manifests</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for case in cases %}
+              <tr>
+                <td class="mono" title="{{ case.case_number }}">{{ case.case_number }}</td>
+                <td>{{ case_link(case) }}</td>
+                <td title="{{ case.owner_username or '' }}">{{ case.owner_username or "Unknown" }}</td>
+                <td>{{ case_status(case.status) }}</td>
+                <td><time datetime="{{ case.created_at }}">{{ case.created_at[:10] }}</time></td>
+                <td>{{ case.manifest_count }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% elif cases %}
       <div class="table-wrap" tabindex="0" role="region" aria-label="Case register">
         <table class="case-table" aria-label="Your cases">
           <thead>
@@ -25,16 +68,7 @@
           <tbody>
             {% for case in cases %}
               <tr>
-                <td>
-                  <a class="case-link" href="{{ url_for('case_detail', case_number=case.case_number).path }}"
-                     title="{{ case.title }}">
-                    <span>{{ case.title }}</span>
-                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor"
-                         stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="m6 4 4 4-4 4"/>
-                    </svg>
-                  </a>
-                </td>
+                <td>{{ case_link(case) }}</td>
                 <td>{{ case_status(case.status) }}</td>
                 <td><time datetime="{{ case.created_at }}">{{ case.created_at[:10] }}</time></td>
                 <td>{{ case.manifest_count }}</td>
@@ -46,15 +80,17 @@
     {% else %}
       <p class="muted">No cases yet.</p>
     {% endif %}
-    <dialog id="new-case-dialog" class="audit-dialog" aria-labelledby="new-case-title"
-            {% if error %}data-reopen{% endif %}>
-      <div class="dialog-heading">
-        <h2 id="new-case-title">New case</h2>
-        <form method="dialog">
-          <button type="submit" class="button button-quiet">Close</button>
-        </form>
-      </div>
-      {% with modal=true %}{% include 'cases/form.html' %}{% endwith %}
-    </dialog>
+    {% if not is_admin %}
+      <dialog id="new-case-dialog" class="audit-dialog" aria-labelledby="new-case-title"
+              {% if error %}data-reopen{% endif %}>
+        <div class="dialog-heading">
+          <h2 id="new-case-title">New case</h2>
+          <form method="dialog">
+            <button type="submit" class="button button-quiet">Close</button>
+          </form>
+        </div>
+        {% with modal=true %}{% include 'cases/form.html' %}{% endwith %}
+      </dialog>
+    {% endif %}
   </div>
 {% endblock %}

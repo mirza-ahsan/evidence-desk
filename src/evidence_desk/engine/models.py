@@ -55,18 +55,34 @@ class FieldWarning:
     reason_code: str = "INVALID_OPTIONAL_FIELD"
 
 
+RuleField = Literal["url", "title", "filename", "folder"]
+Decision = Literal["clear", "flagged"]
+
+
 @dataclass(frozen=True, slots=True)
 class Rule:
-    id: str
+    """An active rule as the engine evaluates it (analysis-and-report.md §1).
+
+    ``id`` is the database row ID when the rule came from the ``rules`` table, or
+    ``None`` for a rule taken straight from the packaged catalogue.
+    """
+
+    id: int | None
+    code: str
     name: str
     version: int
     weight: int
+    event_types: tuple[EventType, ...]
+    fields: tuple[RuleField, ...]
     keywords: tuple[str, ...]
 
 
 @dataclass(frozen=True, slots=True)
 class RuleMatch:
-    rule_id: str
+    """One rule that matched at least one event (D-22)."""
+
+    rule_id: int | None
+    rule_code: str
     rule_name: str
     rule_version: int
     rule_weight: int
@@ -76,8 +92,16 @@ class RuleMatch:
 
 @dataclass(frozen=True, slots=True)
 class AnalysisResult:
+    """Score, decision and the evidence behind them (analysis-and-report.md §3, §4).
+
+    ``evaluated_rules`` is the ``(code, version)`` snapshot of every rule that was
+    evaluated, sorted by code. ``matches`` and ``reasons`` are sorted by code too.
+    """
+
     score: int
     threshold: int
-    decision: Literal["clear", "flagged"]
+    decision: Decision
     matches: tuple[RuleMatch, ...]
     reasons: tuple[str, ...]
+    evaluated_rules: tuple[tuple[str, int], ...]
+    recommended_action: str

@@ -438,6 +438,30 @@ td.mono { white-space: nowrap; }
   stroke-width: 2.3;
 }
 
+/* Admin case register: header columns for every case (S06a). */
+.case-table-all { min-width: 46rem; }
+.case-table-all th:nth-child(1) { width: 11rem; }
+.case-table-all th:nth-child(2) { width: auto; }
+.case-table-all th:nth-child(3) { width: 8rem; }
+.case-table-all th:nth-child(4) { width: 4.75rem; text-align: center; }
+.case-table-all th:nth-child(5) { width: 8rem; }
+.case-table-all th:nth-child(6) { width: 5.75rem; text-align: right; }
+.case-table-all :is(th, td):nth-child(2) { text-align: left; }
+.case-table-all td:nth-child(4) { text-align: center; }
+
+/* Trusted manifests on the case page. */
+.manifest-table { min-width: 36rem; table-layout: fixed; }
+.manifest-table th:nth-child(2) { width: 46%; }
+.manifest-table th:nth-child(3) { width: 4.75rem; }
+.manifest-table th:nth-child(4) { width: 9.5rem; }
+.manifest-table td.manifest-digest { white-space: normal; overflow-wrap: anywhere; }
+.manifest-form { margin-top: 1rem; }
+.notice.notice-success {
+  background: var(--color-success);
+  color: var(--color-success-content);
+  border-color: transparent;
+}
+
 /* Admin settings and audit filters (S08) */
 .notice {
   width: fit-content;
