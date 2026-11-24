@@ -63,7 +63,7 @@ The common columns are `occurred_at`, `actor_user_id`, `actor_username`, `role`,
 | `auth.login` | success / failure | — (never the password; username only in `actor_username`) |
 | `auth.logout` | success | — |
 | `auth.rate_limited` | denied | `scope` (`login` or `upload`) |
-| `access.denied` | denied | `method`, `path`, `required_role` |
+| `access.denied` | denied | `method`, `path`, `required_role` (`admin`, `analyst` or `owner`; `owner` is used for object-ownership 404s) |
 | `user.create` | success | `created_role` |
 | `case.create` | success | — |
 | `manifest.register` | success / failure | `artifact_filename`, `expected_sha256`, `schema_version` |
