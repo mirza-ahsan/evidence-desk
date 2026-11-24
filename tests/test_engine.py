@@ -11,7 +11,7 @@ import pytest
 from evidence_desk.engine.hashing import sha256_bytes, sha256_file
 from evidence_desk.engine.manifest import ManifestError, parse_manifest, verify_artifact
 from evidence_desk.engine.models import Rule, TimelineEvent
-from evidence_desk.engine.rules import evaluate_rules
+from evidence_desk.engine.rules import build_rule, evaluate_rules
 from evidence_desk.engine.timeline import deduplicate, normalize_event_time, sort_events
 
 
@@ -98,6 +98,19 @@ def test_timeline_is_sorted_and_deduplicated() -> None:
     assert [item.id for item in sort_events([later, first])] == ["1", "3"]
 
 
+def keyword_rule(code: str, name: str, version: int, weight: int, keyword: str) -> Rule:
+    return build_rule(
+        rule_id=None,
+        code=code,
+        name=name,
+        version=version,
+        weight=weight,
+        event_types=("visit", "download", "bookmark"),
+        fields=("url", "title"),
+        keywords=(keyword,),
+    )
+
+
 def test_weighted_rules_explain_the_score() -> None:
     events = [
         event(
@@ -116,9 +129,9 @@ def test_weighted_rules_explain_the_score() -> None:
         ),
     ]
     rules = [
-        Rule(id="r1", name="Suspicious host", version=1, weight=4, keywords=("malware",)),
-        Rule(id="r2", name="Download lure", version=2, weight=3, keywords=("free download",)),
-        Rule(id="r3", name="News", version=1, weight=1, keywords=("news",)),
+        keyword_rule("R-HOST", "Suspicious host", 1, 4, "malware"),
+        keyword_rule("R-LURE", "Download lure", 2, 3, "free download"),
+        keyword_rule("R-NEWS", "News", 1, 1, "news"),
     ]
 
     result = evaluate_rules(events, rules, threshold=7)
@@ -127,12 +140,12 @@ def test_weighted_rules_explain_the_score() -> None:
     assert result.decision == "flagged"
     assert len(result.matches) == 3
     assert result.matches[0].matched_keywords == ("malware",)
-    assert "Suspicious host v1 matched malware (+4)" in result.reasons
+    assert "Suspicious host v1 matched malware in 1 event(s) (+4)" in result.reasons
 
 
 def test_rules_below_threshold_are_clear() -> None:
     events = [event("1", "visit", "https://example.test", "2026-01-01T10:00:00Z")]
-    rules = [Rule(id="r1", name="Example", version=1, weight=2, keywords=("example",))]
+    rules = [keyword_rule("R-EX", "Example", 1, 2, "example")]
 
     result = evaluate_rules(events, rules, threshold=5)
 
