@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}{{ app_name }}{% endblock %}</title>
     <script src="{{ url_for('static', path='theme.js') }}?v=3"></script>
-    <link rel="stylesheet" href="{{ url_for('static', path='app.css') }}?v=19">
+    <link rel="stylesheet" href="{{ url_for('static', path='app.css') }}?v=20">
     {% block scripts %}{% endblock %}
   </head>
   <body>
@@ -24,7 +24,10 @@
             <a href="{{ url_for('case_list').path }}"
                {% if request.url.path == '/' or request.url.path.startswith('/cases') %}aria-current="page"{% endif %}>Cases</a>
             {% if current_user.role == "admin" %}
-              <a href="/admin/audit" {% if request.url.path == '/admin/audit' %}aria-current="page"{% endif %}>Audit log</a>
+              <a href="{{ url_for('admin_settings').path }}"
+                 {% if request.url.path.startswith('/admin/settings') %}aria-current="page"{% endif %}>Settings</a>
+              <a href="{{ url_for('admin_audit').path }}"
+                 {% if request.url.path == '/admin/audit' %}aria-current="page"{% endif %}>Audit</a>
             {% endif %}
           </nav>
         {% endif %}
