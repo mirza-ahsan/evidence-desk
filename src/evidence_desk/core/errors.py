@@ -2,12 +2,17 @@
 
 from __future__ import annotations
 
+import logging
 from typing import Any, cast
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
+
+logger = logging.getLogger("evidence_desk.errors")
+
+INTERNAL_ERROR_MESSAGE = "An unexpected error occurred."
 
 
 class AppError(Exception):
@@ -65,7 +70,7 @@ def _error_payload(exc: AppError, request: Request) -> dict[str, Any]:
     payload: dict[str, Any] = {
         "code": exc.code,
         "message": exc.message,
-        "correlation_id": _request_id(request),
+        "request_id": _request_id(request),
     }
     if exc.details is not None:
         payload["details"] = exc.details
@@ -110,11 +115,41 @@ def register_exception_handlers(app: FastAPI) -> None:
                 {
                     "code": "VALIDATION_FAILED",
                     "message": "The request could not be validated.",
-                    "correlation_id": _request_id(request),
+                    "request_id": _request_id(request),
                 },
                 status_code=400,
             )
         return _render_error(request, 400, "The request could not be validated.")
+
+    @app.exception_handler(Exception)
+    async def handle_unexpected_error(
+        request: Request, exc: Exception
+    ) -> JSONResponse | HTMLResponse:
+        # Starlette runs this from ServerErrorMiddleware (debug off), outside the
+        # app's own middleware. The exception and its request ID go to the
+        # server log only; the client gets a stable code and a generic message.
+        request_id = _request_id(request)
+        logger.error(
+            "unhandled exception request_id=%s method=%s path=%s",
+            request_id,
+            request.method,
+            request.url.path,
+            exc_info=exc,
+        )
+        response: JSONResponse | HTMLResponse
+        if _wants_json(request):
+            response = JSONResponse(
+                {
+                    "code": "INTERNAL_ERROR",
+                    "message": INTERNAL_ERROR_MESSAGE,
+                    "request_id": request_id,
+                },
+                status_code=500,
+            )
+        else:
+            response = _render_error(request, 500, INTERNAL_ERROR_MESSAGE)
+        response.headers["X-Request-ID"] = request_id
+        return response
 
     @app.exception_handler(StarletteHTTPException)
     async def handle_http_error(
@@ -133,7 +168,7 @@ def register_exception_handlers(app: FastAPI) -> None:
                 {
                     "code": code,
                     "message": message,
-                    "correlation_id": _request_id(request),
+                    "request_id": _request_id(request),
                 },
                 status_code=exc.status_code,
                 headers=exc.headers,
