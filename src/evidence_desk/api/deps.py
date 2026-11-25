@@ -187,8 +187,14 @@ def load_case_for_view(
 async def require_csrf(
     request: Request,
     settings: Annotated[Settings, Depends(get_settings)],
+    auth: Annotated[AuthService, Depends(get_auth_service)],
 ) -> None:
-    """Validate the double-submit CSRF token from a header or form field."""
+    """Validate the double-submit CSRF token from a header or form field.
+
+    A rejection is audited as ``csrf.rejected`` with the method and URL path
+    only. The actor is taken from the session cookie when it names a valid
+    session, and left empty otherwise.
+    """
     cookie_token = request.cookies.get(settings.csrf_cookie_name, "")
     submitted = request.headers.get("X-CSRF-Token", "")
     if not submitted:
@@ -196,4 +202,11 @@ async def require_csrf(
         value = form.get("csrf_token", "")
         submitted = value if isinstance(value, str) else ""
     if not cookie_token or not submitted or not constant_time_equal(cookie_token, submitted):
+        user = auth.resolve_session(request.cookies.get(settings.session_cookie_name))
+        auth.record_csrf_rejected(
+            user=user,
+            method=request.method,
+            path=request.url.path,
+            correlation_id=get_request_id(request),
+        )
         raise CsrfError()
