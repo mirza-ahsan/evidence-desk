@@ -17,6 +17,7 @@ AUDIT_METADATA_ALLOWLIST: dict[str, frozenset[str]] = {
     "auth.login": frozenset(),
     "auth.logout": frozenset(),
     "auth.rate_limited": frozenset({"scope"}),
+    "csrf.rejected": frozenset({"method", "path"}),
     "access.denied": frozenset({"method", "path", "required_role"}),
     "user.create": frozenset({"created_role"}),
     "case.create": frozenset(),
