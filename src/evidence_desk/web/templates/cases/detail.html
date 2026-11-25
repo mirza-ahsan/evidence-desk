@@ -30,5 +30,8 @@
     {% include 'cases/_manifests.html' %}
     {# Owner-only sections (evidence, analysis, timeline, notes) go below,
        inside `{% if is_owner %}`; an Admin sees the header and manifests only (D-25). #}
+    {% if is_owner %}
+      {% include 'cases/_evidence.html' %}
+    {% endif %}
   </div>
 {% endblock %}

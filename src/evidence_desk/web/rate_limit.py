@@ -24,6 +24,8 @@ Clock = Callable[[], float]
 
 LOGIN_MAX_FAILURES = 5
 LOGIN_WINDOW_SECONDS = 300.0
+UPLOAD_MAX_ATTEMPTS = 10
+UPLOAD_WINDOW_SECONDS = 600.0
 
 # When the number of tracked keys passes this value, keys whose events have
 # all left the window are swept, so memory stays bounded by recent traffic.
@@ -141,10 +143,12 @@ def login_key(client_ip: str | None, username: str) -> tuple[str, str]:
 class RateLimits:
     """The app's limiters, held on ``app.state.rate_limits``.
 
-    S06b adds an ``upload`` limiter (10 per user in 10 minutes) here.
+    ``login`` counts failed logins per (IP, username); ``upload`` counts every
+    evidence upload attempt per user ID (10 in 10 minutes, D-26).
     """
 
     login: SlidingWindowLimiter
+    upload: SlidingWindowLimiter
 
     @classmethod
     def create(cls, clock: Clock = time.monotonic) -> RateLimits:
@@ -152,6 +156,11 @@ class RateLimits:
             login=SlidingWindowLimiter(
                 limit=LOGIN_MAX_FAILURES,
                 window_seconds=LOGIN_WINDOW_SECONDS,
+                clock=clock,
+            ),
+            upload=SlidingWindowLimiter(
+                limit=UPLOAD_MAX_ATTEMPTS,
+                window_seconds=UPLOAD_WINDOW_SECONDS,
                 clock=clock,
             ),
         )
