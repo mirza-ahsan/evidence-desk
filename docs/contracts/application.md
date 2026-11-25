@@ -37,6 +37,8 @@ Object-level rules:
 
 ## 3. Error codes
 
+The JSON error body uses exactly the keys `code`, `message` and `request_id`. Any unhandled exception becomes `500 INTERNAL_ERROR`, with a generic message and no detail.
+
 Each code has a fixed HTTP status. The HTML page shows a generic message; JSON returns `{code, message, request_id}`.
 
 | Status | Codes |
@@ -63,6 +65,7 @@ The common columns are `occurred_at`, `actor_user_id`, `actor_username`, `role`,
 | `auth.login` | success / failure | — (never the password; username only in `actor_username`) |
 | `auth.logout` | success | — |
 | `auth.rate_limited` | denied | `scope` (`login` or `upload`) |
+| `csrf.rejected` | denied | `method`, `path` (actor columns filled only if a valid session exists) |
 | `access.denied` | denied | `method`, `path`, `required_role` (`admin`, `analyst` or `owner`; `owner` is used for object-ownership 404s) |
 | `user.create` | success | `created_role` |
 | `case.create` | success | — |
