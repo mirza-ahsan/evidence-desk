@@ -7,6 +7,7 @@ any case header with its manifests, and registers manifests (D-10).
 
 from __future__ import annotations
 
+from io import BytesIO
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
@@ -15,7 +16,9 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from evidence_desk.api.deps import (
     get_current_user,
     get_database,
+    get_rate_limits,
     get_request_id,
+    get_settings,
     load_case_for_owner,
     load_case_for_view,
     require_admin,
@@ -23,6 +26,7 @@ from evidence_desk.api.deps import (
     require_csrf,
     require_user,
 )
+from evidence_desk.core.config import Settings
 from evidence_desk.core.errors import AppError
 from evidence_desk.db.database import Database
 from evidence_desk.services.auth import AuthUser
@@ -33,8 +37,10 @@ from evidence_desk.services.cases import (
     create_case,
     list_cases_for,
 )
+from evidence_desk.services.intake import IntakeService, UploadedArtifact, evidence_overview
 from evidence_desk.services.manifests import MAX_MANIFEST_BYTES, register_manifest
 from evidence_desk.services.notes import MAX_NOTE_LENGTH, add_note, case_notes
+from evidence_desk.web.rate_limit import RateLimits
 from evidence_desk.web.templating import render
 
 router = APIRouter(include_in_schema=False)
@@ -43,6 +49,9 @@ router = APIRouter(include_in_schema=False)
 _MANIFEST_NOTICES = {
     "registered": "Manifest registered.",
     "unchanged": "This manifest was already registered; nothing changed.",
+}
+_EVIDENCE_NOTICES = {
+    "verified": "Evidence verified against the manifest and analysed.",
 }
 
 
@@ -109,9 +118,11 @@ def _render_case(
     manifest_error: str | None = None,
     note_error: str | None = None,
     note_body: str = "",
+    evidence_error: str | None = None,
     status_code: int = 200,
 ) -> HTMLResponse:
     is_owner = case.is_owned_by(user)
+    settings: Settings = request.app.state.settings
     return render(
         request,
         "cases/detail.html",
@@ -128,6 +139,11 @@ def _render_case(
             "max_note_length": MAX_NOTE_LENGTH,
             "note_error": note_error,
             "note_body": note_body,
+            # Owner-only: an Admin never receives evidence data (D-25).
+            "evidence": evidence_overview(database, case) if is_owner else None,
+            "evidence_error": evidence_error,
+            "evidence_notice": _EVIDENCE_NOTICES.get(request.query_params.get("evidence", "")),
+            "max_upload_mib": settings.max_upload_bytes / (1024 * 1024),
         },
         status_code=status_code,
     )
@@ -179,6 +195,50 @@ def manifest_register(
     location = request.url_for("case_detail", case_number=case.case_number).path
     outcome = "registered" if created else "unchanged"
     return RedirectResponse(f"{location}?manifest={outcome}", status_code=303)
+
+
+@router.post("/cases/{case_number}/evidence", response_model=None)
+def evidence_upload(
+    request: Request,
+    user: Annotated[AuthUser, Depends(require_user)],
+    case: Annotated[CaseHeader, Depends(load_case_for_owner)],
+    _csrf: Annotated[None, Depends(require_csrf)],
+    database: Annotated[Database, Depends(get_database)],
+    settings: Annotated[Settings, Depends(get_settings)],
+    limits: Annotated[RateLimits, Depends(get_rate_limits)],
+    artifact: Annotated[UploadFile | None, File()] = None,
+    manifest_id: Annotated[str, Form()] = "",
+) -> HTMLResponse | RedirectResponse:
+    """The owning Analyst uploads the case's artifact (artifact-and-manifest.md §3).
+
+    Dependencies run in contract order: signed in, Analyst and case owner
+    (Admin 403, other cases 404, both audited), then CSRF. The service applies
+    the rate limit and the rest of the intake order.
+    """
+    service = IntakeService(
+        database,
+        upload_dir=settings.upload_dir,
+        max_upload_bytes=settings.max_upload_bytes,
+        limiter=limits.upload,
+    )
+    upload = UploadedArtifact(
+        filename=artifact.filename if artifact is not None else None,
+        stream=artifact.file if artifact is not None else BytesIO(),
+    )
+    try:
+        service.upload(
+            user,
+            case,
+            manifest_id=manifest_id,
+            artifact=upload,
+            correlation_id=get_request_id(request),
+        )
+    except AppError as exc:
+        return _render_case(
+            request, user, database, case, evidence_error=exc.message, status_code=exc.status_code
+        )
+    location = request.url_for("case_detail", case_number=case.case_number).path
+    return RedirectResponse(f"{location}?evidence=verified", status_code=303)
 
 
 @router.post("/cases/{case_number}/notes", response_model=None)
