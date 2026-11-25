@@ -52,13 +52,14 @@ The waves map to the 5-week plan: Wave 1 is W2, Waves 2–3 are W3 (scope freeze
 | **S10** | Deterministic report plus export audit, and T6 | S07, S09 | 5 | `services/report.py`, `templates/report/` | #21 |
 | **S11b** | Mandatory tests under `tests/mandatory/` (T1–T6, T-final including restart recovery), `scripts/measure.py`, and test plan/results document | S10, S11a | 6 | `tests/mandatory/`, `scripts/measure.py`, `docs/testing/` | #28 |
 | **S13** | Setup guide (including secret protection, rotation, backup and restore), `evidence-desk backup` and `seed-demo` commands, user and admin guides | S10 | 6 | `readme.md`, `docs/guides/`, `cli.py` | #33 |
+| **S15** | Security follow-ups from the threat model: constant-time login for unknown users (TH-06), `INTERNAL_ERROR` handler and the `request_id` key (TH-16, §3), audited `csrf.rejected` | S12 | 3 | `services/auth.py`, `core/errors.py`, `api/deps.py`, `repositories/audit.py` | #58 |
 | **S14** | Final report, limitations and ethics, demo script, and the reply to the TA conditions | S11b, S13, S12 | 6 | `docs/final/` | #35 |
 
 ### Suggested order when running in parallel
 
 - **Wave 1:** S01, S02, S03 and S04 run in parallel; their file areas do not overlap. If reviewing four at once is too much, run S04 and S03 first, then S01 and S02.
 - **Wave 2:** S05, S06a, S08 and S12. S06a owns `web/routes/cases.py` and S08 owns `web/routes/admin.py`.
-- **Wave 3:** S06b and S09. Each keeps its UI in its own template partial.
+- **Wave 3:** S06b, S09 and S15. S06b and S09 keep their UI in their own template partials; S15 touches no routes or templates.
 - **Wave 4:** S07 and S11a.
 - **Waves 5–6:** S10, then S11b and S13 in parallel, then S14.
 
