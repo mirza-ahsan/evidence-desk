@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import json
 import sqlite3
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
@@ -15,7 +16,13 @@ EventType = Literal["visit", "download", "bookmark"]
 
 @dataclass(frozen=True, slots=True)
 class NewEvent:
-    """An event ready to insert. ``dedupe_key`` is the D-15 fingerprint."""
+    """An event ready to insert. ``dedupe_key`` is the D-15 fingerprint.
+
+    ``source_fields`` holds type-specific fields that have no column (for a
+    download: ``mime_type``, ``size_bytes`` and ``state``). It is stored in
+    ``events.source_fields_json`` as a JSON object with sorted keys
+    (artifact-and-manifest.md §5); ``None`` stores SQL NULL.
+    """
 
     case_id: int
     evidence_id: int
@@ -31,6 +38,7 @@ class NewEvent:
     record_index: int
     source_record_id: str | None
     created_at: str
+    source_fields: Mapping[str, object] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -49,6 +57,14 @@ class EventRecord:
     dedupe_key: str
     record_index: int
     source_record_id: str | None
+    source_fields_json: str | None = None
+
+
+def dump_source_fields(fields: Mapping[str, object] | None) -> str | None:
+    """Serialize type-specific fields as a compact JSON object with sorted keys."""
+    if fields is None:
+        return None
+    return json.dumps(dict(fields), sort_keys=True, separators=(",", ":"), ensure_ascii=False)
 
 
 def insert_artifact(
@@ -78,9 +94,9 @@ def insert_events(connection: sqlite3.Connection, events: Sequence[NewEvent]) ->
             INSERT INTO events (
                 case_id, evidence_id, artifact_id, event_type, url, title, filename, folder,
                 raw_time, event_time_utc, dedupe_key, record_index, source_record_id,
-                created_at
+                source_fields_json, created_at
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 event.case_id,
@@ -96,6 +112,7 @@ def insert_events(connection: sqlite3.Connection, events: Sequence[NewEvent]) ->
                 event.dedupe_key,
                 event.record_index,
                 event.source_record_id,
+                dump_source_fields(event.source_fields),
                 event.created_at,
             ),
         )
@@ -111,7 +128,8 @@ def list_events_for_case(connection: sqlite3.Connection, case_id: int) -> list[E
     rows = connection.execute(
         """
         SELECT id, case_id, evidence_id, artifact_id, event_type, url, title, filename,
-               folder, raw_time, event_time_utc, dedupe_key, record_index, source_record_id
+               folder, raw_time, event_time_utc, dedupe_key, record_index, source_record_id,
+               source_fields_json
         FROM events
         WHERE case_id = ?
         ORDER BY event_time_utc, event_type, url, record_index, id
@@ -134,6 +152,21 @@ def list_events_for_case(connection: sqlite3.Connection, case_id: int) -> list[E
             dedupe_key=str(row["dedupe_key"]),
             record_index=int(row["record_index"]),
             source_record_id=opt_str(row["source_record_id"]),
+            source_fields_json=opt_str(row["source_fields_json"]),
         )
         for row in rows
     ]
+
+
+def count_events_by_type(connection: sqlite3.Connection, case_id: int) -> dict[str, int]:
+    """Return ``{event_type: count}`` for a case's timeline events."""
+    rows = connection.execute(
+        """
+        SELECT event_type, COUNT(*) AS total FROM events
+        WHERE case_id = ?
+        GROUP BY event_type
+        ORDER BY event_type
+        """,
+        (case_id,),
+    ).fetchall()
+    return {str(row["event_type"]): int(row["total"]) for row in rows}
