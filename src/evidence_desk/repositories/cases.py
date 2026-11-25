@@ -64,3 +64,13 @@ def insert_case(
            VALUES (?, ?, ?, ?, ?, ?)""",
         (case_number, title, examiner, owner_id, timestamp, timestamp),
     )
+
+
+def set_case_status(
+    connection: sqlite3.Connection, case_id: int, status: str, *, timestamp: str
+) -> None:
+    """Set a case's status; the column CHECK limits it to open, reviewing or closed."""
+    connection.execute(
+        "UPDATE cases SET status = ?, updated_at = ? WHERE id = ?",
+        (status, timestamp, case_id),
+    )
