@@ -16,6 +16,7 @@ from evidence_desk.api.deps import (
     get_current_user,
     get_database,
     get_request_id,
+    load_case_for_owner,
     load_case_for_view,
     require_admin,
     require_analyst,
@@ -33,6 +34,7 @@ from evidence_desk.services.cases import (
     list_cases_for,
 )
 from evidence_desk.services.manifests import MAX_MANIFEST_BYTES, register_manifest
+from evidence_desk.services.notes import MAX_NOTE_LENGTH, add_note, case_notes
 from evidence_desk.web.templating import render
 
 router = APIRouter(include_in_schema=False)
@@ -105,19 +107,27 @@ def _render_case(
     case: CaseHeader,
     *,
     manifest_error: str | None = None,
+    note_error: str | None = None,
+    note_body: str = "",
     status_code: int = 200,
 ) -> HTMLResponse:
+    is_owner = case.is_owned_by(user)
     return render(
         request,
         "cases/detail.html",
         {
             "case": case,
             "manifests": case_manifests(database, case),
-            "is_owner": case.is_owned_by(user),
+            "is_owner": is_owner,
             "can_register_manifest": user.role == ADMIN_ROLE,
             "max_manifest_kib": MAX_MANIFEST_BYTES // 1024,
             "manifest_error": manifest_error,
             "manifest_notice": _MANIFEST_NOTICES.get(request.query_params.get("manifest", "")),
+            # Notes are owner-only (D-25): an Admin's page never loads them.
+            "notes": case_notes(database, case) if is_owner else [],
+            "max_note_length": MAX_NOTE_LENGTH,
+            "note_error": note_error,
+            "note_body": note_body,
         },
         status_code=status_code,
     )
@@ -130,8 +140,9 @@ def case_detail(
     case: Annotated[CaseHeader, Depends(load_case_for_view)],
     database: Annotated[Database, Depends(get_database)],
 ) -> HTMLResponse:
-    # An Admin sees the header and manifests only; owner-only sections
-    # (evidence, analysis, timeline, notes) are added by later sessions.
+    # An Admin sees the header and manifests only; the owner also sees notes.
+    # Further owner-only sections (evidence, analysis, timeline) are added by
+    # later sessions.
     return _render_case(request, user, database, case)
 
 
@@ -168,3 +179,34 @@ def manifest_register(
     location = request.url_for("case_detail", case_number=case.case_number).path
     outcome = "registered" if created else "unchanged"
     return RedirectResponse(f"{location}?manifest={outcome}", status_code=303)
+
+
+@router.post("/cases/{case_number}/notes", response_model=None)
+def note_create(
+    request: Request,
+    user: Annotated[AuthUser, Depends(require_user)],
+    _csrf: Annotated[None, Depends(require_csrf)],
+    case: Annotated[CaseHeader, Depends(load_case_for_owner)],
+    database: Annotated[Database, Depends(get_database)],
+    body: Annotated[str, Form()] = "",
+) -> HTMLResponse | RedirectResponse:
+    """The owning Analyst appends a note (D-32). Notes have no edit or delete route.
+
+    Dependencies run in order: sign-in, CSRF, then the owner-only case lookup,
+    which gives an Admin an audited 403 and a foreign or missing case an
+    audited 404 (D-25).
+    """
+    try:
+        add_note(database, user, case, body, get_request_id(request))
+    except AppError as exc:
+        return _render_case(
+            request,
+            user,
+            database,
+            case,
+            note_error=exc.message,
+            note_body=body,
+            status_code=exc.status_code,
+        )
+    location = request.url_for("case_detail", case_number=case.case_number).path
+    return RedirectResponse(f"{location}#notes", status_code=303)
