@@ -1,7 +1,8 @@
-"""HTTP middleware: request IDs, security headers, and CSRF cookie bootstrap."""
+"""HTTP middleware for request context, security headers, CSRF and upload limits."""
 
 from __future__ import annotations
 
+import re
 import secrets
 from collections.abc import Awaitable, Callable
 
@@ -10,8 +11,11 @@ from starlette.requests import Request
 from starlette.responses import Response
 
 from evidence_desk.core.security import generate_csrf_token
+from evidence_desk.web.templating import render
 
 RequestHandler = Callable[[Request], Awaitable[Response]]
+MULTIPART_OVERHEAD_BYTES = 64 * 1024
+EVIDENCE_UPLOAD_PATH = re.compile(r"/cases/[^/]+/evidence/?")
 
 
 class RequestContextMiddleware(BaseHTTPMiddleware):
@@ -31,19 +35,49 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
 
     async def dispatch(self, request: Request, call_next: RequestHandler) -> Response:
         response = await call_next(request)
-        response.headers.setdefault("X-Content-Type-Options", "nosniff")
-        response.headers.setdefault("X-Frame-Options", "DENY")
-        response.headers.setdefault("Referrer-Policy", "no-referrer")
-        response.headers.setdefault(
-            "Permissions-Policy", "camera=(), geolocation=(), microphone=()"
-        )
-        response.headers.setdefault(
-            "Content-Security-Policy",
-            "default-src 'self'; base-uri 'self'; form-action 'self'; "
-            "frame-ancestors 'none'; img-src 'self' data:; "
-            "script-src 'self'; style-src 'self'; connect-src 'self'",
-        )
+        apply_security_headers(response)
         return response
+
+
+def apply_security_headers(response: Response) -> None:
+    """Also used by the exception handler, which runs outside this middleware."""
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    response.headers.setdefault("Permissions-Policy", "camera=(), geolocation=(), microphone=()")
+    response.headers.setdefault(
+        "Content-Security-Policy",
+        "default-src 'self'; base-uri 'self'; form-action 'self'; "
+        "frame-ancestors 'none'; img-src 'self' data:; "
+        "script-src 'self'; style-src 'self'; connect-src 'self'",
+    )
+
+
+class EvidenceUploadLimitMiddleware(BaseHTTPMiddleware):
+    """Reject oversized multipart requests before FastAPI parses the form."""
+
+    async def dispatch(self, request: Request, call_next: RequestHandler) -> Response:
+        if (
+            request.method == "POST"
+            and EVIDENCE_UPLOAD_PATH.fullmatch(request.url.path)
+            and request.headers.get("content-type", "").partition(";")[0].strip().lower()
+            == "multipart/form-data"
+        ):
+            length = request.headers.get("content-length", "")
+            limit = request.app.state.settings.max_upload_bytes + MULTIPART_OVERHEAD_BYTES
+            try:
+                within_limit = length.isascii() and length.isdecimal() and int(length) <= limit
+            except ValueError:
+                # An unbounded decimal value can exceed Python's integer conversion limit.
+                within_limit = False
+            if not within_limit:
+                return render(
+                    request,
+                    "error.html",
+                    {"status_code": 413, "message": "The upload is too large (FILE_TOO_LARGE)."},
+                    status_code=413,
+                )
+        return await call_next(request)
 
 
 class CsrfCookieMiddleware(BaseHTTPMiddleware):
