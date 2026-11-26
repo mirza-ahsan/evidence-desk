@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% from "page-header.html" import page_header %}
+{% block title %}Timeline · {{ case.title }} · {{ app_name }}{% endblock %}
+
+{% macro event_value(value) %}
+  {% if value and value | length > 52 %}
+    <details class="event-value">
+      <summary>{{ value[:52] }}…</summary>
+      <div>{{ value }}</div>
+    </details>
+  {% else %}
+    {{ value or "—" }}
+  {% endif %}
+{% endmacro %}
+
+{% block content %}
+  <div class="workbench timeline-workbench">
+    {{ page_header("Timeline", case.title, url_for('case_detail', case_number=case.case_number).path, "Back to case") }}
+    {% set filters = timeline.filters %}
+    {% set timeline_url = url_for('case_timeline', case_number=case.case_number).path %}
+    <form class="record-filters" method="get" action="{{ timeline_url }}" aria-label="Filter timeline">
+      <div class="filter-field">
+        <label for="timeline-type">Type</label>
+        <select id="timeline-type" name="type">
+          <option value="">All types</option>
+          {% for event_type in event_types %}
+            <option value="{{ event_type }}"{% if event_type == filters.event_type %} selected{% endif %}>{{ event_type | capitalize }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="filter-field">
+        <label for="timeline-q">Search events</label>
+        <input id="timeline-q" type="search" name="q" maxlength="{{ query_limit }}" value="{{ filters.q }}">
+      </div>
+      <div class="filter-field">
+        <label for="timeline-from">From (UTC)</label>
+        <input id="timeline-from" type="date" name="from" value="{{ filters.date_from or '' }}">
+      </div>
+      <div class="filter-field">
+        <label for="timeline-to">To (UTC)</label>
+        <input id="timeline-to" type="date" name="to" value="{{ filters.date_to or '' }}">
+      </div>
+      <label class="filter-checkbox">
+        <input type="checkbox" name="matched" value="1"{% if filters.matched_only %} checked{% endif %}>
+        Matched events only
+      </label>
+      <div class="filter-actions">
+        <button class="button" type="submit">Filter</button>
+        <a class="button button-ghost" href="{{ timeline_url }}">Reset</a>
+      </div>
+    </form>
+    {% for notice in timeline.notices %}
+      <p class="notice" role="status">{{ notice }}</p>
+    {% endfor %}
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Timeline events">
+      <table class="timeline-table">
+        <thead>
+          <tr>
+            <th scope="col">Time (UTC)</th>
+            <th scope="col">Original time</th>
+            <th scope="col">Type</th>
+            <th scope="col">URL</th>
+            <th scope="col">Title / filename / folder</th>
+            <th scope="col">Match</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for event in timeline.page.rows %}
+            <tr>
+              <td><time datetime="{{ event.event_time_utc }}">{{ event.event_time_utc | replace('T', ' ') | replace('Z', '') }}</time></td>
+              <td>{{ event_value(event.raw_time) }}</td>
+              <td>{{ event.event_type | capitalize }}</td>
+              <td>{{ event_value(event.url) }}</td>
+              <td>
+                {% for value in (event.title, event.filename, event.folder) if value %}
+                  <div>{{ event_value(value) }}</div>
+                {% else %}—{% endfor %}
+              </td>
+              <td>{% if event.id in timeline.matched_ids %}Matched{% else %}—{% endif %}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="6">No events match these filters.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if timeline.page.page_count > 1 %}
+      <nav class="pagination" aria-label="Timeline pages">
+        {% if timeline.previous_query %}<a rel="prev" class="button button-ghost" href="{{ timeline_url }}{{ timeline.previous_query }}">Previous</a>{% endif %}
+        <span>Page {{ timeline.page.number }} of {{ timeline.page.page_count }}</span>
+        {% if timeline.next_query %}<a rel="next" class="button button-ghost" href="{{ timeline_url }}{{ timeline.next_query }}">Next</a>{% endif %}
+      </nav>
+    {% endif %}
+
+    <section class="case-section case-panel" aria-labelledby="skipped-heading">
+      <h2 id="skipped-heading">Skipped records</h2>
+      {% if timeline.skipped %}
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Skipped records">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Record index</th>
+                <th scope="col">Source record ID</th>
+                <th scope="col">Reason</th>
+                <th scope="col">Duplicate of index</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for record in timeline.skipped %}
+                <tr>
+                  <td>{{ record.record_index }}</td>
+                  <td>{{ event_value(record.source_record_id) }}</td>
+                  <td class="mono">{{ record.reason_code }}</td>
+                  <td>{{ record.duplicate_of_record_index if record.duplicate_of_record_index is not none else "—" }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="muted">No skipped records.</p>
+      {% endif %}
+    </section>
+    <section class="case-section case-panel" aria-labelledby="warnings-heading">
+      <h2 id="warnings-heading">Field warnings</h2>
+      {% if timeline.warnings %}
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Field warnings">
+          <table>
+            <thead>
+              <tr><th scope="col">Record index</th><th scope="col">Field</th><th scope="col">Reason</th></tr>
+            </thead>
+            <tbody>
+              {% for warning in timeline.warnings %}
+                <tr><td>{{ warning.record_index }}</td><td>{{ warning.field }}</td><td class="mono">{{ warning.reason_code }}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="muted">No field warnings.</p>
+      {% endif %}
+    </section>
+  </div>
+{% endblock %}

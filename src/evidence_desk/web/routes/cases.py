@@ -29,9 +29,13 @@ from evidence_desk.api.deps import (
 from evidence_desk.core.config import Settings
 from evidence_desk.core.errors import AppError
 from evidence_desk.db.database import Database
+from evidence_desk.services.analysis import analysis_panel, rerun_analysis
 from evidence_desk.services.auth import AuthUser
 from evidence_desk.services.cases import (
     ADMIN_ROLE,
+    CASE_DECISIONS,
+    CASE_STATUSES,
+    CaseFilters,
     CaseHeader,
     case_manifests,
     create_case,
@@ -40,6 +44,7 @@ from evidence_desk.services.cases import (
 from evidence_desk.services.intake import IntakeService, UploadedArtifact, evidence_overview
 from evidence_desk.services.manifests import MAX_MANIFEST_BYTES, register_manifest
 from evidence_desk.services.notes import MAX_NOTE_LENGTH, add_note, case_notes
+from evidence_desk.services.timeline import TIMELINE_QUERY_LIMIT, TIMELINE_TYPES, load_timeline
 from evidence_desk.web.rate_limit import RateLimits
 from evidence_desk.web.templating import render
 
@@ -72,10 +77,31 @@ def case_list(
     user: Annotated[AuthUser, Depends(require_user)],
     database: Annotated[Database, Depends(get_database)],
 ) -> HTMLResponse:
+    return _render_case_list(request, user, database)
+
+
+def _render_case_list(
+    request: Request,
+    user: AuthUser,
+    database: Database,
+    error: AppError | None = None,
+    *,
+    title: str = "",
+) -> HTMLResponse:
+    filters = CaseFilters.from_query(request.query_params)
     return render(
         request,
         "cases/list.html",
-        {"cases": list_cases_for(database, user), "is_admin": user.role == ADMIN_ROLE},
+        {
+            "cases": list_cases_for(database, user, filters),
+            "is_admin": user.role == ADMIN_ROLE,
+            "filters": filters,
+            "statuses": CASE_STATUSES,
+            "decisions": CASE_DECISIONS,
+            "title": title,
+            "error": error.message if error else None,
+        },
+        status_code=error.status_code if error else 200,
     )
 
 
@@ -99,10 +125,12 @@ def case_create(
     try:
         number = create_case(database, user, title, get_request_id(request))
     except AppError as exc:
+        if modal:
+            return _render_case_list(request, user, database, exc, title=title)
         return render(
             request,
-            "cases/list.html" if modal else "cases/new.html",
-            {"cases": list_cases_for(database, user), "title": title, "error": exc.message},
+            "cases/new.html",
+            {"title": title, "error": exc.message},
             status_code=exc.status_code,
         )
     location = request.url_for("case_detail", case_number=number).path
@@ -142,6 +170,7 @@ def _render_case(
             # Owner-only: an Admin never receives evidence data (D-25).
             "evidence": evidence_overview(database, case) if is_owner else None,
             "evidence_error": evidence_error,
+            "analysis": analysis_panel(database, case) if is_owner else None,
             "evidence_notice": _EVIDENCE_NOTICES.get(request.query_params.get("evidence", "")),
             "max_upload_mib": settings.max_upload_bytes / (1024 * 1024),
         },
@@ -156,9 +185,6 @@ def case_detail(
     case: Annotated[CaseHeader, Depends(load_case_for_view)],
     database: Annotated[Database, Depends(get_database)],
 ) -> HTMLResponse:
-    # An Admin sees the header and manifests only; the owner also sees notes.
-    # Further owner-only sections (evidence, analysis, timeline) are added by
-    # later sessions.
     return _render_case(request, user, database, case)
 
 
@@ -239,6 +265,37 @@ def evidence_upload(
         )
     location = request.url_for("case_detail", case_number=case.case_number).path
     return RedirectResponse(f"{location}?evidence=verified", status_code=303)
+
+
+@router.post("/cases/{case_number}/analysis", response_model=None)
+def analysis_run(
+    request: Request,
+    user: Annotated[AuthUser, Depends(require_user)],
+    case: Annotated[CaseHeader, Depends(load_case_for_owner)],
+    _csrf: Annotated[None, Depends(require_csrf)],
+    database: Annotated[Database, Depends(get_database)],
+) -> RedirectResponse:
+    rerun_analysis(database, user, case, get_request_id(request))
+    location = request.url_for("case_detail", case_number=case.case_number).path
+    return RedirectResponse(f"{location}#analysis", status_code=303)
+
+
+@router.get("/cases/{case_number}/timeline", response_class=HTMLResponse)
+def case_timeline(
+    request: Request,
+    case: Annotated[CaseHeader, Depends(load_case_for_owner)],
+    database: Annotated[Database, Depends(get_database)],
+) -> HTMLResponse:
+    return render(
+        request,
+        "cases/timeline.html",
+        {
+            "case": case,
+            "timeline": load_timeline(database, case, request.query_params),
+            "event_types": TIMELINE_TYPES,
+            "query_limit": TIMELINE_QUERY_LIMIT,
+        },
+    )
 
 
 @router.post("/cases/{case_number}/notes", response_model=None)
