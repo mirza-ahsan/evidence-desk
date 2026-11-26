@@ -478,7 +478,7 @@ td.mono { white-space: nowrap; }
 }
 .settings-note { max-width: 46rem; margin-block: .75rem; }
 .confirm-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
-.audit-filters {
+.audit-filters, .record-filters {
   display: flex;
   flex-wrap: wrap;
   align-items: end;
@@ -522,3 +522,24 @@ td.mono { white-space: nowrap; }
 }
 .note-form .button { justify-self: start; }
 .note-hint { margin: 0; font-size: .9375rem; }
+
+/* Case analysis and timeline */
+.case-section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .5rem;
+  margin-bottom: .75rem;
+}
+.case-section-heading .filter-actions { flex-wrap: wrap; }
+.analysis-decision { display: inline-flex; align-items: center; gap: .35rem; }
+.matched-rule + .matched-rule { margin-top: .8rem; }
+.case-table-owner { min-width: 33rem; }
+.case-table-owner :is(th, td):nth-child(4) { text-align: right; }
+.case-table-owner :is(th, td):last-child { width: 6.25rem; text-align: left; }
+.timeline-workbench { max-width: 68rem; }
+.timeline-table { min-width: 42rem; }
+.timeline-table time { white-space: nowrap; }
+.event-value summary { cursor: pointer; overflow-wrap: anywhere; }
+.filter-checkbox { display: inline-flex; align-items: center; gap: .35rem; align-self: center; }
