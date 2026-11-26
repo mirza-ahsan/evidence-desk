@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "page-header.html" import page_header %}
-{% from "status.html" import case_status %}
+{% from "status.html" import analysis_decision, case_status %}
 {% block title %}Cases · {{ app_name }}{% endblock %}
 {% block scripts %}
   {% if not is_admin %}
@@ -27,6 +27,34 @@
       {% endcall %}
     {% endif %}
 
+    <form class="record-filters" method="get" action="{{ url_for('case_list').path }}" aria-label="Filter cases">
+      <div class="filter-field">
+        <label for="case-filter-status">Status</label>
+        <select id="case-filter-status" name="status">
+          <option value="">Any status</option>
+          {% for status in statuses %}
+            <option value="{{ status }}"{% if status == filters.status %} selected{% endif %}>{{ status | capitalize }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="filter-field">
+        <label for="case-filter-decision">Decision</label>
+        <select id="case-filter-decision" name="decision">
+          <option value="">Any decision</option>
+          {% for decision in decisions %}
+            <option value="{{ decision }}"{% if decision == filters.decision %} selected{% endif %}>{{ decision | capitalize }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="filter-field">
+        <label for="case-filter-title">Title contains</label>
+        <input id="case-filter-title" type="search" name="q" value="{{ filters.q }}">
+      </div>
+      <div class="filter-actions">
+        <button class="button" type="submit">Filter</button>
+        <a class="button button-ghost" href="{{ url_for('case_list').path }}">Reset</a>
+      </div>
+    </form>
     {% if cases and is_admin %}
       <div class="table-wrap" tabindex="0" role="region" aria-label="Case register">
         <table class="case-table case-table-all" aria-label="All cases">
@@ -56,13 +84,14 @@
       </div>
     {% elif cases %}
       <div class="table-wrap" tabindex="0" role="region" aria-label="Case register">
-        <table class="case-table" aria-label="Your cases">
+        <table class="case-table case-table-owner" aria-label="Your cases">
           <thead>
             <tr>
               <th scope="col">Case</th>
               <th scope="col">Status</th>
               <th scope="col">Created</th>
               <th scope="col">Manifests</th>
+              <th scope="col">Decision</th>
             </tr>
           </thead>
           <tbody>
@@ -72,13 +101,14 @@
                 <td>{{ case_status(case.status) }}</td>
                 <td><time datetime="{{ case.created_at }}">{{ case.created_at[:10] }}</time></td>
                 <td>{{ case.manifest_count }}</td>
+                <td>{% if case.decision %}{{ analysis_decision(case.decision) }}{% else %}—{% endif %}</td>
               </tr>
             {% endfor %}
           </tbody>
         </table>
       </div>
     {% else %}
-      <p class="muted">No cases yet.</p>
+      <p class="muted">{% if filters.status or filters.decision or filters.q %}No cases match these filters.{% else %}No cases yet.{% endif %}</p>
     {% endif %}
     {% if not is_admin %}
       <dialog id="new-case-dialog" class="audit-dialog" aria-labelledby="new-case-title"

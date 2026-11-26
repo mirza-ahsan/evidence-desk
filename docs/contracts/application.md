@@ -10,7 +10,8 @@ Legend: **O** = Analyst who owns the case, **A** = Admin, **U** = any signed-in 
 |---|---|---|---|
 | GET `/healthz` (JSON), GET `/api/me` (JSON) | public / U | exists | — |
 | GET/POST `/login`, POST `/logout` | public / U | exists; the login rate limit is added | S01 |
-| GET `/`, GET `/cases` | U | Analyst: own cases. Admin: all cases, header columns only. Filters: `status`, `decision`, `q` (title contains). | S06a, S07 |
+| GET `/` | public / U | Signed out: landing page with no case data. Signed in: same as `/cases`. | S06a, S07 |
+| GET `/cases` | U | Analyst: own cases. Admin: all cases, header columns only. Filters: `status`, `decision`, `q` (title contains). | S06a, S07 |
 | GET `/cases/new`, POST `/cases` | Analyst | exists; must deny Admin | S06a |
 | GET `/cases/{n}` | O, A | Admin sees the header and manifests only. The owner also sees evidence, analysis, timeline and notes. | S06a, S07 |
 | POST `/cases/{n}/manifests` | A | Upload a manifest JSON file and register it (reuses `services/manifests.py`) | S06a |
@@ -30,6 +31,8 @@ Object-level rules:
 - An Admin calling an owner-only route gets `403 FORBIDDEN`.
 - An Analyst calling an Admin route gets `403 FORBIDDEN`.
 - All three of these are audited as `access.denied` (§4).
+- A request with no valid session to a session-required route gets `401 AUTH_REQUIRED` and is **not** audited. It carries no identity, and expired sessions make it routine, so auditing it would let anyone flood the log. D-25's "every denial is audited" applies to signed-in users. CSRF rejections are the exception: they are audited even when anonymous (§4), as an accepted residual risk.
+- Re-running the analysis or exporting the report for a case with no verified evidence gives `422 EVIDENCE_REQUIRED`.
 
 ## 2. Threshold confirmation token (D-24)
 
@@ -50,7 +53,7 @@ Each code has a fixed HTTP status. The HTML page shows a generic message; JSON r
 | 409 | `EVIDENCE_ALREADY_VERIFIED`, `MANIFEST_CONFLICT`, `CONFIRMATION_EXPIRED`, `STALE_CONFIRMATION` |
 | 413 | `FILE_TOO_LARGE` |
 | 415 | `UNSUPPORTED_FILE_TYPE` |
-| 422 | `EMPTY_FILE`, `NOT_UTF8`, `INVALID_JSON`, `INVALID_STRUCTURE`, `UNSUPPORTED_SCHEMA`, `TOO_MANY_EVENTS`, `HASH_MISMATCH`, `MANIFEST_REQUIRED`, `INVALID_MANIFEST`, `INVALID_MANIFEST_FILENAME`, `INVALID_THRESHOLD`, `INVALID_NOTE`, `INVALID_CASE_TITLE` |
+| 422 | `EMPTY_FILE`, `NOT_UTF8`, `INVALID_JSON`, `INVALID_STRUCTURE`, `UNSUPPORTED_SCHEMA`, `TOO_MANY_EVENTS`, `HASH_MISMATCH`, `MANIFEST_REQUIRED`, `INVALID_MANIFEST`, `INVALID_MANIFEST_FILENAME`, `INVALID_THRESHOLD`, `INVALID_NOTE`, `INVALID_CASE_TITLE`, `EVIDENCE_REQUIRED` |
 | 429 | `RATE_LIMITED` |
 | 500 | `INTERNAL_ERROR` (no detail; the log carries the request ID) |
 
