@@ -201,7 +201,7 @@ def test_rerun_without_evidence_is_rejected(dashboard: Dashboard) -> None:
     assert "Upload and verify evidence before running the analysis." in response.text
     with pytest.raises(AppError, match="Upload and verify evidence") as exc:
         rerun_analysis(dashboard.database, dashboard.owner, dashboard.case, "test")
-    assert exc.value.code == "VALIDATION_FAILED"
+    assert exc.value.code == "EVIDENCE_REQUIRED"
     assert dashboard.latest() is None
     assert not _audit(dashboard.database, "analysis.run", dashboard.case.case_number)
 
