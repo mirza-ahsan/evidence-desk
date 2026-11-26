@@ -10,6 +10,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from evidence_desk.web.middleware import apply_security_headers
+
 logger = logging.getLogger("evidence_desk.errors")
 
 INTERNAL_ERROR_MESSAGE = "An unexpected error occurred."
@@ -149,6 +151,7 @@ def register_exception_handlers(app: FastAPI) -> None:
         else:
             response = _render_error(request, 500, INTERNAL_ERROR_MESSAGE)
         response.headers["X-Request-ID"] = request_id
+        apply_security_headers(response)
         return response
 
     @app.exception_handler(StarletteHTTPException)
