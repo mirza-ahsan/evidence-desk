@@ -1,0 +1,16 @@
+{# Report export link (FR-7, D-33), owner-only (D-25): include inside `{% if is_owner %}`. #}
+<section id="report" class="case-section case-panel" aria-labelledby="report-heading">
+  <h2 id="report-heading">Report</h2>
+  {% if evidence and evidence.verified %}
+    <p>
+      <a class="button" href="{{ url_for('case_report', case_number=case.case_number).path }}">Export report (HTML)</a>
+    </p>
+    <p class="muted">
+      Downloads a self-contained HTML report. Open it in your browser and use Print to save it as PDF.
+    </p>
+  {% else %}
+    <p class="muted">
+      Upload and verify evidence to export a deterministic HTML report (browser Print can save it as PDF).
+    </p>
+  {% endif %}
+</section>
