@@ -38,12 +38,6 @@ from evidence_desk.engine.artifact import ARTIFACT_FORMAT, ArtifactRejected
 from evidence_desk.engine.models import EventType, Rule, TimelineEvent
 from evidence_desk.engine.pipeline import PipelineResult, run_pipeline
 from evidence_desk.engine.timeline import DUPLICATE
-from evidence_desk.repositories.analysis import (
-    EvaluatedRule,
-    NewAnalysisResult,
-    NewRuleMatch,
-    insert_analysis_result,
-)
 from evidence_desk.repositories.audit import AuditRepository
 from evidence_desk.repositories.cases import set_case_status
 from evidence_desk.repositories.events import (
@@ -71,6 +65,7 @@ from evidence_desk.repositories.skipped import (
     list_field_warnings,
     list_skipped_records,
 )
+from evidence_desk.services.analysis import record_analysis_run
 from evidence_desk.services.auth import AuthUser
 from evidence_desk.services.cases import CaseHeader
 from evidence_desk.services.rules import rule_from_record
@@ -426,7 +421,6 @@ class IntakeService:
         """Write the verified evidence and everything derived from it in one transaction."""
         timestamp = now_iso()
         stored_filename = f"{uuid4()}.json"
-        analysis = result.analysis
         duplicate_count = sum(1 for record in result.skipped if record.reason_code == DUPLICATE)
         quarantined_count = len(result.skipped) - duplicate_count
 
@@ -522,34 +516,6 @@ class IntakeService:
                     for warning in result.warnings
                 ],
             )
-            analysis_result_id = insert_analysis_result(
-                connection,
-                NewAnalysisResult(
-                    case_id=case.id,
-                    score=analysis.score,
-                    threshold=analysis.threshold,
-                    decision=analysis.decision,
-                    engine_version=self._engine_version,
-                    evaluated_rules=[
-                        EvaluatedRule(code=code, version=version)
-                        for code, version in analysis.evaluated_rules
-                    ],
-                    evaluated_at=timestamp,
-                    run_by=user.id,
-                ),
-                [
-                    NewRuleMatch(
-                        rule_id=match.rule_id,
-                        rule_code=match.rule_code,
-                        rule_name=match.rule_name,
-                        rule_version=match.rule_version,
-                        rule_weight=match.rule_weight,
-                        matched_keywords=match.matched_keywords,
-                        matched_event_ids=[db_id_for[event_id] for event_id in match.event_ids],
-                    )
-                    for match in analysis.matches
-                ],
-            )
             set_case_status(connection, case.id, REVIEWING_STATUS, timestamp=timestamp)
             self._append_upload_audit(
                 connection,
@@ -568,22 +534,16 @@ class IntakeService:
                     "quarantined_count": quarantined_count,
                 },
             )
-            self._audit.append(
+            analysis_result_id = record_analysis_run(
                 connection,
-                action="analysis.run",
-                result="success",
-                target=case.case_number,
-                actor_user_id=user.id,
-                actor_username=user.username,
-                role=user.role,
+                case,
+                user,
+                result.analysis,
+                db_id_for,
+                timestamp=timestamp,
                 correlation_id=correlation_id,
-                metadata={
-                    "analysis_result_id": analysis_result_id,
-                    "score": analysis.score,
-                    "threshold": analysis.threshold,
-                    "decision": analysis.decision,
-                    "matched_rules": [match.rule_code for match in analysis.matches],
-                },
+                audit=self._audit,
+                engine_version=self._engine_version,
             )
         return IntakeResult(
             evidence_id=evidence_id,

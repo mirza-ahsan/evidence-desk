@@ -37,6 +37,7 @@
        inside `{% if is_owner %}`; an Admin sees the header and manifests only (D-25). #}
     {% if is_owner %}
       {% include 'cases/_evidence.html' %}
+      {% include 'cases/_analysis.html' %}
       {% include 'cases/_notes.html' %}
       {% include 'cases/_report_link.html' %}
     {% endif %}
