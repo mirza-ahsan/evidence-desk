@@ -101,10 +101,9 @@ def rerun_analysis(database: Database, user: AuthUser, case: CaseHeader, request
         # Start before reading the threshold to serialize the run with threshold changes.
         connection.execute("BEGIN IMMEDIATE")
         if get_verified_evidence(connection, case.id) is None:
-            # CONTRACT-GAP: application.md §3 assigns VALIDATION_FAILED 400.
-            # S07 explicitly requires 422 for re-running without verified evidence.
+            # application.md §1/§3: no verified evidence gives 422 EVIDENCE_REQUIRED.
             raise AppError(
-                "VALIDATION_FAILED",
+                "EVIDENCE_REQUIRED",
                 "Upload and verify evidence before running the analysis.",
                 status_code=422,
             )
