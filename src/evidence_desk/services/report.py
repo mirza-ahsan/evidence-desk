@@ -150,12 +150,9 @@ def _warning_sort_key(warning: FieldWarning) -> tuple[int, str, str]:
 
 
 def _not_ready_error() -> AppError:
-    # CONTRACT-GAP: contracts/application.md §3 lists no dedicated code for
-    # exporting a case before verified evidence and analysis exist, and lists
-    # VALIDATION_FAILED under 400. S10 returns 422 VALIDATION_FAILED with a
-    # clear message.
+    # application.md §1/§3: no verified evidence or analysis gives 422 EVIDENCE_REQUIRED.
     return AppError(
-        "VALIDATION_FAILED",
+        "EVIDENCE_REQUIRED",
         "Upload verified evidence and run analysis before exporting a report.",
         status_code=422,
     )

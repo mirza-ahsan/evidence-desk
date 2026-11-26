@@ -747,7 +747,7 @@ def test_export_without_verified_evidence_or_analysis_returns_422(ctx: Ctx) -> N
     case = get_case_for_owner(ctx.database, ctx.analyst, ctx.case_number)
     with pytest.raises(AppError) as raised:
         export_report(ctx.database, ctx.analyst, case, correlation_id="req-empty")
-    assert raised.value.code == "VALIDATION_FAILED"
+    assert raised.value.code == "EVIDENCE_REQUIRED"
     assert raised.value.status_code == 422
 
     # Case with only a rejected upload is still 422.
@@ -785,7 +785,7 @@ def test_export_without_verified_evidence_or_analysis_returns_422(ctx: Ctx) -> N
         )
     with pytest.raises(AppError) as missing_analysis:
         export_report(ctx.database, ctx.analyst, no_analysis_case, correlation_id="req-no-analysis")
-    assert missing_analysis.value.code == "VALIDATION_FAILED"
+    assert missing_analysis.value.code == "EVIDENCE_REQUIRED"
     assert missing_analysis.value.status_code == 422
 
     assert _audits(ctx.database, "report.export") == []
