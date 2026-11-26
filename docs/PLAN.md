@@ -54,6 +54,8 @@ The waves map to the 5-week plan: Wave 1 is W2, Waves 2–3 are W3 (scope freeze
 | **S13** | Setup guide (including secret protection, rotation, backup and restore), `evidence-desk backup` and `seed-demo` commands, user and admin guides | S10 | 6 | `readme.md`, `docs/guides/`, `cli.py` | #33 |
 | **S15** | Security follow-ups from the threat model: constant-time login for unknown users (TH-06), `INTERNAL_ERROR` handler and the `request_id` key (TH-16, §3), audited `csrf.rejected` | S12 | 3 | `services/auth.py`, `core/errors.py`, `api/deps.py`, `repositories/audit.py` | #58 |
 | **S14** | Final report, limitations and ethics, demo script, and the reply to the TA conditions | S11b, S13, S12 | 6 | `docs/final/` | #35 |
+| **S14a** | Demo script (PLAN §5) and `scripts/demo_check.py`, an automated six-step demo check over HTTP | S10, S13 | 6 | `docs/final/demo-script.md`, `scripts/demo_check.py` | #70 |
+| **S16** | Accessibility and UI consistency pass (non-critical polish) | S07, S10 | 6 | `web/templates/**`, `web/static/**`, `tests/test_accessibility.py` | #69 |
 
 ### Suggested order when running in parallel
 
