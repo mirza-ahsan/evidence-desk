@@ -120,22 +120,106 @@ def insert_events(connection: sqlite3.Connection, events: Sequence[NewEvent]) ->
     return ids
 
 
+_EVENT_SELECT = """
+    SELECT id, case_id, evidence_id, artifact_id, event_type, url, title, filename,
+           folder, raw_time, event_time_utc, dedupe_key, record_index, source_record_id,
+           source_fields_json
+    FROM events
+"""
+# CONTRACT-GAP: D-16 leaves the type ranking unspecified. Keep the existing
+# stored type string order (bookmark < download < visit) and ID tie-breaker.
+_EVENT_ORDER = " ORDER BY event_time_utc, event_type, url, record_index, id"
+_TIMELINE_WHERE = """
+    WHERE case_id = :case_id
+      AND (:event_type IS NULL OR event_type = :event_type)
+      AND (:date_from IS NULL OR substr(event_time_utc, 1, 10) >= :date_from)
+      AND (:date_to IS NULL OR substr(event_time_utc, 1, 10) <= :date_to)
+      AND (:matched IS NULL OR id IN (SELECT value FROM json_each(:matched)))
+      AND (:pattern IS NULL OR EXISTS (
+          SELECT 1
+          FROM (SELECT url AS value UNION ALL SELECT title
+                UNION ALL SELECT filename UNION ALL SELECT folder)
+          -- LIKE treats NUL as end-of-text. Use a literal substring test for those values.
+          WHERE CASE WHEN instr(value, char(0)) OR instr(:needle, char(0))
+              THEN instr(casefold(coalesce(value, '')), :needle) > 0
+              ELSE casefold(coalesce(value, '')) LIKE :pattern ESCAPE '!'
+          END
+      ))
+"""
+
+
+@dataclass(frozen=True, slots=True)
+class EventFilters:
+    event_type: str | None = None
+    q: str = ""
+    date_from: str | None = None
+    date_to: str | None = None
+    matched_only: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class EventPage:
+    rows: list[EventRecord]
+    number: int
+    page_count: int
+
+
 def list_events_for_case(connection: sqlite3.Connection, case_id: int) -> list[EventRecord]:
-    """Return a case's events in D-16 timeline order: (UTC time, type, URL, record index)."""
-    # CONTRACT-GAP: D-16 does not define how event types are ranked; this sorts by
-    # the stored type string (bookmark < download < visit). The final ``id`` key only
-    # breaks ties that cannot occur within one verified evidence file.
+    """Return all stored events in D-16 timeline order."""
     rows = connection.execute(
-        """
-        SELECT id, case_id, evidence_id, artifact_id, event_type, url, title, filename,
-               folder, raw_time, event_time_utc, dedupe_key, record_index, source_record_id,
-               source_fields_json
-        FROM events
-        WHERE case_id = ?
-        ORDER BY event_time_utc, event_type, url, record_index, id
-        """,
-        (case_id,),
+        _EVENT_SELECT + " WHERE case_id = ?" + _EVENT_ORDER, (case_id,)
     ).fetchall()
+    return _event_records(rows)
+
+
+def list_events_by_id(
+    connection: sqlite3.Connection, case_id: int, event_ids: Sequence[int]
+) -> list[EventRecord]:
+    if not event_ids:
+        return []
+    rows = connection.execute(
+        _EVENT_SELECT + " WHERE case_id = ? AND id IN (SELECT value FROM json_each(?))",  # noqa: S608
+        (case_id, json.dumps(event_ids)),
+    ).fetchall()
+    return _event_records(rows)
+
+
+def list_timeline_page(
+    connection: sqlite3.Connection,
+    case_id: int,
+    filters: EventFilters,
+    matched_ids: Sequence[int],
+    *,
+    page: int,
+    page_size: int,
+) -> EventPage:
+    """Filter and paginate in SQL. The caller holds a read snapshot."""
+    connection.create_function("casefold", 1, str.casefold, deterministic=True)
+    needle = filters.q.casefold()
+    escaped = needle.replace("!", "!!").replace("%", "!%").replace("_", "!_")
+    params: dict[str, str | int | None] = {
+        "case_id": case_id,
+        "event_type": filters.event_type,
+        "date_from": filters.date_from,
+        "date_to": filters.date_to,
+        "matched": json.dumps(matched_ids) if filters.matched_only else None,
+        "needle": needle,
+        "pattern": f"%{escaped}%" if escaped else None,
+    }
+    count = connection.execute(
+        "SELECT COUNT(*) FROM events" + _TIMELINE_WHERE,  # noqa: S608
+        params,
+    ).fetchone()[0]
+    page_count = max(1, (count + page_size - 1) // page_size)
+    number = min(page, page_count)
+    params.update(limit=page_size, offset=(number - 1) * page_size)
+    rows = connection.execute(
+        _EVENT_SELECT + _TIMELINE_WHERE + _EVENT_ORDER + " LIMIT :limit OFFSET :offset", params
+    ).fetchall()
+    return EventPage(_event_records(rows), number, page_count)
+
+
+def _event_records(rows: Sequence[sqlite3.Row]) -> list[EventRecord]:
     return [
         EventRecord(
             id=int(row["id"]),

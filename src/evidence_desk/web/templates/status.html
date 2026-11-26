@@ -27,3 +27,11 @@
   <span class="audit-result audit-result-{{ 'ok' if kind == 'success' else kind }}" role="img"
         aria-label="{{ result | capitalize }}" title="{{ result | capitalize }}">{{ icon(kind) }}</span>
 {%- endmacro %}
+
+{% macro analysis_decision(decision) -%}
+  {% set kind = "error" if decision == "flagged" else "success" %}
+  <span class="analysis-decision" role="img" aria-label="{{ decision | capitalize }}">
+    <span class="audit-result audit-result-{{ 'error' if kind == 'error' else 'ok' }}">{{ icon(kind) }}</span>
+    {{ decision | capitalize }}
+  </span>
+{%- endmacro %}
