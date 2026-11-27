@@ -522,10 +522,5 @@ Documentation decisions taken in this report:
   - the parser's choices on timestamp grammar, explicit nulls and check order (`engine/artifact.py`) were later ratified in [`artifact-and-manifest.md` §5](../contracts/artifact-and-manifest.md#5-clarifications-ratified-after-wave-1-2026-11-29).
 
   `grep -rn CONTRACT-GAP src scripts` lists them all.
-- **A5. Status labels that lag the code.** Session S14 owns only `docs/final/`, so it did not edit three earlier documents whose wording has fallen behind:
-  - [`architecture.md`](../security/architecture.md) and the status column of [`dfd.md`](../security/dfd.md) still say "planned Sxx" for services and flows that are now on `main` (`services/intake.py`, `notes.py`, `settings.py`, `report.py`, `engine/pipeline.py`);
-  - [threat model](../security/threat-model.md) row TH-19 and its §6 residual-risk row still cite a strict-xfail test, `::test_anonymous_denial_is_audited`, that no longer exists. Its replacement is `::test_anonymous_request_is_refused_without_audit`;
-  - the threat-model §5 sentence "planned S13" now refers to [`recovery.md`](../guides/recovery.md).
-
-  This report cites code paths and tests on `main`, and those take precedence. The stale labels are listed as a follow-up for the owners of `docs/security/`.
+- **A5. Status labels.** When S14 was written, `architecture.md`, the `dfd.md` status column and the threat model's TH-19 row still carried pre-merge wording ("planned Sxx", and a strict-xfail test since replaced by `::test_anonymous_request_is_refused_without_audit`). These were updated in the follow-up PR that merged right after S14, so `docs/security/` now matches `main`.
 - **A6. Demo script.** [`demo-script.md`](demo-script.md) is owned by session S14a and is linked here but not written by S14.
