@@ -63,6 +63,7 @@ uv run pytest
 
 ## Documentation
 
+- **[`docs/final/README.md`](docs/final/README.md) — deliverables index: final report, limitations and ethics, TA response, demo, and where every required deliverable lives.**
 - [`docs/guides/setup.md`](docs/guides/setup.md) — setup, fixtures, and 6-step demo.
 - [`docs/guides/user-guide.md`](docs/guides/user-guide.md) — Analyst guide with troubleshooting table.
 - [`docs/guides/admin-guide.md`](docs/guides/admin-guide.md) — Admin (evidence custodian) guide with troubleshooting table.
