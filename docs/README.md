@@ -2,6 +2,7 @@
 
 Start here:
 
+- [`final/README.md`](final/README.md): **deliverables index** — the [final report](final/final-report.md), [limitations and ethics](final/limitations-and-ethics.md), the [reply to the TA](final/ta-response.md) and the demo, mapped to every deliverable in the brief and the approved plan.
 - [`PLAN.md`](PLAN.md): what we are building, the session plan, waves, demo checklist, issue mapping and ownership.
 - [`EvidenceDesk_Project_Context/DECISIONS_AND_OPEN_QUESTIONS.md`](EvidenceDesk_Project_Context/DECISIONS_AND_OPEN_QUESTIONS.md): the ratified decision log (D-01 to D-37).
 - [`contracts/`](contracts/): binding contracts.
