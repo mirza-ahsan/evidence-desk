@@ -4,9 +4,9 @@
 
 | Run metadata | Value |
 |---|---|
-| Git commit | `39100c22f687af47ca4522d5c4134b29af043059` |
+| Git commit | `2d3f5487b197e876da23b629d2583b4a6352804d` |
 | Uncommitted changes at run time | no |
-| Run at (UTC) | 2026-11-28T22:40:24Z |
+| Run at (UTC) | 2026-11-28T22:54:00Z |
 | Python / platform | 3.13.16 / Linux x86_64 |
 
 Everything below is deterministic except the timings and the metadata above. The fixture corpus is small and synthetic: the detection figures describe this corpus only and are **not** an estimate of real-world accuracy. A triage score is a review indicator, not proof of malicious activity or intent.
@@ -135,20 +135,20 @@ Expected values come from `tests/fixtures/expected/outcomes.json`.
 
 | Fixture | Pipeline runs | Pipeline median (ms) | Pipeline p95 (ms) | HTTP runs | HTTP status | HTTP median (ms) | HTTP p95 (ms) |
 |---|---|---|---|---|---|---|---|
-| normal-01-student | 20 | 0.203 | 0.228 | 5 | 303 | 5.960 | 6.623 |
-| normal-02-developer | 20 | 0.220 | 0.256 | 5 | 303 | 5.450 | 6.110 |
-| normal-03-shopper | 20 | 0.207 | 0.231 | 5 | 303 | 5.075 | 5.992 |
-| normal-04-messy-types | 20 | 0.220 | 0.256 | 5 | 303 | 5.193 | 5.937 |
-| adverse-01-credential-tools | 20 | 0.212 | 0.230 | 5 | 303 | 6.224 | 7.585 |
-| adverse-02-anti-forensics | 20 | 0.210 | 0.258 | 5 | 303 | 4.991 | 6.125 |
-| adverse-03-bookmarks | 20 | 0.201 | 0.232 | 5 | 303 | 5.327 | 5.715 |
-| adverse-04-threshold-boundary | 20 | 0.217 | 0.253 | 5 | 303 | 6.990 | 7.471 |
-| edge-timezones | 20 | 0.497 | 0.624 | 5 | 303 | 5.561 | 5.814 |
-| edge-missing-fields | 20 | 0.266 | 0.313 | 5 | 303 | 5.781 | 6.250 |
-| edge-duplicates | 20 | 0.352 | 0.431 | 5 | 303 | 5.427 | 6.312 |
-| edge-naive-no-tz | 20 | 0.132 | 0.169 | 5 | 303 | 4.942 | 5.823 |
-| security-tampered | 0 | n/a | n/a | 5 | 422 | 6.061 | 22.793 |
-| security-malformed | 20 | 0.004 | 0.008 | 5 | 422 | 6.467 | 6.830 |
-| security-wrong-schema | 20 | 0.015 | 0.030 | 5 | 422 | 5.767 | 6.766 |
-| security-not-json | 20 | 0.001 | 0.003 | 5 | 422 | 5.904 | 6.707 |
-| security-empty | 20 | 0.000 | 0.001 | 5 | 422 | 5.249 | 8.288 |
+| normal-01-student | 20 | 0.205 | 0.239 | 5 | 303 | 5.282 | 7.622 |
+| normal-02-developer | 20 | 0.222 | 0.253 | 5 | 303 | 5.157 | 5.227 |
+| normal-03-shopper | 20 | 0.197 | 0.254 | 5 | 303 | 5.323 | 5.789 |
+| normal-04-messy-types | 20 | 0.218 | 0.274 | 5 | 303 | 5.329 | 6.203 |
+| adverse-01-credential-tools | 20 | 0.214 | 0.270 | 5 | 303 | 5.832 | 6.014 |
+| adverse-02-anti-forensics | 20 | 0.234 | 0.309 | 5 | 303 | 5.683 | 6.457 |
+| adverse-03-bookmarks | 20 | 0.207 | 0.238 | 5 | 303 | 5.639 | 6.315 |
+| adverse-04-threshold-boundary | 20 | 0.217 | 0.260 | 5 | 303 | 5.188 | 5.762 |
+| edge-timezones | 20 | 0.291 | 0.347 | 5 | 303 | 5.759 | 6.333 |
+| edge-missing-fields | 20 | 0.266 | 0.298 | 5 | 303 | 5.193 | 6.533 |
+| edge-duplicates | 20 | 0.353 | 0.419 | 5 | 303 | 5.254 | 5.986 |
+| edge-naive-no-tz | 20 | 0.129 | 0.168 | 5 | 303 | 5.129 | 5.598 |
+| security-tampered | 0 | n/a | n/a | 5 | 422 | 5.908 | 23.046 |
+| security-malformed | 20 | 0.005 | 0.009 | 5 | 422 | 5.793 | 5.907 |
+| security-wrong-schema | 20 | 0.013 | 0.033 | 5 | 422 | 6.471 | 7.086 |
+| security-not-json | 20 | 0.002 | 0.003 | 5 | 422 | 5.999 | 6.492 |
+| security-empty | 20 | 0.000 | 0.001 | 5 | 422 | 6.005 | 7.648 |
