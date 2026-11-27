@@ -26,7 +26,7 @@ flowchart TB
     end
 
     subgraph L3["Layer 3: Engine (pure functions)"]
-        engine["engine/<br/>hashing, manifest, artifact, timeline,<br/>rules, catalogue (pipeline planned S05)"]
+        engine["engine/<br/>hashing, manifest, artifact, timeline,<br/>rules, catalogue, pipeline"]
     end
 
     subgraph L4["Layer 4: SQLite repository"]
@@ -55,7 +55,7 @@ flowchart TB
     services -- "one connection per unit of work" --> repos
     repos --> db
     db --> sqlite
-    services -- "intake writes files (planned S06b)" --> uploads
+    services -- "intake writes files" --> uploads
     operator -- "init, init-db, create-user, register-manifest" --> services
     generator -- "deterministic bytes and SHA-256 manifests" --> fixtures
     fixtures -- "inputs and expected outcomes" --> tests
@@ -71,7 +71,7 @@ flowchart TB
 
 **Layer 3: Engine.** `src/evidence_desk/engine/` contains pure functions with no database or HTTP access: SHA-256 hashing (`hashing.py`), manifest parsing (`manifest.py`), the artifact format v1 parser with quarantine and field warnings (`artifact.py`), UTC normalisation, timeline order and deduplication (`timeline.py`), keyword rules (`rules.py`) and the versioned rule catalogue (`catalogue.py`, `rules_catalogue.json`). `run_pipeline` in `engine/pipeline.py` is planned for S05. Services hand the engine bytes or values and store what it returns, so every forensic rule can be tested without a server.
 
-**Layer 4: SQLite repository.** `src/evidence_desk/db/database.py` opens one connection per unit of work with `foreign_keys = ON` and WAL, and applies the numbered migrations in `db/migrations/` (`0001_initial.sql`, `0002_analysis_contracts.sql`). `src/evidence_desk/repositories/` holds every SQL statement, always with `?` parameters: users, sessions, cases, manifests, evidence, events, skipped records, analysis results, rules, settings and the append-only `audit.py`. Triggers in `0001_initial.sql` reject `UPDATE` and `DELETE` on `audit_events`. Accepted artifacts will be stored as files in `var/uploads/<uuid4>.json`, outside `static/` (D-18, planned S06b).
+**Layer 4: SQLite repository.** `src/evidence_desk/db/database.py` opens one connection per unit of work with `foreign_keys = ON` and WAL, and applies the numbered migrations in `db/migrations/` (`0001_initial.sql`, `0002_analysis_contracts.sql`). `src/evidence_desk/repositories/` holds every SQL statement, always with `?` parameters: users, sessions, cases, manifests, evidence, events, skipped records, analysis results, rules, settings and the append-only `audit.py`. Triggers in `0001_initial.sql` reject `UPDATE` and `DELETE` on `audit_events`. Accepted artifacts will be stored as files in `var/uploads/<uuid4>.json`, outside `static/` (D-18, implemented in S06b).
 
 **Layer 5: Synthetic fixtures.** `scripts/make_fixtures.py` generates every fixture and its trusted manifest deterministically (D-34). It stands in for the fixture custodian and does not import the application. The output lives in `tests/fixtures/` (`normal/`, `adverse/`, `edge/`, `security/`, `manifests/`, `expected/outcomes.json`). `tests/test_fixture_manifests.py` checks that the manifests match the fixture bytes and that the generator is reproducible. The engine tests in `tests/engine/` and the app tests in `tests/` consume them. All data is synthetic.
 
