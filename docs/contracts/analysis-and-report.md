@@ -29,7 +29,7 @@ Implements decisions D-16 and D-19 to D-23, plus D-33.
 | R-EXFIL | File-sharing or paste site | 3 | all | url | pastebin.com, mega.nz, transfer.sh, anonfiles, file.io |
 | R-ANON | Anonymisation service | 2 | all | url, title | torproject.org, .onion, free vpn, proxy list |
 
-Known limitation, to be documented: substring matching can over-match (for example `.bat` inside `.batch`). Rules are triage aids, not verdicts.
+Known limitation (documented in `docs/final/limitations-and-ethics.md`): substring matching can over-match (for example `.bat` inside `.batch`). Rules are triage aids, not verdicts.
 
 ## 3. Scoring and decision
 

@@ -10,7 +10,7 @@ For secret-key protection, rotation, backup, and disaster recovery, see [`recove
 
 ## 1. Prerequisites
 
-EvidenceDesk requires **Python 3.12+**, **`uv`**, and **Git**. **VS Code** is recommended for editing and debugging, and `make` is optional (Windows users can run the exact `uv run ...` commands directly).
+EvidenceDesk requires **Python 3.12+** (the repository pins 3.12 in `.python-version`, which is also what CI uses; `uv sync` installs it automatically if needed), **`uv`**, and **Git**. **VS Code** is recommended for editing and debugging, and `make` is optional (Windows users can run the exact `uv run ...` commands directly).
 
 ### Windows (PowerShell)
 
@@ -130,6 +130,8 @@ Run these commands from the repository root (`evidence-desk/`):
      uv run evidence-desk seed-demo --generate-passwords
      ```
 
+   `seed-demo` reads the trusted manifests from `tests/fixtures/manifests/`, so run it from a clone of the repository (the installed package does not include the fixtures).
+
    `seed-demo` is **idempotent**: running it a second time leaves existing accounts, cases, and manifests unchanged and reports that nothing changed.
 
    What `seed-demo` creates on a fresh database:
@@ -153,6 +155,8 @@ Run these commands from the repository root (`evidence-desk/`):
 ```bash
 make run
 ```
+
+Port 8000 busy? Use another one: `make run PORT=8016` (then open that port instead).
 
 ### Windows (without `make`)
 

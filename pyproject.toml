@@ -1,10 +1,11 @@
 [project]
 name = "evidence-desk"
 version = "0.1.0"
-description = "Local case-management and analysis tool for synthetic browser artifacts."
+description = "Local case-management and triage tool for synthetic browser artifacts."
 readme = "readme.md"
 requires-python = ">=3.12"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "EvidenceDesk Team" }]
 dependencies = [
     "argon2-cffi>=23.1.0",
@@ -29,7 +30,7 @@ dev = [
 evidence-desk = "evidence_desk.cli:main"
 
 [build-system]
-requires = ["hatchling>=1.25.0"]
+requires = ["hatchling>=1.27.0"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
@@ -47,6 +48,7 @@ branch = true
 [tool.coverage.report]
 show_missing = true
 skip_covered = true
+fail_under = 80
 
 [tool.ruff]
 line-length = 100
