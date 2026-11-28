@@ -40,6 +40,7 @@
         {% if match.events %}
           <div class="table-wrap" tabindex="0" role="region" aria-label="Events matched by {{ match.rule.rule_name }}">
             <table>
+              <caption class="visually-hidden">Events matched by {{ match.rule.rule_name }}</caption>
               <thead>
                 <tr>
                   <th scope="col">Time (UTC)</th>
@@ -69,6 +70,7 @@
     <h3>Results history</h3>
     <div class="table-wrap" tabindex="0" role="region" aria-label="Analysis results history">
       <table>
+        <caption class="visually-hidden">Analysis results history, newest first</caption>
         <thead>
           <tr>
             <th scope="col">Evaluated (UTC)</th>
