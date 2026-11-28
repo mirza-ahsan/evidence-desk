@@ -1,0 +1,9 @@
+{
+  "artifact_filename": "edge-naive-no-tz.json",
+  "expected_sha256": "f4d7fb1e0e6f2652e5edfd0c62bafa542d803468b1101715ba4157fe41475dd3",
+  "metadata": {
+    "fixture_id": "edge-naive-no-tz",
+    "prepared_by": "fixture-generator"
+  },
+  "schema_version": "1"
+}

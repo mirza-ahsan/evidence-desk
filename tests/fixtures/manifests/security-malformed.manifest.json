@@ -1,0 +1,9 @@
+{
+  "artifact_filename": "security-malformed.json",
+  "expected_sha256": "97db892963b5fefa623afd6b47e242f64817e12b92246df9bdb81c88f5b037c1",
+  "metadata": {
+    "fixture_id": "security-malformed",
+    "prepared_by": "fixture-generator"
+  },
+  "schema_version": "1"
+}

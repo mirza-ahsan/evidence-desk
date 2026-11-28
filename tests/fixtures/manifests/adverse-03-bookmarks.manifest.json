@@ -1,0 +1,9 @@
+{
+  "artifact_filename": "adverse-03-bookmarks.json",
+  "expected_sha256": "2cfa4f931a140da81d4780352fd891a01a91814a968d08a65e973105baa742fc",
+  "metadata": {
+    "fixture_id": "adverse-03-bookmarks",
+    "prepared_by": "fixture-generator"
+  },
+  "schema_version": "1"
+}

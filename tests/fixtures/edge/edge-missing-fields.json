@@ -1,0 +1,211 @@
+{
+  "events": [
+    {
+      "record_id": "m-v1",
+      "timestamp": "2026-11-26T09:00:00Z",
+      "title": "Visit with no URL",
+      "type": "visit"
+    },
+    {
+      "record_id": "m-v2",
+      "title": "Visit with no timestamp",
+      "type": "visit",
+      "url": "https://www.wikipedia.org/"
+    },
+    {
+      "record_id": "m-v3",
+      "timestamp": "2026-11-26T09:02:00Z",
+      "type": "visit",
+      "url": 12345
+    },
+    {
+      "record_id": "m-v4",
+      "timestamp": "2026-11-26T09:03:00Z",
+      "type": "visit",
+      "url": "https://www.wikipedia.org/wiki/Main_Page"
+    },
+    {
+      "record_id": "m-v5",
+      "timestamp": "2026-11-26T09:04:00Z",
+      "title": [
+        "BBC",
+        "News"
+      ],
+      "type": "visit",
+      "url": "https://www.bbc.co.uk/news"
+    },
+    {
+      "record_id": "m-v6",
+      "timestamp": null,
+      "type": "visit",
+      "url": "https://www.reuters.com/"
+    },
+    {
+      "record_id": "m-v7",
+      "timestamp": "yesterday",
+      "type": "visit",
+      "url": "https://stackoverflow.com/questions"
+    },
+    {
+      "filename": "orphan.pdf",
+      "record_id": "m-d1",
+      "timestamp": "2026-11-26T10:00:00Z",
+      "type": "download"
+    },
+    {
+      "filename": "rfc768.txt",
+      "record_id": "m-d2",
+      "type": "download",
+      "url": "https://www.rfc-editor.org/rfc/rfc768.txt"
+    },
+    {
+      "record_id": "m-d3",
+      "timestamp": "2026-11-26T10:02:00Z",
+      "type": "download",
+      "url": {
+        "href": "https://www.rfc-editor.org/rfc/rfc791.txt"
+      }
+    },
+    {
+      "record_id": "m-d4",
+      "timestamp": "2026-11-26T10:03:00Z",
+      "type": "download",
+      "url": "https://www.rfc-editor.org/rfc/rfc793.txt"
+    },
+    {
+      "bytes": "1024",
+      "filename": "rfc826.txt",
+      "record_id": "m-d5",
+      "timestamp": "2026-11-26T10:04:00Z",
+      "type": "download",
+      "url": "https://www.rfc-editor.org/rfc/rfc826.txt"
+    },
+    {
+      "bytes": -1,
+      "filename": "rfc854.txt",
+      "record_id": "m-d6",
+      "timestamp": "2026-11-26T10:05:00Z",
+      "type": "download",
+      "url": "https://www.rfc-editor.org/rfc/rfc854.txt"
+    },
+    {
+      "filename": "rfc959.txt",
+      "record_id": "m-d7",
+      "timestamp": 1795689000.5,
+      "type": "download",
+      "url": "https://www.rfc-editor.org/rfc/rfc959.txt"
+    },
+    {
+      "filename": "rfc1034.txt",
+      "mime_type": "application/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "record_id": "m-d8",
+      "timestamp": "2026-11-26T10:07:00Z",
+      "type": "download",
+      "url": "https://www.rfc-editor.org/rfc/rfc1034.txt"
+    },
+    {
+      "folder": "Broken",
+      "record_id": "m-b1",
+      "timestamp": "2026-11-26T11:00:00Z",
+      "title": "Bookmark with no URL",
+      "type": "bookmark"
+    },
+    {
+      "folder": "Broken",
+      "record_id": "m-b2",
+      "title": "Bookmark with no timestamp",
+      "type": "bookmark",
+      "url": "https://www.nature.com/"
+    },
+    {
+      "folder": "Broken",
+      "record_id": "m-b3",
+      "timestamp": "2026-11-26T11:02:00Z",
+      "type": "bookmark",
+      "url": true
+    },
+    {
+      "record_id": "m-b4",
+      "timestamp": "2026-11-26T11:03:00Z",
+      "type": "bookmark",
+      "url": "https://www.gutenberg.org/"
+    },
+    {
+      "folder": 42,
+      "record_id": "m-b5",
+      "timestamp": "2026-11-26T11:04:00Z",
+      "title": "IANA",
+      "type": "bookmark",
+      "url": "https://www.iana.org/"
+    },
+    {
+      "record_id": "m-b6",
+      "timestamp": true,
+      "title": "NIST",
+      "type": "bookmark",
+      "url": "https://www.nist.gov/"
+    },
+    {
+      "record_id": "m-b7",
+      "timestamp": "2026-11-26T11:06:00Z",
+      "title": "Overlong URL",
+      "type": "bookmark",
+      "url": "https://www.wikipedia.org/?q=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "not an object",
+    null,
+    [
+      1,
+      2,
+      3
+    ],
+    42,
+    {
+      "record_id": "m-x1",
+      "timestamp": "2026-11-26T12:00:00Z",
+      "title": "No type",
+      "url": "https://www.wikipedia.org/"
+    },
+    {
+      "record_id": "m-x2",
+      "timestamp": "2026-11-26T12:01:00Z",
+      "type": "cookie",
+      "url": "https://www.wikipedia.org/"
+    },
+    {
+      "record_id": 9001,
+      "timestamp": "2026-11-26T12:02:00Z",
+      "title": "Stack Overflow",
+      "type": "visit",
+      "url": "https://stackoverflow.com/"
+    },
+    {
+      "record_id": "m-f1",
+      "timestamp": "2026-11-26T12:03:00+01:00",
+      "title": "The Guardian",
+      "type": "visit",
+      "url": "https://www.theguardian.com/"
+    },
+    {
+      "bytes": 125626,
+      "filename": "rfc1035.txt",
+      "mime_type": "text/plain",
+      "record_id": "m-f2",
+      "state": "complete",
+      "timestamp": 1795867200,
+      "type": "download",
+      "url": "https://www.rfc-editor.org/rfc/rfc1035.txt"
+    },
+    {
+      "folder": "Reference",
+      "record_id": "m-f3",
+      "timestamp": "2026-11-26T12:05:00Z",
+      "title": "RFC Editor",
+      "type": "bookmark",
+      "url": "https://www.rfc-editor.org/"
+    }
+  ],
+  "format": "evidencedesk.browser-artifact",
+  "profile_label": "Synthetic profile — edge: missing and wrong-typed fields",
+  "schema_version": "1"
+}

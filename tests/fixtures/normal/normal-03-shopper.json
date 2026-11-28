@@ -1,0 +1,102 @@
+{
+  "events": [
+    {
+      "record_id": "h-201",
+      "timestamp": "2026-11-12T19:05:00",
+      "title": "IKEA",
+      "type": "visit",
+      "url": "https://www.ikea.com/"
+    },
+    {
+      "record_id": "h-202",
+      "timestamp": "2026-11-12T19:12:30",
+      "title": "Handmade desk organiser - Etsy",
+      "type": "visit",
+      "url": "https://www.etsy.com/search?q=handmade+desk+organiser"
+    },
+    {
+      "record_id": "h-203",
+      "timestamp": "2026-11-12T19:40:00.125",
+      "title": "usb c hub - Best Buy",
+      "type": "visit",
+      "url": "https://www.bestbuy.com/site/searchpage.jsp?st=usb+c+hub"
+    },
+    {
+      "record_id": "h-204",
+      "timestamp": "2026-11-13T08:00:00",
+      "title": "Amazon.com Shopping Cart",
+      "type": "visit",
+      "url": "https://www.amazon.com/gp/cart/view.html"
+    },
+    {
+      "record_id": "h-205",
+      "timestamp": "2026-11-13T08:03:00Z",
+      "title": "mechanical keyboard | eBay",
+      "type": "visit",
+      "url": "https://www.ebay.com/sch/i.html?_nkw=mechanical+keyboard"
+    },
+    {
+      "record_id": "h-206",
+      "timestamp": "2026-11-13T21:15:00",
+      "title": "Desks - IKEA",
+      "type": "visit",
+      "url": "https://www.ikea.com/us/en/cat/desks-20649/"
+    },
+    {
+      "bytes": 48211,
+      "filename": "order-summary.pdf",
+      "mime_type": "application/pdf",
+      "record_id": "d-201",
+      "state": "complete",
+      "timestamp": "2026-11-13T08:10:00",
+      "type": "download",
+      "url": "https://www.amazon.com/gp/css/summary/print.html"
+    },
+    {
+      "bytes": 2201911,
+      "filename": "desk-assembly-instructions.pdf",
+      "mime_type": "application/pdf",
+      "record_id": "d-202",
+      "state": "complete",
+      "timestamp": "2026-11-13T21:20:00",
+      "type": "download",
+      "url": "https://www.ikea.com/us/en/assembly_instructions/desk.pdf"
+    },
+    {
+      "folder": "Shopping",
+      "record_id": "b-201",
+      "timestamp": "2026-11-12T19:13:00",
+      "title": "Etsy",
+      "type": "bookmark",
+      "url": "https://www.etsy.com/"
+    },
+    {
+      "folder": "Shopping/Electronics",
+      "record_id": "b-202",
+      "timestamp": "2026-11-12T19:41:00",
+      "title": "Best Buy",
+      "type": "bookmark",
+      "url": "https://www.bestbuy.com/"
+    },
+    {
+      "folder": "Shopping",
+      "record_id": "b-203",
+      "timestamp": "2026-11-13T08:05:00",
+      "title": "eBay",
+      "type": "bookmark",
+      "url": "https://www.ebay.com/"
+    },
+    {
+      "folder": "Shopping/Home",
+      "record_id": "b-204",
+      "timestamp": "2026-11-13T21:30:00",
+      "title": "IKEA US",
+      "type": "bookmark",
+      "url": "https://www.ikea.com/us/en/"
+    }
+  ],
+  "format": "evidencedesk.browser-artifact",
+  "profile_label": "Synthetic profile — online shopper",
+  "schema_version": "1",
+  "source_timezone": "Asia/Karachi"
+}

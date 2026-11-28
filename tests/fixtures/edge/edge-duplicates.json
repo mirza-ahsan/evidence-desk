@@ -1,0 +1,183 @@
+{
+  "events": [
+    {
+      "record_id": "dv-01",
+      "timestamp": "2026-11-02T09:15:00Z",
+      "title": "Timeline - Wikipedia",
+      "type": "visit",
+      "url": "https://en.wikipedia.org/wiki/Timeline"
+    },
+    {
+      "record_id": "dv-01",
+      "timestamp": "2026-11-02T09:15:00Z",
+      "title": "Timeline - Wikipedia",
+      "type": "visit",
+      "url": "https://en.wikipedia.org/wiki/Timeline"
+    },
+    {
+      "record_id": "dv-03",
+      "timestamp": "2026-11-02T14:15:00+05:00",
+      "type": "visit",
+      "url": "https://en.wikipedia.org/wiki/Timeline"
+    },
+    {
+      "record_id": "dv-04",
+      "timestamp": 1793610900,
+      "type": "visit",
+      "url": "https://en.wikipedia.org/wiki/Timeline"
+    },
+    {
+      "record_id": "dv-05",
+      "timestamp": "2026-11-02T14:15:00",
+      "type": "visit",
+      "url": "https://en.wikipedia.org/wiki/Timeline"
+    },
+    {
+      "record_id": "dv-06",
+      "timestamp": "2026-11-02T09:15:00.000Z",
+      "type": "visit",
+      "url": "https://en.wikipedia.org/wiki/Timeline"
+    },
+    {
+      "record_id": "dv-07",
+      "timestamp": "2026-11-02T10:15:00Z",
+      "type": "visit",
+      "url": "https://en.wikipedia.org/wiki/Timeline"
+    },
+    {
+      "record_id": "dv-08",
+      "timestamp": "2026-11-02T10:15:00Z",
+      "title": "Timeline (reopened)",
+      "type": "visit",
+      "url": "  https://en.wikipedia.org/wiki/Timeline "
+    },
+    {
+      "record_id": "dv-09",
+      "timestamp": "2026-11-02T10:15:00+00:00",
+      "type": " VISITS ",
+      "url": "https://en.wikipedia.org/wiki/Timeline"
+    },
+    {
+      "bytes": 772419,
+      "filename": "pg1342.txt",
+      "mime_type": "text/plain",
+      "record_id": "dd-01",
+      "state": "complete",
+      "timestamp": "2026-11-02T11:00:00Z",
+      "type": "download",
+      "url": "https://www.gutenberg.org/cache/epub/1342/pg1342.txt"
+    },
+    {
+      "bytes": 772419,
+      "filename": "pg1342.txt",
+      "mime_type": "text/plain",
+      "record_id": "dd-01",
+      "state": "complete",
+      "timestamp": "2026-11-02T11:00:00Z",
+      "type": "download",
+      "url": "https://www.gutenberg.org/cache/epub/1342/pg1342.txt"
+    },
+    {
+      "filename": "pg1342.txt",
+      "record_id": "dd-03",
+      "timestamp": "2026-11-02T03:00:00-08:00",
+      "type": "download",
+      "url": "https://www.gutenberg.org/cache/epub/1342/pg1342.txt"
+    },
+    {
+      "filename": "pg1342.txt",
+      "record_id": "dd-04",
+      "timestamp": 1793617200,
+      "type": "DOWNLOADS",
+      "url": "https://www.gutenberg.org/cache/epub/1342/pg1342.txt"
+    },
+    {
+      "filename": "pg1342 (1).txt",
+      "record_id": "dd-05",
+      "timestamp": "2026-11-02T11:00:00Z",
+      "type": "download",
+      "url": "https://www.gutenberg.org/cache/epub/1342/pg1342.txt"
+    },
+    {
+      "filename": "pg1342.txt",
+      "record_id": "dd-06",
+      "timestamp": "2026-11-02T12:00:00Z",
+      "type": "download",
+      "url": "https://www.gutenberg.org/cache/epub/1342/pg1342.txt"
+    },
+    {
+      "folder": "Bookmarks Bar/Reading",
+      "record_id": "db-01",
+      "timestamp": "2026-11-02T12:30:00Z",
+      "title": "Nature",
+      "type": "bookmark",
+      "url": "https://www.nature.com/"
+    },
+    {
+      "folder": "Bookmarks Bar/Reading",
+      "record_id": "db-01",
+      "timestamp": "2026-11-02T12:30:00Z",
+      "title": "Nature",
+      "type": "bookmark",
+      "url": "https://www.nature.com/"
+    },
+    {
+      "folder": "Bookmarks Bar/Reading",
+      "record_id": "db-03",
+      "timestamp": "2026-11-02T18:00:00+05:30",
+      "type": "favourite",
+      "url": "https://www.nature.com/"
+    },
+    {
+      "folder": "Other Bookmarks",
+      "record_id": "db-04",
+      "timestamp": "2026-11-02T12:30:00Z",
+      "type": "bookmark",
+      "url": "https://www.nature.com/"
+    },
+    {
+      "folder": "Bookmarks Bar/Reading",
+      "record_id": "db-05",
+      "timestamp": 1793622600,
+      "type": "bookmark",
+      "url": "https://www.nature.com/"
+    },
+    {
+      "folder": "Bookmarks Bar/Reading",
+      "record_id": "db-06",
+      "timestamp": "2026-11-02T13:30:00Z",
+      "type": "bookmark",
+      "url": "https://www.nature.com/"
+    },
+    {
+      "record_id": "dx-01",
+      "timestamp": "2026-11-02T12:30:00Z",
+      "title": "Nature",
+      "type": "visit",
+      "url": "https://www.nature.com/"
+    },
+    {
+      "record_id": "dx-02",
+      "timestamp": "2026-11-02T12:30:00Z",
+      "type": "download",
+      "url": "https://www.nature.com/"
+    },
+    {
+      "record_id": "dx-03",
+      "timestamp": "2026-11-02T09:15:00Z",
+      "type": "bookmark",
+      "url": "https://en.wikipedia.org/wiki/Timeline"
+    },
+    {
+      "folder": "  Bookmarks Bar/Reading  ",
+      "record_id": "db-07",
+      "timestamp": "2026-11-02T17:30:00+05:00",
+      "type": "bookmark",
+      "url": "https://www.nature.com/"
+    }
+  ],
+  "format": "evidencedesk.browser-artifact",
+  "profile_label": "Synthetic profile — edge: duplicates",
+  "schema_version": "1",
+  "source_timezone": "Asia/Karachi"
+}
