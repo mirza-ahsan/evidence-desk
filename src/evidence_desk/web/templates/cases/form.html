@@ -3,7 +3,7 @@
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
       {% if modal %}<input type="hidden" name="modal" value="true">{% endif %}
       <label for="case-title">Case title</label>
-      <input id="case-title" name="title" value="{{ title | default('') }}" required maxlength="200"
+      <input id="case-title" name="title" value="{{ title | default('') }}" required maxlength="{{ max_case_title_length }}"
              {% if error %}aria-invalid="true" aria-describedby="case-title-error"{% endif %}>
       <button type="submit" class="button">Create case</button>
     </form>

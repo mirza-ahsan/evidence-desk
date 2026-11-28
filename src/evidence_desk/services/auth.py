@@ -173,9 +173,9 @@ class AuthService:
                 action="user.create",
                 target=f"user:{user.id}",
                 result="success",
+                # The management CLI is not a signed-in user: no role, and no
+                # error-code reason (application.md §4).
                 actor_username="cli",
-                role="admin",
-                reason="created through management CLI",
                 metadata={"created_role": user.role},
             )
             return self._to_auth_user(user)
