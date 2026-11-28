@@ -5,17 +5,19 @@
     <h1>Sign in</h1>
 
     {% if error %}
-      <div class="alert" role="alert">{{ error }}</div>
+      <div class="alert" role="alert" id="login-error">{{ error }}</div>
     {% endif %}
 
     <form method="post" action="/login" class="stacked-form">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
       <label for="username">Username</label>
-      <input id="username" name="username" autocomplete="username" required autofocus>
+      <input id="username" name="username" autocomplete="username" required autofocus
+             {% if error %}aria-describedby="login-error"{% endif %}>
 
       <label for="password">Password</label>
-      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <input id="password" name="password" type="password" autocomplete="current-password" required
+             {% if error %}aria-describedby="login-error"{% endif %}>
 
       <button type="submit" class="button">Sign in</button>
     </form>
