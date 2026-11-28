@@ -1,6 +1,6 @@
 # EvidenceDesk — Delivery Plan
 
-Status: ratified 2026-11-29. This file is the single plan of record. The decisions behind it are in `EvidenceDesk_Project_Context/DECISIONS_AND_OPEN_QUESTIONS.md`, and the exact contracts are in `docs/contracts/`.
+Status: **complete.** Every session (S01–S16) was merged on 2026-11-29; the deliverables are indexed in [`final/README.md`](final/README.md). This file is the plan of record. The decisions behind it are in `EvidenceDesk_Project_Context/DECISIONS_AND_OPEN_QUESTIONS.md`, and the exact contracts are in `docs/contracts/`.
 
 ## 1. What we are building
 
@@ -25,6 +25,8 @@ Every security-relevant action goes into an append-only audit log.
 - The standing rules every session follows are in `/CLAUDE.md`.
 
 ## 3. Phase 0 — before any session (manual, about 30 minutes)
+
+> **Historical.** Completed on 2026-11-29: the foundation merged in #44 and this plan in #45. Kept as a record of how the work started.
 
 1. **Merge Eesa's foundation into `main`.** `main` (with Abdullah's minimal scaffold from PR #38) and Eesa's stack (PR #40 → #41 → #42) replaced the Go scaffold independently, so they do **not** fast-forward. The branch `chore/integrate-foundation` holds the resolved merge: every conflict is resolved in favour of the foundation, the leftover scaffold files are removed, and the tree is byte-identical to `origin/feat/trusted-manifests`. Push it and open a PR into `main`. After it merges, close #41, #42 and #43 as superseded. Get Eesa's agreement first. **Known issue:** CI requires 80% coverage and the foundation is at 78.1%, so the integration PR's CI fails until S01 adds tests. Merge it anyway (the gate fails on missing tests, not on broken behaviour) or merge S01 straight after it.
 2. Merge this docs branch (`docs/final-plan`) after the foundation.
@@ -90,6 +92,8 @@ Applied on 2026-11-29. Each session has exactly one issue (the Issue column in �
 The old milestones `M0`–`M7` now contain only closed issues and can be closed.
 
 ## 7. Ownership
+
+> **Historical.** This was the proposed split on 2026-11-29. What was actually merged, and by whom, is in [`final/final-report.md` §11](final/final-report.md#11-team-contributions).
 
 As of 2026-11-29, only Eesa has pushed code. Eesa's foundation covers #2–#6 and #8, and parts of #7, #9 and #11. Nobody else has a branch. Recommended split, to be confirmed with the team:
 

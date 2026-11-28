@@ -2,7 +2,7 @@
 
 Session S12 (issue #32). The element IDs on this page (E, P, D, TB, F) are **stable**. The threat model in [`threat-model.md`](threat-model.md) refers to them, so do not renumber them. To add an element, give it the next free number. The layers behind these processes are described in [`architecture.md`](architecture.md).
 
-Status key: **implemented** means the flow exists on `main` as of 2026-11-29. **Planned Sxx** means the session in `docs/PLAN.md` §4 that builds it.
+Status: every process and flow below is implemented on `main` (final review, 2026-11-29).
 
 ## Diagram
 
@@ -88,14 +88,14 @@ flowchart LR
 
 ## Processes
 
-| ID | Process | What it does | Code (status) |
+| ID | Process | What it does | Code |
 |---|---|---|---|
-| P1 | Authentication / RBAC | Signs users in and out, resolves the session cookie, checks role and case ownership, checks CSRF on every POST and applies the login rate limit. Every request from E1 or E2 passes P1 before any other process. Denials return a generic 401, 403, 404 or 429 and are audited. | `services/auth.py`, `api/deps.py`, `web/routes/auth.py`, `core/rate_limit.py`, `web/middleware.py` (implemented); owner checks on new case routes (S06a, S06b, S07, S09, S10) |
-| P2 | Intake validation | Validates every user-supplied input before it is stored: case titles, notes, manifest files, and the artifact upload's extension, size and chosen `manifest_id`. Streams the upload into a size-capped temporary file. | `services/cases.py`, `services/manifests.py` (implemented); Admin manifest form (S06a); `services/intake.py` (S06b); `services/notes.py` (S09) |
-| P3 | Hash verification | Computes SHA-256 over the raw uploaded bytes **before anything parses them** and compares it in constant time with the expected digest of the manifest the Analyst chose. On a mismatch it rejects and audits the upload, and the bytes never reach P4 (D-12). | `services/intake.py::IntakeService._spool` (SHA-256 computed while streaming the upload) (implemented); intake ordering in `services/intake.py` (S06b) |
-| P4 | Parse / normalize | Parses artifact format v1, quarantines bad records, converts timestamps to UTC while keeping the original value, removes exact duplicates and stores everything in one transaction (D-09, D-14, D-15, D-17). | `engine/artifact.py`, `engine/timeline.py` (implemented); `engine/pipeline.py` (S05); persistence in `services/intake.py` (S06b) |
-| P5 | Rules / scoring | Scores the timeline with the active rule versions and the current threshold and stores an explainable result (D-19 to D-23). Also owns the threshold the score is compared with, so the Admin's two-step threshold change runs here (D-24). | `engine/rules.py`, `engine/catalogue.py`, `services/rules.py`, `repositories/settings.py` (implemented); pipeline (S05); re-run (S07); threshold flow `services/settings.py` (S08) |
-| P6 | Report generation | Builds every HTML output from stored data: the deterministic report export (D-33) and the read views that use the same templates and escaping (case list and header, timeline, audit log). | `web/routes/cases.py`, `web/routes/admin.py`, `web/templates/` (implemented in part); timeline (S07); audit filters (S08); `services/report.py` (S10) |
+| P1 | Authentication / RBAC | Signs users in and out, resolves the session cookie, checks role and case ownership, checks CSRF on every POST and applies the login rate limit. Every request from E1 or E2 passes P1 before any other process. Denials return a generic 401, 403, 404 or 429 and are audited. | `services/auth.py`; guards in `api/deps.py` (`require_user`, `require_admin`, `require_analyst`, `load_case_for_owner`, `load_case_for_view`, `require_csrf`); `web/routes/auth.py`; `core/rate_limit.py`; `web/middleware.py` |
+| P2 | Intake validation | Validates every user-supplied input before it is stored: case titles, notes, manifest files, and the artifact upload's extension, size and chosen `manifest_id`. Streams the upload into a size-capped temporary file. | `services/cases.py`, `services/manifests.py`, `services/intake.py` (intake steps 1–3), `services/notes.py`; `web/middleware.py::EvidenceUploadLimitMiddleware` |
+| P3 | Hash verification | Computes SHA-256 over the raw uploaded bytes **before anything parses them** and compares it in constant time with the expected digest of the manifest the Analyst chose. On a mismatch it rejects and audits the upload, and the bytes never reach P4 (D-12). | `services/intake.py::IntakeService._spool` (SHA-256 computed while streaming the upload) and the constant-time comparison in `IntakeService._run` |
+| P4 | Parse / normalize | Parses artifact format v1, quarantines bad records, converts timestamps to UTC while keeping the original value, removes exact duplicates and stores everything in one transaction (D-09, D-14, D-15, D-17). | `engine/artifact.py`, `engine/timeline.py`, `engine/pipeline.py`; one-transaction persistence in `services/intake.py` |
+| P5 | Rules / scoring | Scores the timeline with the active rule versions and the current threshold and stores an explainable result (D-19 to D-23). Also owns the threshold the score is compared with, so the Admin's two-step threshold change runs here (D-24). | `engine/rules.py`, `engine/catalogue.py`, `services/rules.py`, `services/analysis.py` (re-run), `services/settings.py` (confirmed threshold change), `repositories/settings.py` |
+| P6 | Report generation | Builds every HTML output from stored data: the deterministic report export (D-33) and the read views that use the same templates and escaping (case list and header, timeline, audit log). | `services/report.py`, `services/timeline.py`, `services/analysis.py` (panel), `web/routes/{cases,reports,admin}.py`, `web/templates/` |
 
 ## Data stores
 
@@ -103,7 +103,7 @@ D2, D3 and D4 are tables in the same SQLite file, `var/evidence-desk.sqlite3`. T
 
 | ID | Store | Contents | Write rules |
 |---|---|---|---|
-| D1 | Uploaded artifacts | `var/uploads/.tmp/` (temporary upload files) and `var/uploads/<uuid4>.json` (accepted artifacts), outside `static/`. | Written only by P2 and P4. A temporary file is moved into place only after the database commit, and rejected files are deleted (D-18, S06b). Never served over HTTP. |
+| D1 | Uploaded artifacts | `var/uploads/.tmp/` (temporary upload files) and `var/uploads/<uuid4>.json` (accepted artifacts), outside `static/`. | Written only by P2 and P4. A temporary file is moved into place only after the database commit, and rejected files are deleted (D-18). Never served over HTTP. |
 | D2 | Case and event records | Tables `users`, `sessions`, `cases`, `manifests`, `evidence`, `artifacts`, `events`, `skipped_records`, `field_warnings`, `analysis_results`, `rule_matches`, `notes` and `reports`. | Parameterised SQL in `repositories/` only. Session tokens are stored only as HMAC-SHA256(secret, token) (D-28). Results and notes are append-only (D-23, D-32). |
 | D3 | Rules and configuration | Table `rules` (seeded at startup from `engine/rules_catalogue.json`), table `settings` (`score_threshold`), and the secret key `EVIDENCE_DESK_SECRET_KEY` in the environment or the git-ignored `.env` file. | Rule rows are never updated; a change is a new version (D-19). The threshold changes only through the confirmed Admin flow (D-24). `.env` is created with mode 0600 (D-27). |
 | D4 | Audit log | Table `audit_events`. | Append-only: `AuditRepository` has no update or delete method, and triggers `audit_events_no_update` and `audit_events_no_delete` abort any change. Metadata passes a per-action allowlist (D-30). |
@@ -126,31 +126,31 @@ D2, D3 and D4 are tables in the same SQLite file, `var/evidence-desk.sqlite3`. T
 | F4 | P1 ↔ D2 | User lookup by username, Argon2id hash check, and session insert, resolve and revoke by HMAC token hash. Also the ownership-filtered case lookup (`repositories/cases.py::find_case`). | TB2 | implemented |
 | F5 | D3 → P1 | Secret key loaded from the environment or `.env` at startup. Startup refuses a missing or default key outside `test` (D-27). | TB2 | implemented |
 | F6 | P1 → D4 | Audit entries `auth.login`, `auth.logout`, `auth.rate_limited`, `access.denied` and `user.create`. | TB2 | implemented |
-| F7 | E3 ⇢ E1 | The trusted manifest file (`<id>.manifest.json`) handed to the custodian outside the app. | TB3 (off-system) | implemented (fixtures exist) |
-| F8 | E3 ⇢ E2 | The artifact file (`<id>.json`) handed to the Analyst outside the app, on a path separate from F7. | TB3 (off-system) | implemented (fixtures exist) |
-| F9 | P1 → P2 | Authorised input forwarded for validation: case title (Analyst), note body (case owner), manifest file (Admin), and the artifact upload with the chosen `manifest_id` (case owner). | — (in process) | case title implemented; manifest form S06a; upload S06b; notes S09 |
+| F7 | E3 ⇢ E1 | The trusted manifest file (`<id>.manifest.json`) handed to the custodian outside the app. | TB3 (off-system) | implemented |
+| F8 | E3 ⇢ E2 | The artifact file (`<id>.json`) handed to the Analyst outside the app, on a path separate from F7. | TB3 (off-system) | implemented |
+| F9 | P1 → P2 | Authorised input forwarded for validation: case title (Analyst), note body (case owner), manifest file (Admin), and the artifact upload with the chosen `manifest_id` (case owner). | — (in process) | implemented |
 | F10 | E4 → P2 | `evidence-desk register-manifest --case <n> <path>`: a local manifest file of at most 64 KiB. | TB3 | implemented |
-| F11 | P2 → D2 | New `cases`, `notes` and `manifests` rows. A different digest for an existing (case, filename) is refused with `MANIFEST_CONFLICT`. | TB2 | cases and manifests implemented; notes S09 |
-| F12 | P2 → D1 | Upload streamed into `var/uploads/.tmp/`, stopped with `FILE_TOO_LARGE` once it passes 2 MiB. | TB2 | implemented (S06b) |
-| F13 | P2 → D4 | Audit entries `case.create`, `manifest.register`, `note.create`, and `evidence.upload` failures that happen before hashing. | TB2 | `case.create` and `manifest.register` implemented; others S06b, S09 |
-| F14 | D2 → P3 | `expected_sha256` of the manifest the Analyst chose, looked up by `manifest_id` within the case. Never taken from the request, and never found by the client filename (D-11). | TB2 | implemented (S06b) |
-| F15 | D1 → P3 | Raw bytes of the temporary upload file. | TB2 | implemented (S06b) |
-| F16 | P3 → D2 | `evidence` row with `verification_status='rejected'` on a mismatch. | TB2 | implemented (S06b) |
-| F17 | P3 → D4 | `evidence.upload` audit entry carrying `actual_sha256` and `expected_sha256`. | TB2 | implemented (S06b) |
-| F18 | P3 → P4 | Bytes whose digest matched. A mismatch never produces this flow. | — (in process) | implemented (S06b) |
-| F19 | P4 → D2 | One transaction: the verified `evidence` row, `artifacts`, `events`, `skipped_records`, `field_warnings`, and the case status `reviewing`. | TB2 | repositories implemented; transaction S06b |
-| F20 | P4 → D1 | After the commit, the temporary file is moved to `var/uploads/<uuid4>.json`. A rejected file is deleted instead. | TB2 | implemented (S06b) |
-| F21 | P4 → P5 | The normalised, deduplicated timeline in memory. | — (in process) | implemented (S05) |
-| F22 | P1 → P5 | Authorised scoring requests: Analyst re-run (S07); Admin threshold review and confirm with the HMAC-signed confirmation token (S08). | — (in process) | implemented (S07, S08) |
-| F23 | D3 → P5 | Active rule versions, the current `score_threshold`, and the secret key used to sign and check confirmation tokens. | TB2 | rule and threshold reads implemented; token S08 |
-| F24 | P5 → D3 | New `score_threshold`, written only after a valid confirmation (D-24). | TB2 | repository implemented; flow S08 |
-| F25 | P5 → D2 | A new `analysis_results` row and its `rule_matches`. Older results are never rewritten (D-23). | TB2 | repositories implemented; pipeline S05, S06b, S07 |
-| F26 | P5 → D4 | Audit entries `analysis.run`, `config.threshold.change` and `config.threshold.cancel`. | TB2 | implemented (S06b, S07, S08) |
+| F11 | P2 → D2 | New `cases`, `notes` and `manifests` rows. A different digest for an existing (case, filename) is refused with `MANIFEST_CONFLICT`. | TB2 | implemented |
+| F12 | P2 → D1 | Upload streamed into `var/uploads/.tmp/`, stopped with `FILE_TOO_LARGE` once it passes 2 MiB. | TB2 | implemented |
+| F13 | P2 → D4 | Audit entries `case.create`, `manifest.register`, `note.create`, and `evidence.upload` failures that happen before hashing. | TB2 | implemented |
+| F14 | D2 → P3 | `expected_sha256` of the manifest the Analyst chose, looked up by `manifest_id` within the case. Never taken from the request, and never found by the client filename (D-11). | TB2 | implemented |
+| F15 | D1 → P3 | Raw bytes of the temporary upload file. | TB2 | implemented |
+| F16 | P3 → D2 | `evidence` row with `verification_status='rejected'` on a mismatch. | TB2 | implemented |
+| F17 | P3 → D4 | `evidence.upload` audit entry carrying `actual_sha256` and `expected_sha256`. | TB2 | implemented |
+| F18 | P3 → P4 | Bytes whose digest matched. A mismatch never produces this flow. | — (in process) | implemented |
+| F19 | P4 → D2 | One transaction: the verified `evidence` row, `artifacts`, `events`, `skipped_records`, `field_warnings`, and the case status `reviewing`. | TB2 | implemented |
+| F20 | P4 → D1 | After the commit, the temporary file is moved to `var/uploads/<uuid4>.json`. A rejected file is deleted instead. | TB2 | implemented |
+| F21 | P4 → P5 | The normalised, deduplicated timeline in memory. | — (in process) | implemented |
+| F22 | P1 → P5 | Authorised scoring requests: Analyst re-run (S07); Admin threshold review and confirm with the HMAC-signed confirmation token (S08). | — (in process) | implemented |
+| F23 | D3 → P5 | Active rule versions, the current `score_threshold`, and the secret key used to sign and check confirmation tokens. | TB2 | implemented |
+| F24 | P5 → D3 | New `score_threshold`, written only after a valid confirmation (D-24). | TB2 | implemented |
+| F25 | P5 → D2 | A new `analysis_results` row and its `rule_matches`. Older results are never rewritten (D-23). | TB2 | implemented |
+| F26 | P5 → D4 | Audit entries `analysis.run`, `config.threshold.change` and `config.threshold.cancel`. | TB2 | implemented |
 | F27 | E4 → D3 | `evidence-desk init` and `init --rotate-secret` write the secret key to `.env`. The operator also controls the `rules_catalogue.json` that ships with the package and is seeded at startup. No app process mediates this. | TB3 | implemented |
-| F28 | P1 → P6 | Authorised read and export requests: case list and header, timeline, audit log, report. | — (in process) | case pages and audit log implemented; S07, S08, S10 |
-| F29 | D2 → P6 | Stored case, evidence, events, skipped records, results and notes. | TB2 | implemented in part; S07, S10 |
-| F30 | D4 → P6 | Audit rows for the Admin audit view. | TB2 | implemented; filters S08 |
-| F31 | P6 → D2 | `reports` row with `content_hash`. | TB2 | implemented (S10) |
-| F32 | P6 → D4 | Audit entry `report.export` with the hash. | TB2 | implemented (S10) |
-| F33 | P6 → E2 | Case page, timeline, and the report as an attachment. | TB1 | case page implemented; S07, S10 |
-| F34 | P6 → E1 | Case list and case header with manifests for every case, and the audit log. | TB1 | audit log implemented; all-cases view S06a |
+| F28 | P1 → P6 | Authorised read and export requests: case list and header, timeline, audit log, report. | — (in process) | implemented |
+| F29 | D2 → P6 | Stored case, evidence, events, skipped records, results and notes. | TB2 | implemented |
+| F30 | D4 → P6 | Audit rows for the Admin audit view. | TB2 | implemented |
+| F31 | P6 → D2 | `reports` row with `content_hash`. | TB2 | implemented |
+| F32 | P6 → D4 | Audit entry `report.export` with the hash. | TB2 | implemented |
+| F33 | P6 → E2 | Case page, timeline, and the report as an attachment. | TB1 | implemented |
+| F34 | P6 → E1 | Case list and case header with manifests for every case, and the audit log. | TB1 | implemented |

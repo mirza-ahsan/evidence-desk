@@ -1,0 +1,12 @@
+# Normalise text files to LF in the repository.
+* text=auto eol=lf
+
+# Fixtures and manifests are hashed byte for byte (SHA-256 manifests, T4, T6):
+# never convert their line endings, on any platform.
+tests/fixtures/** -text
+*.json -text
+
+# Binary assets.
+*.woff2 binary
+*.pdf binary
+*.sqlite3 binary
