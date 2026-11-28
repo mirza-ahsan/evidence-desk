@@ -35,24 +35,24 @@ Every security-relevant action goes into an append-only audit log.
 
 The waves map to the 5-week plan: Wave 1 is W2, Waves 2–3 are W3 (scope freezes at the end of W3), Waves 4–5 are W4, and Wave 6 is W5.
 
-| ID | Title | Depends on | Wave | Main paths touched | Issues |
+| ID | Title | Depends on | Wave | Main paths touched | Issue |
 |---|---|---|---|---|---|
-| **S01** | Security baseline: required secret plus `init`/`--rotate-secret`, HMAC session tokens, auditing of `access.denied`, rate limiter (login), audit metadata allowlist, `tzdata`, CI on 3.12, 2 MiB upload default, coverage back to ≥ 80%; mechanical split of `web/routes.py` into `web/routes/{auth,cases,admin}.py` with no behaviour change | Phase 0 | 1 | `core/`, `services/auth.py`, `api/deps.py`, `repositories/audit.py`, `cli.py`, `web/rate_limit.py`, `web/routes/`, CI | #4 #5 #6 #24 #26 |
-| **S02** | Data layer: migration 0002, `rules_catalogue.json` plus startup seeding, repositories for evidence, events, skipped records, warnings, analysis and settings | Phase 0 | 1 | `db/migrations/0002_*.sql`, `repositories/`, `engine/rules_catalogue.json`, `main.py` lifespan | #3 #15 |
+| **S01** | Security baseline: required secret plus `init`/`--rotate-secret`, HMAC session tokens, auditing of `access.denied`, rate limiter (login), audit metadata allowlist, `tzdata`, CI on 3.12, 2 MiB upload default, coverage back to ≥ 80%; mechanical split of `web/routes.py` into `web/routes/{auth,cases,admin}.py` with no behaviour change | Phase 0 | 1 | `core/`, `services/auth.py`, `api/deps.py`, `repositories/audit.py`, `cli.py`, `web/rate_limit.py`, `web/routes/`, CI | #5 |
+| **S02** | Data layer: migration 0002, `rules_catalogue.json` plus startup seeding, repositories for evidence, events, skipped records, warnings, analysis and settings | Phase 0 | 1 | `db/migrations/0002_*.sql`, `repositories/`, `engine/rules_catalogue.json`, `main.py` lifespan | #46 |
 | **S03** | Fixture corpus: `scripts/make_fixtures.py`, all fixtures and manifests, `outcomes.json`, and a test that manifests match their fixtures | Phase 0 | 1 | `scripts/`, `tests/fixtures/`, `tests/test_fixture_manifests.py` | #10 |
-| **S04** | Artifact parser: format v1 validation, aliases, timestamps, quarantine, warnings and fingerprints (pure engine) | Phase 0 | 1 | `engine/artifact.py`, `engine/models.py`, `tests/engine/` | #12 #13 #14 #25 |
-| **S05** | Engine pipeline: rules with fields and event types, `run_pipeline`, an engine-level fixture runner over `outcomes.json`, and engine tests for T1–T3 | S02, S03, S04 | 2 | `engine/rules.py`, `engine/pipeline.py`, `tests/engine/` | #14 #15 #20 #27 |
-| **S06a** | Case access and custodian: Admin sees all cases (header only), Analyst-only case creation, Admin manifest-upload form, `access.denied` on case routes | S01, S02 | 2 | `web/routes/cases.py`, `services/cases.py`, `templates/cases/_manifests.html` | #7 #9 #11 |
+| **S04** | Artifact parser: format v1 validation, aliases, timestamps, quarantine, warnings and fingerprints (pure engine) | Phase 0 | 1 | `engine/artifact.py`, `engine/models.py`, `tests/engine/` | #12 |
+| **S05** | Engine pipeline: rules with fields and event types, `run_pipeline`, an engine-level fixture runner over `outcomes.json`, and engine tests for T1–T3 | S02, S03, S04 | 2 | `engine/rules.py`, `engine/pipeline.py`, `tests/engine/` | #15 |
+| **S06a** | Case access and custodian: Admin sees all cases (header only), Analyst-only case creation, Admin manifest-upload form, `access.denied` on case routes | S01, S02 | 2 | `web/routes/cases.py`, `services/cases.py`, `templates/cases/_manifests.html` | #47 |
 | **S08** | Admin threshold with two-step confirmation (signed token), plus audit view filters and pagination | S01, S02 | 2 | `web/routes/admin.py`, `services/settings.py`, `templates/admin/` | #19 |
 | **S12** | Threat model, architecture and level-1 DFD in Mermaid, ≥ 8 threats with IDs, trust-model wording | Phase 0 | 2 | `docs/security/` | #32 |
-| **S06b** | Evidence intake: upload route, streaming size cap, hash before parse, rejections, one-transaction persistence, upload rate limit, cleanup of temporary files at startup | S05, S06a | 3 | `services/intake.py`, `web/routes/cases.py`, `templates/cases/_evidence.html` | #7 #9 #11 #25 |
+| **S06b** | Evidence intake: upload route, streaming size cap, hash before parse, rejections, one-transaction persistence, upload rate limit, cleanup of temporary files at startup | S05, S06a | 3 | `services/intake.py`, `web/routes/cases.py`, `templates/cases/_evidence.html` | #7 |
 | **S09** | Notes: case-level, append-only, validated, audited | S06a | 3 | `services/notes.py`, `templates/cases/_notes.html` | #16 |
-| **S07** | Case dashboard and timeline: analysis panel, reasons and evidence, recommended action, re-run, results history, timeline filters and pagination, skipped records, case-list filters | S06b | 4 | `web/routes/cases.py`, `templates/cases/` | #17 #18 |
-| **S11a** | Misuse and security suite: route × role matrix (RBAC, CSRF, object ownership), upload abuse, rate limits, redaction, safe errors, T5 | S06b, S08 | 4 | `tests/security/` | #23 #29 |
-| **S10** | Deterministic report plus export audit, and T6 | S07, S09 | 5 | `services/report.py`, `templates/report/` | #21 #22 |
-| **S11b** | Mandatory tests under `tests/mandatory/` (T1–T6, T-final including restart recovery), `scripts/measure.py`, and test plan/results document | S10, S11a | 6 | `tests/mandatory/`, `scripts/measure.py`, `docs/testing/` | #20 #27 #28 #29 #30 |
-| **S13** | Setup guide (including secret protection, rotation, backup and restore), `evidence-desk backup` and `seed-demo` commands, user and admin guides | S10 | 6 | `readme.md`, `docs/guides/`, `cli.py` | #33 #34 |
-| **S14** | Final report, limitations and ethics, demo script, and the reply to the TA conditions | S11b, S13, S12 | 6 | `docs/final/` | #35 #36 |
+| **S07** | Case dashboard and timeline: analysis panel, reasons and evidence, recommended action, re-run, results history, timeline filters and pagination, skipped records, case-list filters | S06b | 4 | `web/routes/cases.py`, `templates/cases/` | #17 |
+| **S11a** | Misuse and security suite: route × role matrix (RBAC, CSRF, object ownership), upload abuse, rate limits, redaction, safe errors, T5 | S06b, S08 | 4 | `tests/security/` | #29 |
+| **S10** | Deterministic report plus export audit, and T6 | S07, S09 | 5 | `services/report.py`, `templates/report/` | #21 |
+| **S11b** | Mandatory tests under `tests/mandatory/` (T1–T6, T-final including restart recovery), `scripts/measure.py`, and test plan/results document | S10, S11a | 6 | `tests/mandatory/`, `scripts/measure.py`, `docs/testing/` | #28 |
+| **S13** | Setup guide (including secret protection, rotation, backup and restore), `evidence-desk backup` and `seed-demo` commands, user and admin guides | S10 | 6 | `readme.md`, `docs/guides/`, `cli.py` | #33 |
+| **S14** | Final report, limitations and ethics, demo script, and the reply to the TA conditions | S11b, S13, S12 | 6 | `docs/final/` | #35 |
 
 ### Suggested order when running in parallel
 
@@ -80,30 +80,11 @@ The waves map to the 5-week plan: Wave 1 is W2, Waves 2–3 are W3 (scope freeze
 5. The Admin raises the threshold from 5 to 6 with confirmation. `adverse-04` is re-run and goes from flagged to clear, and both results plus the config change are traceable in the history and the audit log.
 6. Export the report twice and show that the SHA-256 values are equal.
 
-## 6. GitHub issue changes
+## 6. GitHub issues
 
-Most issues were written for the archived Go design. Apply these changes after Phase 0:
+Applied on 2026-11-29. Each session has exactly one issue (the Issue column in §4), each with its scope, dependencies, contract references and a "done when" checklist. The issues sit in milestones `W2 – Wave 1` to `W5 – Wave 6`. The Go-era issues were closed with a comment: #2, #3, #4, #6, #8 and #9 as completed by #44; the rest as out of scope or merged into a session issue. The superseded PRs #41, #42 and #43 were closed after #44 merged.
 
-| Issue | Action |
-|---|---|
-| #2, #3, #8 | Close as done by PR #40–#42 |
-| #4 | Close as done (the Viewer role is removed by D-02; seeding is by CLI) |
-| #5, #6 | Keep open until S01 adds denial auditing and the metadata allowlist |
-| #10 | Rewrite: synthetic JSON corpus per `contracts/artifact-and-manifest.md` §4 (S03) |
-| #11 | Rewrite: manifest-based verification, not an intake baseline; no Admin override (S06a/S06b) |
-| #12 | Retitle "Synthetic JSON artifact parser (FR-3)" (S04) |
-| #13 | Close: out of scope (single format, D-01) |
-| #14, #15, #20 | Map to S04/S05; #15 keeps weighted rules and threshold (D-20, D-21) |
-| #16 | Rescope to case-level notes only (S09) |
-| #17, #18 | S07 |
-| #19 | Rescope: threshold change with confirmation and audit filters; **no** user-management or rule-editing UI (S08) |
-| #21 | S10. **#22:** close and merge into #21 (no separate timeline export) |
-| #23 | CSRF already exists; keep open for S11a tests |
-| #24, #26 | S01 (plus the upload limit in S06b) |
-| #25 | S04 and S06b |
-| #27–#30 | S05, S11a and S11b |
-| #32 | S12. **#33, #34:** S13. **#35, #36:** S14 |
-| New | Create issues for S02 (schema 0002 and seeding) and S06a (custodian form) |
+The old milestones `M0`–`M7` now contain only closed issues and can be closed.
 
 ## 7. Ownership
 
