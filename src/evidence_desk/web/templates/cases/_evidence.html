@@ -7,7 +7,7 @@
 <section class="case-section case-panel" aria-labelledby="evidence-heading">
   <h2 id="evidence-heading">Evidence</h2>
   {% if evidence_notice %}<p class="notice notice-success" role="status">{{ evidence_notice }}</p>{% endif %}
-  {% if evidence_error %}<p class="alert" role="alert">{{ evidence_error }}</p>{% endif %}
+  {% if evidence_error %}<p class="alert" role="alert" id="evidence-error">{{ evidence_error }}</p>{% endif %}
   {% set verified = evidence.verified %}
   {% if verified %}
     <dl class="detail-facts">
@@ -73,13 +73,15 @@
           action="{{ url_for('evidence_upload', case_number=case.case_number).path }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
       <label for="evidence-manifest">Trusted manifest</label>
-      <select id="evidence-manifest" name="manifest_id" required>
+      <select id="evidence-manifest" name="manifest_id" required
+              {% if evidence_error %}aria-describedby="evidence-error"{% endif %}>
         {% for manifest in manifests %}
           <option value="{{ manifest.id }}">{{ manifest.artifact_filename }}</option>
         {% endfor %}
       </select>
       <label for="evidence-file">Artifact (.json, at most {{ "%g" | format(max_upload_mib) }} MiB)</label>
-      <input id="evidence-file" name="artifact" type="file" accept=".json,application/json" required>
+      <input id="evidence-file" name="artifact" type="file" accept=".json,application/json" required
+             {% if evidence_error %}aria-invalid="true" aria-describedby="evidence-error"{% endif %}>
       <button type="submit" class="button">Upload and verify</button>
     </form>
   {% else %}
@@ -89,6 +91,7 @@
     <h3 class="evidence-subheading">Rejected attempts</h3>
     <div class="table-wrap" tabindex="0" role="region" aria-label="Rejected upload attempts">
       <table class="evidence-rejections">
+        <caption class="visually-hidden">Rejected upload attempts</caption>
         <thead>
           <tr><th scope="col">Time (UTC)</th><th scope="col">Reason</th></tr>
         </thead>

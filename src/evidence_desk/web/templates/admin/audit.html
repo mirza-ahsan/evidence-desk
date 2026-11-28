@@ -52,7 +52,7 @@
           {% for event in events %}
             <tr data-audit-row>
               <td class="mono"><time datetime="{{ event.occurred_at }}" title="{{ event.occurred_at }}">{{ event.occurred_at[5:16] | replace('T', ' ') }}</time></td>
-              <td>{{ event.actor_username or "—" }}</td>
+              <td{% if event.actor_username %} title="{{ event.actor_username }}"{% endif %}>{{ event.actor_username or "—" }}</td>
               <td>
                 <button class="audit-action mono" type="button" aria-haspopup="dialog"
                         aria-label="Details for event {{ event.id }}: {{ event.action }}">{{ event.action }}</button>

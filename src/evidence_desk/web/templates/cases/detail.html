@@ -15,7 +15,7 @@
       <h2 id="case-details-heading">Case details</h2>
       <dl class="detail-facts">
         <div class="detail-field">
-          <dt>Status</dt><dd>{{ case_status(case.status) }}</dd>
+          <dt>Status</dt><dd>{{ case_status(case.status, show_label=true) }}</dd>
         </div>
         <div class="detail-field">
           <dt>Case number</dt><dd class="mono">{{ case.case_number }}</dd>
