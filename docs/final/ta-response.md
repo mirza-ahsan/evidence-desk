@@ -2,7 +2,7 @@
 
 **Subject:** EvidenceDesk (Proposal 27, Class 2 Group 12): how the approval conditions were addressed
 
-Dear TA,
+Dear Muhammad Ammar,
 
 Thank you for approving our scoped implementation plan on 25 November, and for the conditions and recommendations you attached. They shaped several design decisions. Below we explain, point by point, how each was addressed, with links to the exact files and tests in the repository. All test results quoted come from [`docs/testing/results.md`](../testing/results.md), generated on `main` at commit `d7fe738`: 14/14 mandatory cases and 1349/1349 executed tests passed. The full write-up is in the [final report](final-report.md), §8.
 
