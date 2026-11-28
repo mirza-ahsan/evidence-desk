@@ -101,7 +101,8 @@ def _utc_date(query: Mapping[str, str], name: str, notices: list[str]) -> str | 
 
 
 def _page_number(value: str, notices: list[str]) -> int:
-    # CONTRACT-GAP: the timeline contract specifies the page size but no
+    # Ratified in application.md §6.
+    # the timeline contract specifies the page size but no
     # page selector. Use a one-based page parameter, like the audit view.
     if not value:
         return 1

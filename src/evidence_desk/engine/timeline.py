@@ -7,7 +7,7 @@ import json
 from collections.abc import Iterable
 from datetime import datetime
 
-from evidence_desk.core.time import parse_iso8601_utc, to_utc_iso
+from evidence_desk.core.time import to_utc_iso
 from evidence_desk.engine.models import EventType, SkippedRecord, TimelineEvent
 
 DUPLICATE = "DUPLICATE"
@@ -47,11 +47,6 @@ def event_fingerprint(event: TimelineEvent) -> str:
         filename=event.filename,
         folder=event.folder,
     )
-
-
-def normalize_event_time(value: str) -> str:
-    """Return a UTC ISO-8601 timestamp; raises ValueError for naive input."""
-    return parse_iso8601_utc(value).isoformat().replace("+00:00", "Z")
 
 
 def sort_events(events: Iterable[TimelineEvent]) -> list[TimelineEvent]:

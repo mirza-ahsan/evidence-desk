@@ -18,8 +18,8 @@ from evidence_desk.api.deps import (
 )
 from evidence_desk.core.config import Settings
 from evidence_desk.core.errors import RateLimitedError
+from evidence_desk.core.rate_limit import RateLimits, login_key
 from evidence_desk.services.auth import AuthService, AuthUser
-from evidence_desk.web.rate_limit import RateLimits, login_key
 from evidence_desk.web.templating import render
 
 router = APIRouter(include_in_schema=False)

@@ -66,7 +66,8 @@ def _is_plain_filename(filename: str) -> bool:
 
 def _validate(payload: bytes, upload_filename: str | None) -> _Reference:
     if upload_filename is not None and not upload_filename.lower().endswith(".json"):
-        # CONTRACT-GAP: the contract requires a `.json` upload but names no code
+        # Ratified in application.md §6.
+        # the contract requires a `.json` upload but names no code
         # for another extension; UNSUPPORTED_FILE_TYPE (415, application.md §3)
         # is used. The name is only checked here, never used to find anything.
         raise AppError(
