@@ -1,8 +1,13 @@
-"""Persistence for cases visible to their creator."""
+"""Case persistence. Analyst lookups always filter by owner in SQL (D-25)."""
 
 from __future__ import annotations
 
 import sqlite3
+
+_HEADER_SELECT = """SELECT cases.id, cases.case_number, cases.title, cases.status,
+                           cases.examiner, cases.source, cases.created_at,
+                           cases.created_by AS owner_id, users.username AS owner_username
+                    FROM cases LEFT JOIN users ON users.id = cases.created_by"""
 
 
 def list_cases(connection: sqlite3.Connection, owner_id: int) -> list[sqlite3.Row]:
@@ -14,13 +19,33 @@ def list_cases(connection: sqlite3.Connection, owner_id: int) -> list[sqlite3.Ro
     ).fetchall()
 
 
+def list_all_cases(connection: sqlite3.Connection) -> list[sqlite3.Row]:
+    """Header columns only for every case: the Admin register (D-25)."""
+    return connection.execute(
+        """SELECT cases.case_number, cases.title, users.username AS owner_username,
+                  cases.status, cases.created_at,
+                  (SELECT COUNT(*) FROM manifests WHERE case_id = cases.id) AS manifest_count
+           FROM cases LEFT JOIN users ON users.id = cases.created_by
+           ORDER BY cases.id DESC"""
+    ).fetchall()
+
+
 def find_case(
     connection: sqlite3.Connection, owner_id: int, case_number: str
 ) -> sqlite3.Row | None:
+    """Find a case only if ``owner_id`` owns it."""
     row: sqlite3.Row | None = connection.execute(
-        """SELECT id, case_number, title, status, examiner, source, created_at FROM cases
-           WHERE created_by = ? AND case_number = ?""",
+        _HEADER_SELECT + " WHERE cases.created_by = ? AND cases.case_number = ?",
         (owner_id, case_number),
+    ).fetchone()
+    return row
+
+
+def find_any_case(connection: sqlite3.Connection, case_number: str) -> sqlite3.Row | None:
+    """Find a case without an owner filter. Only for Admin header views."""
+    row: sqlite3.Row | None = connection.execute(
+        _HEADER_SELECT + " WHERE cases.case_number = ?",
+        (case_number,),
     ).fetchone()
     return row
 

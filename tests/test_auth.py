@@ -49,7 +49,9 @@ def test_admin_login_and_session(
 
     home = client.get("/")
     assert home.status_code == 200
-    assert "New case" in home.text
+    # An Admin lands on the all-cases register and cannot create cases (D-25).
+    assert "All cases" in home.text
+    assert "New case" not in home.text
 
     me = client.get("/api/me")
     assert me.status_code == 200

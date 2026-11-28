@@ -2,16 +2,30 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Annotated
 
 from fastapi import Depends, Request
 from fastapi.templating import Jinja2Templates
 
 from evidence_desk.core.config import Settings
-from evidence_desk.core.errors import AppError, AuthenticationError, AuthorizationError, CsrfError
+from evidence_desk.core.errors import (
+    AppError,
+    AuthenticationError,
+    AuthorizationError,
+    CsrfError,
+    NotFoundError,
+)
 from evidence_desk.core.security import constant_time_equal
 from evidence_desk.db.database import Database
 from evidence_desk.services.auth import AuthService, AuthUser
+from evidence_desk.services.cases import (
+    ADMIN_ROLE,
+    CaseHeader,
+    get_case_for_owner,
+    get_case_for_view,
+    require_analyst_role,
+)
 from evidence_desk.web.rate_limit import RateLimits
 
 
@@ -98,6 +112,76 @@ def require_admin(
     if user.role != "admin":
         raise deny_access(request, auth, user, AuthorizationError(), required_role="admin")
     return user
+
+
+def require_analyst(
+    request: Request,
+    user: Annotated[AuthUser, Depends(require_user)],
+    auth: Annotated[AuthService, Depends(get_auth_service)],
+) -> AuthUser:
+    """Analyst-only routes (case creation, owner actions): an Admin gets an audited 403."""
+    try:
+        require_analyst_role(user)
+    except AuthorizationError as exc:
+        raise deny_access(request, auth, user, exc, required_role="analyst") from None
+    return user
+
+
+def _audited_case_lookup(
+    request: Request,
+    auth: AuthService,
+    user: AuthUser,
+    case_number: str,
+    lookup: Callable[[], CaseHeader],
+) -> CaseHeader:
+    try:
+        return lookup()
+    except AuthorizationError as exc:
+        # An Admin on an owner-only case route (contracts/application.md §1).
+        raise deny_access(
+            request, auth, user, exc, required_role="analyst", target=case_number
+        ) from None
+    except NotFoundError as exc:
+        if user.role == ADMIN_ROLE:
+            # CONTRACT-GAP: an Admin may view every case, so a 404 here is a
+            # missing case, not an object-ownership denial; it is not audited
+            # as access.denied (no `required_role` value fits it).
+            raise
+        # A missing case and another user's case give the same audited 404 (D-25).
+        raise deny_access(
+            request, auth, user, exc, required_role="owner", target=case_number
+        ) from None
+
+
+def load_case_for_owner(
+    request: Request,
+    case_number: str,
+    user: Annotated[AuthUser, Depends(require_user)],
+    auth: Annotated[AuthService, Depends(get_auth_service)],
+    database: Annotated[Database, Depends(get_database)],
+) -> CaseHeader:
+    """Resolve ``{case_number}`` for an owner-only route.
+
+    The owning Analyst gets the case. A missing or foreign case is an audited
+    ``404`` (``required_role="owner"``); an Admin gets an audited ``403``
+    (``required_role="analyst"``).
+    """
+    return _audited_case_lookup(
+        request, auth, user, case_number, lambda: get_case_for_owner(database, user, case_number)
+    )
+
+
+def load_case_for_view(
+    request: Request,
+    case_number: str,
+    user: Annotated[AuthUser, Depends(require_user)],
+    auth: Annotated[AuthService, Depends(get_auth_service)],
+    database: Annotated[Database, Depends(get_database)],
+) -> CaseHeader:
+    """Resolve ``{case_number}`` for a header view: an Admin any case, an Analyst their own."""
+    return _audited_case_lookup(
+        request, auth, user, case_number, lambda: get_case_for_view(database, user, case_number)
+    )
 
 
 async def require_csrf(
