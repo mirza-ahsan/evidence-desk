@@ -2,7 +2,7 @@
 
 Proposal 27, Browser Forensics Case Manager. Class 2, Group 12. Session S14 (issue #35).
 
-**How to read this report.** Every claim links to its evidence: a test (file and test name, or a mandatory case ID), a section of [`results.md`](../testing/results.md), a decision ID (D-xx in the [decision log](../EvidenceDesk_Project_Context/DECISIONS_AND_OPEN_QUESTIONS.md)), a contract section, another document or a code path. All measured figures are copied from [`results.md`](../testing/results.md), which `scripts/measure.py` generated on `main` at commit **`d7fe73818d0b2879d762e4267fca0deb09acc5b5`** (run at 2026-11-28T23:56:09Z, Python 3.13.16 / Linux x86_64, no uncommitted changes).
+**How to read this report.** Every claim links to its evidence: a test (file and test name, or a mandatory case ID), a section of [`results.md`](../testing/results.md), a decision ID (D-xx in the [decision log](../EvidenceDesk_Project_Context/DECISIONS_AND_OPEN_QUESTIONS.md)), a contract section, another document or a code path. All measured figures are copied from [`results.md`](../testing/results.md), which `scripts/measure.py` generated on `main` at commit **`6b8531b6c8e60c0fbbe1e83345bb932324318d87`** (run at 2026-11-29T01:04:02Z, Python 3.12.15 / Linux x86_64, no uncommitted changes).
 
 **What this report does not claim.** EvidenceDesk processes **synthetic** artifacts only. Nothing here is a claim of real-world detection accuracy: the detection figures describe a 17-fixture synthetic corpus and nothing else ([`results.md`](../testing/results.md), header note). Nothing here is a claim of forensic authenticity or chain of custody: the SHA-256 check proves byte equality with a registered manifest and no more (D-13, [threat model §4](../security/threat-model.md#4-manifest-trust-model-ta-condition-c2)). A triage score is a review indicator, not proof of malicious activity or intent (D-21, [analysis-and-report.md §3](../contracts/analysis-and-report.md#3-scoring-and-decision)).
 
@@ -141,7 +141,7 @@ Evidence for each step: **T4** (mismatch rejected before parsing, both digests a
 
 ## 5. Functional requirements FR-1 to FR-7
 
-The traceability table FR → test is [`test-plan.md` §2](../testing/test-plan.md#2-traceability-functional-requirements--tests). Every mandatory case cited below passed at `d7fe738` ([`results.md` §2](../testing/results.md#2-mandatory-evaluation-cases-t1-t6-t-final)).
+The traceability table FR → test is [`test-plan.md` §2](../testing/test-plan.md#2-traceability-functional-requirements--tests). Every mandatory case cited below passed at `6b8531b` ([`results.md` §2](../testing/results.md#2-mandatory-evaluation-cases-t1-t6-t-final)).
 
 ### FR-1 Case intake
 
@@ -305,7 +305,7 @@ The misuse suite under [`tests/security/`](../../tests/security/) (S11a) passed 
 
 The [threat model](../security/threat-model.md) applies STRIDE to the level-1 DFD and lists **21 threats** (TH-01 to TH-21). The approved plan requires at least eight. Each threat names its target element or flow, its mitigation and a verifying test. [Threat model §3](../security/threat-model.md#3-coverage-of-the-required-threats) maps every threat category the plan requires (unauthorised access, IDOR, CSRF, brute force, upload abuse, malformed files, artifact and manifest substitution, SQL injection, XSS, secret leakage, threshold change, report rendering, audit tampering, session theft) to at least one threat ID.
 
-Counts by status, as of `main` at `d7fe738`:
+Counts by status, as of `main` at `6b8531b`:
 
 | Status | Count | Threats |
 |---|---|---|
@@ -320,7 +320,7 @@ Notes on the count:
 
 ## 7. Evaluation
 
-Every figure in this section is copied from [`results.md`](../testing/results.md) (commit `d7fe73818d0b2879d762e4267fca0deb09acc5b5`, run at 2026-11-28T23:56:09Z). The method and metric definitions are in [`test-plan.md` §6](../testing/test-plan.md#6-metric-definitions).
+Every figure in this section is copied from [`results.md`](../testing/results.md) (commit `6b8531b6c8e60c0fbbe1e83345bb932324318d87`, run at 2026-11-29T01:04:02Z). The method and metric definitions are in [`test-plan.md` §6](../testing/test-plan.md#6-metric-definitions).
 
 ### 7.1 Mandatory evaluation cases (T1–T6, T-final)
 
@@ -351,9 +351,9 @@ Copied from [`results.md` §1](../testing/results.md#1-acceptance-criteria):
 
 | Criterion | Evidence | Status |
 |---|---|---|
-| At least 80% of automated tests pass | 100.00% (1349/1349 executed) | met |
+| At least 80% of automated tests pass | 100.00% (1340/1340 executed) | met |
 | Mandatory cases T1-T6 and T-final pass | 14/14 passed | met |
-| Zero unresolved critical defects (authorization, injection, secret exposure, unsafe file handling) | tests/security: 190 passed, 0 failed/xfailed; 0 known-defect xfails in the whole suite | met (none open) |
+| Zero unresolved critical defects (authorization, injection, secret exposure, unsafe file handling) | tests/security: 166 passed, 0 failed/xfailed; 0 known-defect xfails in the whole suite | met (none open) |
 | Rule coverage reported | 100% of 6 rules | reported |
 | False positives / false negatives reported | FP 0/4, FN 0/4 | reported |
 | Per-fixture decision latency reported | 17 fixtures | reported |
@@ -366,18 +366,18 @@ From [`results.md` §3](../testing/results.md#3-automated-test-suite):
 
 | Tests | Passed | Failed | Errors | Skipped | Known-defect xfails | Pass rate |
 |---|---|---|---|---|---|---|
-| 1350 | 1349 | 0 | 0 | 1 | 0 | 100.00% |
+| 1341 | 1340 | 0 | 0 | 1 | 0 | 100.00% |
 
 | Area | Tests | Passed | Skipped |
 |---|---|---|---|
-| tests (top level) | 868 | 868 | 0 |
+| tests (top level) | 883 | 883 | 0 |
 | tests/engine | 278 | 277 | 1 |
 | tests/mandatory | 14 | 14 | 0 |
-| tests/security | 190 | 190 | 0 |
+| tests/security | 166 | 166 | 0 |
 
 The one skip is by design: `tests.engine.test_fixture_corpus::test_fixture_matches_expected_outcome[security-tampered]`. The tampered file is a hash-level rejection, and the engine pipeline never hashes. The same fixture is covered end to end by T4.
 
-Coverage of `src/evidence_desk`: line **98.12%**, branch **92.49%**, line+branch (coverage.py total, the figure CI gates at 80%) **97.25%**, over 3413 statements and 626 branches.
+Coverage of `src/evidence_desk`: line **98.33%**, branch **92.43%**, line+branch (coverage.py total, the figure CI gates at 80%) **97.41%**, over 3423 statements and 634 branches.
 
 ### 7.4 Rule coverage
 
@@ -417,23 +417,23 @@ Pipeline latency is 20 in-process runs of `run_pipeline` per fixture. HTTP laten
 
 | Fixture | Pipeline runs | Pipeline median (ms) | Pipeline p95 (ms) | HTTP runs | HTTP status | HTTP median (ms) | HTTP p95 (ms) |
 |---|---|---|---|---|---|---|---|
-| normal-01-student | 20 | 0.206 | 0.249 | 5 | 303 | 5.346 | 6.626 |
-| normal-02-developer | 20 | 0.213 | 0.253 | 5 | 303 | 5.083 | 6.041 |
-| normal-03-shopper | 20 | 0.202 | 0.229 | 5 | 303 | 5.324 | 5.609 |
-| normal-04-messy-types | 20 | 0.210 | 0.256 | 5 | 303 | 5.889 | 7.131 |
-| adverse-01-credential-tools | 20 | 0.212 | 0.269 | 5 | 303 | 5.906 | 6.649 |
-| adverse-02-anti-forensics | 20 | 0.208 | 0.244 | 5 | 303 | 6.201 | 8.716 |
-| adverse-03-bookmarks | 20 | 0.217 | 0.251 | 5 | 303 | 5.363 | 5.434 |
-| adverse-04-threshold-boundary | 20 | 0.204 | 0.232 | 5 | 303 | 4.934 | 6.428 |
-| edge-timezones | 20 | 0.269 | 0.360 | 5 | 303 | 5.736 | 6.149 |
-| edge-missing-fields | 20 | 0.266 | 0.310 | 5 | 303 | 5.142 | 5.797 |
-| edge-duplicates | 20 | 0.365 | 0.480 | 5 | 303 | 5.315 | 6.699 |
-| edge-naive-no-tz | 20 | 0.133 | 0.161 | 5 | 303 | 5.227 | 5.879 |
-| security-tampered | 0 | n/a | n/a | 5 | 422 | 5.855 | 24.079 |
-| security-malformed | 20 | 0.004 | 0.008 | 5 | 422 | 6.351 | 8.380 |
-| security-wrong-schema | 20 | 0.015 | 0.019 | 5 | 422 | 6.214 | 6.793 |
-| security-not-json | 20 | 0.001 | 0.003 | 5 | 422 | 7.746 | 8.272 |
-| security-empty | 20 | 0.001 | 0.001 | 5 | 422 | 5.625 | 5.761 |
+| normal-01-student | 20 | 0.197 | 0.224 | 5 | 303 | 6.139 | 6.246 |
+| normal-02-developer | 20 | 0.215 | 0.252 | 5 | 303 | 5.039 | 5.921 |
+| normal-03-shopper | 20 | 0.202 | 0.230 | 5 | 303 | 5.904 | 7.189 |
+| normal-04-messy-types | 20 | 0.205 | 0.403 | 5 | 303 | 4.984 | 5.063 |
+| adverse-01-credential-tools | 20 | 0.205 | 0.235 | 5 | 303 | 6.896 | 7.052 |
+| adverse-02-anti-forensics | 20 | 0.216 | 0.427 | 5 | 303 | 5.127 | 20.220 |
+| adverse-03-bookmarks | 20 | 0.214 | 0.240 | 5 | 303 | 5.643 | 6.787 |
+| adverse-04-threshold-boundary | 20 | 0.204 | 0.246 | 5 | 303 | 5.273 | 6.466 |
+| edge-timezones | 20 | 0.264 | 0.301 | 5 | 303 | 5.333 | 5.745 |
+| edge-missing-fields | 20 | 0.239 | 0.265 | 5 | 303 | 5.493 | 5.819 |
+| edge-duplicates | 20 | 0.329 | 0.354 | 5 | 303 | 5.071 | 6.417 |
+| edge-naive-no-tz | 20 | 0.136 | 0.186 | 5 | 303 | 5.063 | 5.123 |
+| security-tampered | 0 | n/a | n/a | 5 | 422 | 5.643 | 22.905 |
+| security-malformed | 20 | 0.004 | 0.008 | 5 | 422 | 5.719 | 6.187 |
+| security-wrong-schema | 20 | 0.014 | 0.019 | 5 | 422 | 6.201 | 6.484 |
+| security-not-json | 20 | 0.001 | 0.003 | 5 | 422 | 6.040 | 6.214 |
+| security-empty | 20 | 0.001 | 0.001 | 5 | 422 | 5.160 | 5.954 |
 
 `security-tampered` has no pipeline runs because the hash check rejects it before parsing (D-12). Its HTTP p95 is the slowest single run out of five.
 
@@ -477,7 +477,7 @@ That document also holds the ethics statement.
 
 ## 11. Team contributions
 
-These are facts from git on `main` at `d7fe738` (`git shortlog -sn --no-merges`) and from the merged pull requests. Commit counts measure commits, not effort or quality.
+These are facts from git on `main` at `6b8531b` (`git shortlog -sn --no-merges`) and from the merged pull requests. Commit counts measure commits, not effort or quality.
 
 | Author (GitHub) | Non-merge commits on `main` |
 |---|---|
@@ -510,9 +510,9 @@ The binding project decisions and every later change to them are in the decision
 
 Documentation decisions taken in this report:
 
-- **A1. One source for numbers.** Every figure is quoted from `results.md`, regenerated on the final `main` at `d7fe738` (after S14a and S16 merged) and the figures in this report were updated to match. Timings will differ on another machine; everything else is deterministic for that commit ([`test-plan.md` §6](../testing/test-plan.md#6-metric-definitions)).
+- **A1. One source for numbers.** Every figure is quoted from `results.md`, regenerated on the final `main` at `6b8531b` (after S14a, S16 and the completeness-review fixes merged) and the figures in this report were updated to match. Timings will differ on another machine; everything else is deterministic for that commit ([`test-plan.md` §6](../testing/test-plan.md#6-metric-definitions)).
 - **A2. Threat IDs versus test IDs.** Threats use `TH-xx` and mandatory cases use `T1`–`T6` and `T-final.n`, as in the [threat model](../security/threat-model.md) preamble.
-- **A3. How threat statuses were counted** (§6.2). A threat counts as implemented when its row names code on `main` and a test that exists and passes at `d7fe738`. TH-21 is the only accepted residual risk. TH-19's anonymous-401 gap is an accepted decision, not an open defect.
+- **A3. How threat statuses were counted** (§6.2). A threat counts as implemented when its row names code on `main` and a test that exists and passes at `6b8531b`. TH-21 is the only accepted residual risk. TH-19's anonymous-401 gap is an accepted decision, not an open defect.
 - **A4. Contract gaps in the code.** Where a contract was silent, sessions chose the smallest option consistent with the decision log and marked it `CONTRACT-GAP` in the code. The user-visible ones:
   - an Admin's 404 for a missing case is not audited (`api/deps.py`);
   - refusals in intake steps 2–3 are audited but keep no evidence row (`services/intake.py`);
