@@ -23,6 +23,12 @@ VALID_ROLES = frozenset({"admin", "analyst"})
 # Bound user-controlled request paths before they are written to the audit log.
 MAX_AUDITED_PATH_LENGTH = 256
 
+# TH-06: an unknown or inactive username is checked against this hash, so every
+# login attempt runs exactly one Argon2 verification and takes about as long.
+# It is made once, by the same PasswordHasher as real hashes, from a random
+# password that is never stored or reused.
+_DUMMY_PASSWORD_HASH = hash_password(generate_token())
+
 
 @dataclass(frozen=True, slots=True)
 class AuthUser:
@@ -67,8 +73,12 @@ class AuthService:
         normalized_username = username.strip()
         with self._database.transaction() as connection:
             user = self._users.get_by_username(connection, normalized_username)
-            password_valid = user is not None and verify_password(password, user.password_hash)
-            if user is None or not user.is_active or not password_valid:
+            if user is not None and user.is_active:
+                password_valid = verify_password(password, user.password_hash)
+            else:
+                verify_password(password, _DUMMY_PASSWORD_HASH)
+                password_valid = False
+            if user is None or not password_valid:
                 self._audit.append(
                     connection,
                     action="auth.login",
@@ -198,6 +208,35 @@ class AuthService:
                 role=user.role,
                 correlation_id=correlation_id,
                 metadata={"method": method, "path": bounded_path, "required_role": required_role},
+            )
+
+    def record_csrf_rejected(
+        self,
+        *,
+        user: AuthUser | None,
+        method: str,
+        path: str,
+        correlation_id: str,
+    ) -> None:
+        """Audit a request refused by the CSRF check (contracts/application.md §4).
+
+        The actor columns are filled only when ``user`` comes from a valid
+        session. ``path`` must be the URL path only; token values are never
+        recorded.
+        """
+        bounded_path = path[:MAX_AUDITED_PATH_LENGTH]
+        with self._database.transaction() as connection:
+            self._audit.append(
+                connection,
+                action="csrf.rejected",
+                target=bounded_path,
+                result="denied",
+                reason="CSRF_FAILED",
+                actor_user_id=user.id if user else None,
+                actor_username=user.username if user else None,
+                role=user.role if user else None,
+                correlation_id=correlation_id,
+                metadata={"method": method, "path": bounded_path},
             )
 
     def record_rate_limited(

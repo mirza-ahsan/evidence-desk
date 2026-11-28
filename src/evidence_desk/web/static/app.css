@@ -456,6 +456,12 @@ td.mono { white-space: nowrap; }
 .manifest-table th:nth-child(4) { width: 9.5rem; }
 .manifest-table td.manifest-digest { white-space: normal; overflow-wrap: anywhere; }
 .manifest-form { margin-top: 1rem; }
+
+/* Evidence on the case page (S06b). */
+.evidence-form select { max-width: 28rem; grid-column: 1 / -1; }
+.evidence-subheading { margin: 1.25rem 0 .5rem; font-size: 1rem; }
+.evidence-rejections { min-width: 20rem; }
+.evidence-rejections th:first-child { width: 12rem; }
 .notice.notice-success {
   background: var(--color-success);
   color: var(--color-success-content);
