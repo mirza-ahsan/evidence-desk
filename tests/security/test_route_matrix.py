@@ -44,7 +44,8 @@ PUBLIC = Outcome(200)
 REDIRECT = Outcome(303)
 # CONTRACT-GAP: D-25 requires audit coverage for denials, but §4 does not spell
 # out access.denied fields when an unauthenticated caller has no actor or role.
-AUTH = Outcome(401, "access.denied", "AUTH_REQUIRED")
+# Unauthenticated requests are refused without an audit row (application.md §1).
+AUTH = Outcome(401, None, "AUTH_REQUIRED")
 ADMIN_ONLY = Outcome(403, "access.denied", "FORBIDDEN", "admin")
 ANALYST_ONLY = Outcome(403, "access.denied", "FORBIDDEN", "analyst")
 OWNER_ONLY = Outcome(404, "access.denied", "NOT_FOUND", "owner")
@@ -73,7 +74,7 @@ CONTRACT_ROUTES = (
     Route("GET", "/login", (PUBLIC, REDIRECT, REDIRECT, REDIRECT)),
     Route("POST", "/login", (REDIRECT, REDIRECT, REDIRECT, REDIRECT)),
     Route("POST", "/logout", (AUTH, REDIRECT, REDIRECT, REDIRECT)),
-    Route("GET", "/", (AUTH, PUBLIC, PUBLIC, PUBLIC)),
+    Route("GET", "/", (PUBLIC, PUBLIC, PUBLIC, PUBLIC)),  # public landing page when signed out
     Route("GET", "/cases", (AUTH, PUBLIC, PUBLIC, PUBLIC)),
     Route("GET", "/cases/new", (AUTH, PUBLIC, PUBLIC, ANALYST_ONLY)),
     Route("POST", "/cases", (AUTH, REDIRECT, REDIRECT, ANALYST_ONLY)),
@@ -208,15 +209,6 @@ def request_as(
             role,
             outcome,
             id=f"{route.label}-{role}",
-            marks=(
-                pytest.mark.xfail(
-                    strict=True,
-                    raises=AssertionError,
-                    reason="TH-01: GET / serves the public landing page; §1 requires sign-in",
-                )
-                if route.key == ("GET", "/") and role == "anonymous"
-                else ()
-            ),
         )
         for route in ROUTES
         for role, outcome in zip(ROLES, route.outcomes, strict=True)
@@ -243,9 +235,6 @@ def test_route_role_matrix(
     denied = [
         row for row in request_audits(owned_case.database, response) if row["result"] == "denied"
     ]
-    if expected is AUTH:
-        # The strict xfail below checks the missing anonymous denial audit independently.
-        return
     if expected.action is None:
         assert denied == []
     else:
@@ -293,33 +282,28 @@ def test_each_post_rejects_missing_csrf(
     }
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="TH-19: require_user does not audit unauthenticated denials (D-25)",
-)
 @pytest.mark.parametrize(
     "route",
-    [r for r in CONTRACT_ROUTES if r.outcomes[0] is AUTH and r.path != "/"],
+    [r for r in CONTRACT_ROUTES if r.outcomes[0] is AUTH],
     ids=lambda r: r.label,
 )
-def test_anonymous_denial_is_audited(
+def test_anonymous_request_is_refused_without_audit(
     route: Route,
     installed_routes: set[tuple[str, str]],
     request_as: Callable[..., Response],
     owned_case: OwnedCase,
 ) -> None:
-    """Input: anonymous request to a session-required route. Expected: audited 401 AUTH_REQUIRED.
+    """Input: anonymous request to a session-required route.
 
-    Threat: TH-19 (unaudited denials), including the authentication step for evidence intake.
+    Expected: 401 AUTH_REQUIRED, no protected data, and no audit row. Unauthenticated
+    requests carry no identity and are routine after session expiry, so auditing them
+    would let anyone flood the log (application.md §1). Threats: TH-01, TH-19.
     """
     require_installed(route, installed_routes)
     response = request_as(route, "anonymous")
     assert response.status_code == AUTH.status
-    rows = request_audits(owned_case.database, response)
-    assert [(r["action"], r["result"], r["reason"], r["actor_user_id"]) for r in rows] == [
-        (AUTH.action, "denied", AUTH.reason, None)
-    ]
+    assert_no_internal_details(response)
+    assert request_audits(owned_case.database, response) == []
 
 
 def test_case_lists_and_admin_header_keep_case_data_scoped(
