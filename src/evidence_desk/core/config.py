@@ -13,13 +13,20 @@ PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_TEMPLATE_DIR = PACKAGE_ROOT / "web" / "templates"
 DEFAULT_STATIC_DIR = PACKAGE_ROOT / "web" / "static"
 DEFAULT_SECRET = "dev-only-insecure-secret-change-before-sharing"  # noqa: S105
+DEFAULT_MAX_UPLOAD_BYTES = 2 * 1024 * 1024
+# An error message, not a secret (hence the S105 suppression).
+SECRET_KEY_ERROR = (
+    "EVIDENCE_DESK_SECRET_KEY is missing or uses the insecure default. "  # noqa: S105
+    "Run `evidence-desk init` to create a .env file with a random key."
+)
 
 
 class Settings(BaseSettings):
     """Runtime settings.
 
     Values are read from ``EVIDENCE_DESK_*`` environment variables or a local
-    ``.env`` file. Production startup refuses the development secret.
+    ``.env`` file. Outside the ``test`` environment, startup refuses a missing,
+    empty or default secret key (D-27).
     """
 
     model_config = SettingsConfigDict(
@@ -43,18 +50,16 @@ class Settings(BaseSettings):
     csrf_cookie_name: str = "ed_csrf"
     csrf_cookie_max_age_seconds: int = Field(default=8 * 60 * 60, ge=300)
 
-    max_upload_bytes: int = Field(default=25 * 1024 * 1024, ge=1024)
+    max_upload_bytes: int = Field(default=DEFAULT_MAX_UPLOAD_BYTES, ge=1024)
     log_level: str = "INFO"
 
     @model_validator(mode="after")
-    def validate_production_secret(self) -> Settings:
-        if (
-            self.environment == "production"
-            and self.secret_key.get_secret_value() == DEFAULT_SECRET
-        ):
-            raise ValueError(
-                "EVIDENCE_DESK_SECRET_KEY must be set to a non-default value in production"
-            )
+    def validate_secret_key(self) -> Settings:
+        if self.environment == "test":
+            return self
+        secret = self.secret_key.get_secret_value().strip()
+        if not secret or secret == DEFAULT_SECRET:
+            raise ValueError(SECRET_KEY_ERROR)
         return self
 
     def ensure_directories(self) -> None:

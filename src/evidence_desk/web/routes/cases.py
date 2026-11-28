@@ -8,6 +8,8 @@ from fastapi import APIRouter, Depends, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 
 from evidence_desk.api.deps import (
+    deny_access,
+    get_auth_service,
     get_current_user,
     get_database,
     require_csrf,
@@ -17,7 +19,7 @@ from evidence_desk.core.errors import AppError, NotFoundError
 from evidence_desk.db.database import Database
 from evidence_desk.repositories.cases import find_case, list_cases
 from evidence_desk.repositories.manifests import list_case_manifests
-from evidence_desk.services.auth import AuthUser
+from evidence_desk.services.auth import AuthService, AuthUser
 from evidence_desk.services.cases import create_case
 from evidence_desk.web.templating import render
 
@@ -86,10 +88,22 @@ def case_detail(
     case_number: str,
     user: Annotated[AuthUser, Depends(require_user)],
     database: Annotated[Database, Depends(get_database)],
+    auth: Annotated[AuthService, Depends(get_auth_service)],
 ) -> HTMLResponse:
     with database.connect() as connection:
         case = find_case(connection, user.id, case_number)
-        if case is None:
-            raise NotFoundError("Case not found")
-        manifests = list_case_manifests(connection, case["id"])
+        manifests = list_case_manifests(connection, case["id"]) if case is not None else []
+    if case is None:
+        # A missing case and another user's case return the same generic 404,
+        # and both are audited as access.denied (D-25).
+        # CONTRACT-GAP: application.md §4 lists `required_role` but gives no
+        # value for object-ownership denials; "owner" is used for them.
+        raise deny_access(
+            request,
+            auth,
+            user,
+            NotFoundError("Case not found"),
+            required_role="owner",
+            target=case_number,
+        )
     return render(request, "cases/detail.html", {"case": case, "manifests": manifests})
