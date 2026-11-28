@@ -1,21 +1,34 @@
-BINARY := evidence-desk
-CMD    := ./cmd/evidence-desk
+UV ?= uv
 
-.PHONY: run build test vet fmt
+.PHONY: install run test lint format typecheck check db-init create-admin clean
+
+install:
+	$(UV) sync --all-extras
 
 run:
-	go run $(CMD)
-
-build:
-	go build -o bin/$(BINARY) $(CMD)
+	$(UV) run uvicorn evidence_desk.main:app --reload --host 127.0.0.1 --port 8000
 
 test:
-	go test ./...
+	$(UV) run pytest
 
-vet:
-	go vet ./...
+lint:
+	$(UV) run ruff check .
 
-fmt:
-	gofmt -w .
+format:
+	$(UV) run ruff format .
+	$(UV) run ruff check --fix .
 
-check: fmt vet test
+typecheck:
+	$(UV) run mypy
+
+check: lint typecheck test
+
+db-init:
+	$(UV) run evidence-desk init-db
+
+create-admin:
+	$(UV) run evidence-desk create-user --role admin
+
+clean:
+	rm -rf .pytest_cache .mypy_cache .ruff_cache .coverage htmlcov dist build
+	find . -type d -name __pycache__ -prune -exec rm -rf {} +
