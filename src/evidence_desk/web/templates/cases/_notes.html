@@ -18,14 +18,14 @@
   {% else %}
     <p class="muted">No notes yet.</p>
   {% endif %}
-  {% if note_error %}<p class="alert" role="alert">{{ note_error }}</p>{% endif %}
+  {% if note_error %}<p class="alert" role="alert" id="note-error">{{ note_error }}</p>{% endif %}
   <form method="post" class="note-form"
         action="{{ url_for('note_create', case_number=case.case_number).path }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <label for="note-body">Add a note</label>
     <textarea id="note-body" name="body" rows="4" required maxlength="{{ max_note_length }}"
-              aria-describedby="note-hint"
-              {% if note_error %}aria-invalid="true"{% endif %}>{{ note_body }}</textarea>
+              {% if note_error %}aria-invalid="true" aria-describedby="note-error note-hint"
+              {% else %}aria-describedby="note-hint"{% endif %}>{{ note_body }}</textarea>
     <p id="note-hint" class="muted note-hint">
       Plain text, up to {{ "{:,}".format(max_note_length) }} characters. Notes cannot be edited or deleted.
       <span data-note-count hidden></span>

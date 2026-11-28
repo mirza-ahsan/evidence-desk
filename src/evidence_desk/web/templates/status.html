@@ -17,9 +17,15 @@
   </svg>
 {%- endmacro %}
 
-{% macro case_status(status) -%}
-  <span class="case-status case-status-{{ status }}" role="img"
-        aria-label="{{ status | capitalize }}" title="{{ status | capitalize }}">{{ icon(status) }}</span>
+{# Compact tables show the icon with its name as the accessible label and tooltip;
+   detail views pass show_label=true to print the name beside the icon. #}
+{% macro case_status(status, show_label=false) -%}
+  {% if show_label %}
+    <span class="case-status case-status-{{ status }} case-status-labelled">{{ icon(status) }} {{ status | capitalize }}</span>
+  {% else %}
+    <span class="case-status case-status-{{ status }}" role="img"
+          aria-label="{{ status | capitalize }}" title="{{ status | capitalize }}">{{ icon(status) }}</span>
+  {% endif %}
 {%- endmacro %}
 
 {% macro audit_result(result) -%}
