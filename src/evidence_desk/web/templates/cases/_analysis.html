@@ -1,0 +1,99 @@
+{% from "status.html" import analysis_decision %}
+<section id="analysis" class="case-section case-panel" aria-labelledby="analysis-heading">
+  <div class="case-section-heading">
+    <h2 id="analysis-heading">Analysis</h2>
+    <div class="filter-actions">
+      <a class="button button-ghost" href="{{ url_for('case_timeline', case_number=case.case_number).path }}">View timeline</a>
+      {% if evidence.verified %}
+        <form method="post" action="{{ url_for('analysis_run', case_number=case.case_number).path }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="button" type="submit">Re-run analysis</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+  {% if analysis %}
+    <dl class="detail-facts">
+      <div class="detail-field">
+        <dt>Triage score</dt><dd>{{ analysis.latest.score }}</dd>
+      </div>
+      <div class="detail-field">
+        <dt>Threshold</dt><dd>{{ analysis.latest.threshold }}</dd>
+      </div>
+      <div class="detail-field">
+        <dt>Decision</dt><dd>{{ analysis_decision(analysis.latest.decision) }}</dd>
+      </div>
+      <div class="detail-field">
+        <dt>Evaluated (UTC)</dt>
+        <dd><time datetime="{{ analysis.latest.evaluated_at }}">{{ analysis.latest.evaluated_at[:19] | replace('T', ' ') }}</time></dd>
+      </div>
+      <div class="detail-field">
+        <dt>Recommended action</dt><dd>{{ analysis.recommended_action }}</dd>
+      </div>
+    </dl>
+    <p class="muted">{{ analysis.disclaimer }}</p>
+
+    <h3>Matched rules</h3>
+    {% for match in analysis.matched_rules %}
+      <section class="matched-rule">
+        <h4><span class="mono">{{ match.rule.rule_code or "—" }}</span> · {{ match.reason }}</h4>
+        {% if match.events %}
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Events matched by {{ match.rule.rule_name }}">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Time (UTC)</th>
+                  <th scope="col">Type</th>
+                  <th scope="col">URL</th>
+                  <th scope="col">Title / filename</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for event in match.events %}
+                  <tr>
+                    <td><time datetime="{{ event.event_time_utc }}">{{ event.event_time_utc | replace('T', ' ') | replace('Z', '') }}</time></td>
+                    <td>{{ event.event_type | capitalize }}</td>
+                    <td>{{ event.url }}</td>
+                    <td>{{ event.title or event.filename or "—" }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% endif %}
+      </section>
+    {% else %}
+      <p class="muted">{{ analysis.no_match_reason }}</p>
+    {% endfor %}
+
+    <h3>Results history</h3>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Analysis results history">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Evaluated (UTC)</th>
+            <th scope="col">Run by</th>
+            <th scope="col">Threshold</th>
+            <th scope="col">Triage score</th>
+            <th scope="col">Decision</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for result in analysis.history %}
+            <tr>
+              <td><time datetime="{{ result.evaluated_at }}">{{ result.evaluated_at[:19] | replace('T', ' ') }}</time></td>
+              <td>{{ result.run_by_username or "Unknown" }}</td>
+              <td>{{ result.threshold }}</td>
+              <td>{{ result.score }}</td>
+              <td>{{ analysis_decision(result.decision) }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% elif evidence.verified %}
+    <p class="muted">No analysis has been run.</p>
+  {% else %}
+    <p class="muted">Upload evidence to run the analysis</p>
+  {% endif %}
+</section>
