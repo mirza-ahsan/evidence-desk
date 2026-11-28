@@ -1,0 +1,110 @@
+{
+  "events": [
+    {
+      "record_id": "h-001",
+      "timestamp": "2026-11-02T08:05:00Z",
+      "title": "Digital forensics - Wikipedia",
+      "type": "visit",
+      "url": "https://en.wikipedia.org/wiki/Digital_forensics"
+    },
+    {
+      "record_id": "h-002",
+      "timestamp": "2026-11-02T13:20:00+05:00",
+      "title": "Cryptography | Computer science | Khan Academy",
+      "type": "visit",
+      "url": "https://www.khanacademy.org/computing/computer-science/cryptography"
+    },
+    {
+      "record_id": "h-003",
+      "timestamp": 1793626800,
+      "title": "Google Scholar",
+      "type": "visit",
+      "url": "https://scholar.google.com/scholar?q=browser+artifact+timeline"
+    },
+    {
+      "record_id": "h-004",
+      "timestamp": "2026-11-02T14:02:41.250Z",
+      "title": "Technology - BBC News",
+      "type": "visit",
+      "url": "https://www.bbc.co.uk/news/technology"
+    },
+    {
+      "record_id": "h-005",
+      "timestamp": "2026-11-03T02:10:00-05:00",
+      "title": "Cryptography and Security - recent submissions",
+      "type": "visit",
+      "url": "https://arxiv.org/list/cs.CR/recent"
+    },
+    {
+      "record_id": "h-006",
+      "timestamp": 1793689800,
+      "title": "zoneinfo — IANA time zone support",
+      "type": "visit",
+      "url": "https://docs.python.org/3/library/zoneinfo.html"
+    },
+    {
+      "record_id": "h-007",
+      "timestamp": "2026-11-04T16:20:00Z",
+      "title": "Pride and Prejudice by Jane Austen | Project Gutenberg",
+      "type": "visit",
+      "url": "https://www.gutenberg.org/ebooks/1342"
+    },
+    {
+      "bytes": 772419,
+      "filename": "pg1342.txt",
+      "mime_type": "text/plain",
+      "record_id": "d-001",
+      "state": "complete",
+      "timestamp": "2026-11-04T16:21:30Z",
+      "type": "download",
+      "url": "https://www.gutenberg.org/cache/epub/1342/pg1342.txt"
+    },
+    {
+      "bytes": 35064,
+      "filename": "rfc3339.txt",
+      "mime_type": "text/plain",
+      "record_id": "d-002",
+      "state": "complete",
+      "timestamp": "2026-11-03T12:15:00+05:00",
+      "type": "download",
+      "url": "https://www.rfc-editor.org/rfc/rfc3339.txt"
+    },
+    {
+      "bytes": 415141,
+      "filename": "rfc8446.txt",
+      "mime_type": "text/plain",
+      "record_id": "d-003",
+      "state": "complete",
+      "timestamp": 1793872800,
+      "type": "download",
+      "url": "https://www.rfc-editor.org/rfc/rfc8446.txt"
+    },
+    {
+      "folder": "Bookmarks Bar/Study",
+      "record_id": "b-001",
+      "timestamp": "2026-11-02T08:30:00Z",
+      "title": "Python 3 documentation",
+      "type": "bookmark",
+      "url": "https://docs.python.org/3/"
+    },
+    {
+      "folder": "Bookmarks Bar/Study/Security",
+      "record_id": "b-002",
+      "timestamp": 1793955600,
+      "title": "Hash function - Wikipedia",
+      "type": "bookmark",
+      "url": "https://en.wikipedia.org/wiki/Hash_function"
+    },
+    {
+      "folder": "Other Bookmarks",
+      "record_id": "b-003",
+      "timestamp": "2026-11-06T10:00:00+01:00",
+      "title": "MIT OpenCourseWare",
+      "type": "bookmark",
+      "url": "https://ocw.mit.edu/"
+    }
+  ],
+  "format": "evidencedesk.browser-artifact",
+  "profile_label": "Synthetic profile — student research",
+  "schema_version": "1"
+}

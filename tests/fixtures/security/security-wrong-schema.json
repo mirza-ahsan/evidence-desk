@@ -1,0 +1,88 @@
+{
+  "events": [
+    {
+      "record_id": "ws-01",
+      "timestamp": "2026-11-28T10:01:00Z",
+      "title": "Wikipedia",
+      "type": "visit",
+      "url": "https://www.wikipedia.org/",
+      "v2_engagement_ms": 1000
+    },
+    {
+      "record_id": "ws-02",
+      "timestamp": "2026-11-28T10:02:00Z",
+      "title": "Wikipedia",
+      "type": "visit",
+      "url": "https://www.wikipedia.org/",
+      "v2_engagement_ms": 2000
+    },
+    {
+      "record_id": "ws-03",
+      "timestamp": "2026-11-28T10:03:00Z",
+      "title": "Wikipedia",
+      "type": "visit",
+      "url": "https://www.wikipedia.org/",
+      "v2_engagement_ms": 3000
+    },
+    {
+      "record_id": "ws-04",
+      "timestamp": "2026-11-28T10:04:00Z",
+      "title": "Wikipedia",
+      "type": "visit",
+      "url": "https://www.wikipedia.org/",
+      "v2_engagement_ms": 4000
+    },
+    {
+      "record_id": "ws-05",
+      "timestamp": "2026-11-28T10:05:00Z",
+      "title": "Wikipedia",
+      "type": "visit",
+      "url": "https://www.wikipedia.org/",
+      "v2_engagement_ms": 5000
+    },
+    {
+      "record_id": "ws-06",
+      "timestamp": "2026-11-28T10:06:00Z",
+      "title": "Wikipedia",
+      "type": "visit",
+      "url": "https://www.wikipedia.org/",
+      "v2_engagement_ms": 6000
+    },
+    {
+      "record_id": "ws-07",
+      "timestamp": "2026-11-28T10:07:00Z",
+      "title": "Wikipedia",
+      "type": "visit",
+      "url": "https://www.wikipedia.org/",
+      "v2_engagement_ms": 7000
+    },
+    {
+      "record_id": "ws-08",
+      "timestamp": "2026-11-28T10:08:00Z",
+      "title": "Wikipedia",
+      "type": "visit",
+      "url": "https://www.wikipedia.org/",
+      "v2_engagement_ms": 8000
+    },
+    {
+      "record_id": "ws-09",
+      "timestamp": "2026-11-28T10:09:00Z",
+      "title": "Wikipedia",
+      "type": "visit",
+      "url": "https://www.wikipedia.org/",
+      "v2_engagement_ms": 9000
+    },
+    {
+      "record_id": "ws-10",
+      "timestamp": "2026-11-28T10:10:00Z",
+      "title": "Wikipedia",
+      "type": "visit",
+      "url": "https://www.wikipedia.org/",
+      "v2_engagement_ms": 10000
+    }
+  ],
+  "format": "evidencedesk.browser-artifact",
+  "profile_label": "Synthetic profile — security: future schema",
+  "schema_note": "fields of a hypothetical v2 format",
+  "schema_version": "2"
+}
