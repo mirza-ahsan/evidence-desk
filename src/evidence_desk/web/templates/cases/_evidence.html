@@ -2,7 +2,7 @@
    artifact exists, then its verification facts and parse summary. Rejected
    attempts are always listed. Context: case, manifests, evidence
    (services.intake.EvidenceOverview), evidence_error, evidence_notice,
-   max_upload_mib. The analysis panel and timeline belong to S07. #}
+   max_upload_label. The analysis panel and timeline belong to S07. #}
 {% from "status.html" import icon %}
 <section class="case-section case-panel" aria-labelledby="evidence-heading">
   <h2 id="evidence-heading">Evidence</h2>
@@ -79,7 +79,7 @@
           <option value="{{ manifest.id }}">{{ manifest.artifact_filename }}</option>
         {% endfor %}
       </select>
-      <label for="evidence-file">Artifact (.json, at most {{ "%g" | format(max_upload_mib) }} MiB)</label>
+      <label for="evidence-file">Artifact (.json, at most {{ max_upload_label }})</label>
       <input id="evidence-file" name="artifact" type="file" accept=".json,application/json" required
              {% if evidence_error %}aria-invalid="true" aria-describedby="evidence-error"{% endif %}>
       <button type="submit" class="button">Upload and verify</button>

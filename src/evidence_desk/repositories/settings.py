@@ -33,7 +33,10 @@ def set_score_threshold(
         or isinstance(value, bool)
         or not MIN_SCORE_THRESHOLD <= value <= MAX_SCORE_THRESHOLD
     ):
-        raise ValueError("score_threshold must be an integer from 1 to 50")
+        raise ValueError(
+            "score_threshold must be an integer from "
+            f"{MIN_SCORE_THRESHOLD} to {MAX_SCORE_THRESHOLD}"
+        )
     connection.execute(
         """
         INSERT INTO settings (key, value, updated_at, updated_by)
@@ -66,7 +69,10 @@ def compare_and_set_score_threshold(
         or isinstance(value, bool)
         or not MIN_SCORE_THRESHOLD <= value <= MAX_SCORE_THRESHOLD
     ):
-        raise ValueError("score_threshold must be an integer from 1 to 50")
+        raise ValueError(
+            "score_threshold must be an integer from "
+            f"{MIN_SCORE_THRESHOLD} to {MAX_SCORE_THRESHOLD}"
+        )
     cursor = connection.execute(
         """
         UPDATE settings

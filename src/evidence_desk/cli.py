@@ -14,6 +14,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
+from evidence_desk import __version__
 from evidence_desk.core.config import DEFAULT_SECRET, SECRET_KEY_ERROR, Settings, get_settings
 from evidence_desk.core.envfile import (
     SecretKeyOutcome,
@@ -29,7 +30,11 @@ from evidence_desk.services.manifests import CLI_ACTOR, read_manifest_file, regi
 
 
 def _build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="evidence-desk")
+    parser = argparse.ArgumentParser(
+        prog="evidence-desk",
+        description="EvidenceDesk management commands. See docs/guides/setup.md.",
+    )
+    parser.add_argument("--version", action="version", version=f"evidence-desk {__version__}")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     init = subparsers.add_parser(
@@ -92,6 +97,9 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Generate random passwords for newly created users and print them once.",
     )
+    # Show each command's summary at the top of its own --help as well.
+    for action in subparsers._choices_actions:
+        subparsers.choices[action.dest].description = action.help
     return parser
 
 
@@ -132,7 +140,11 @@ def _init(*, rotate: bool) -> int:
             file=sys.stderr,
         )
     if outcome is not SecretKeyOutcome.ROTATED:
-        print("Next: run `evidence-desk init-db`, then `evidence-desk create-user --role admin`.")
+        print(
+            "Next: run `uv run evidence-desk init-db`, then either "
+            "`uv run evidence-desk seed-demo --generate-passwords` (demo data) or "
+            "`uv run evidence-desk create-user --role admin`."
+        )
     return 0
 
 
@@ -227,7 +239,21 @@ def main(argv: Sequence[str] | None = None) -> int:
     except ValidationError as exc:
         # Print only our own message: a validation error can echo input values.
         secret_problem = SECRET_KEY_ERROR in str(exc)
-        print(SECRET_KEY_ERROR if secret_problem else "Invalid configuration.", file=sys.stderr)
+        if secret_problem:
+            print(SECRET_KEY_ERROR, file=sys.stderr)
+        else:
+            # Name the settings, never echo their values.
+            fields = sorted(
+                {
+                    f"EVIDENCE_DESK_{str(err['loc'][0]).upper()}"
+                    for err in exc.errors()
+                    if err["loc"]
+                }
+            )
+            print(
+                "Invalid configuration. Check: " + (", ".join(fields) or "the .env file") + ".",
+                file=sys.stderr,
+            )
         return 1
 
     if args.command == "backup":

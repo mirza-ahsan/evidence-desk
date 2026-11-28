@@ -8,6 +8,8 @@ from fastapi import Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
+from evidence_desk.core.limits import MAX_CASE_TITLE_LENGTH
+
 
 def template_context(request: Request, values: dict[str, Any] | None = None) -> dict[str, Any]:
     settings = request.app.state.settings
@@ -22,6 +24,7 @@ def template_context(request: Request, values: dict[str, Any] | None = None) -> 
         "app_name": settings.app_name,
         "csrf_token": csrf_token,
         "current_user": getattr(request.state, "current_user", None),
+        "max_case_title_length": MAX_CASE_TITLE_LENGTH,
     }
     if values:
         context.update(values)
