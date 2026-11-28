@@ -31,6 +31,7 @@ from uuid import uuid4
 
 from evidence_desk import __version__
 from evidence_desk.core.errors import AppError, NotFoundError, RateLimitedError
+from evidence_desk.core.rate_limit import SlidingWindowLimiter
 from evidence_desk.core.security import constant_time_equal
 from evidence_desk.core.time import now_iso, to_utc_iso
 from evidence_desk.db.database import Database
@@ -74,7 +75,6 @@ from evidence_desk.services.analysis import record_analysis_run
 from evidence_desk.services.auth import AuthUser
 from evidence_desk.services.cases import CaseHeader
 from evidence_desk.services.rules import rule_from_record
-from evidence_desk.web.rate_limit import SlidingWindowLimiter
 
 logger = logging.getLogger(__name__)
 
@@ -187,7 +187,8 @@ def remove_orphaned_temp_files(upload_dir: Path) -> int:
 def display_filename(filename: str | None) -> str | None:
     """Return the client's base filename if it is an acceptable ``.json`` name, else None.
 
-    CONTRACT-GAP: the contract only requires a ``.json`` name. The name is kept
+    Ratified in application.md §6.
+    the contract only requires a ``.json`` name. The name is kept
     for display only, so a path prefix is dropped, and a name that is not
     printable or is longer than 255 characters is refused with
     UNSUPPORTED_FILE_TYPE as well.
@@ -389,7 +390,8 @@ class IntakeService:
                 case_id=case.id,
                 manifest_id=manifest.id,
                 original_filename=original_filename,
-                # CONTRACT-GAP: evidence.stored_filename is NOT NULL UNIQUE, but a
+                # Ratified in application.md §6.
+                # evidence.stored_filename is NOT NULL UNIQUE, but a
                 # rejected upload keeps no file. A unique placeholder that names
                 # no file is stored instead.
                 stored_filename=f"rejected-{uuid4()}",
@@ -460,7 +462,8 @@ class IntakeService:
                 event_type: insert_artifact(
                     connection,
                     evidence_id=evidence_id,
-                    # CONTRACT-GAP: artifacts.source_format has no defined value;
+                    # Ratified in application.md §6.
+                    # artifacts.source_format has no defined value;
                     # the artifact's `format` string (§1.1) is stored.
                     source_format=ARTIFACT_FORMAT,
                     artifact_kind=ARTIFACT_KINDS[event_type],
@@ -592,7 +595,8 @@ class IntakeService:
         metadata: dict[str, Any],
         correlation_id: str,
     ) -> None:
-        # CONTRACT-GAP: §3 says to store and audit hash and parse rejections; it
+        # Ratified in application.md §6.
+        # §3 says to store and audit hash and parse rejections; it
         # is silent on refusals in steps 2-3 (already verified, wrong manifest,
         # wrong type, too large, empty). They keep no evidence row (there is
         # nothing verified to record) but are audited as evidence.upload failures.

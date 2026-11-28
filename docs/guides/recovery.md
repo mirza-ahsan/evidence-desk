@@ -188,7 +188,7 @@ After `restore` succeeds, complete all four checks:
 
 ## 7. In-Memory Rate Limiter Resets on Restart (D-26)
 
-Both sliding-window rate limiters (`src/evidence_desk/web/rate_limit.py`) store their counters **in process memory only**:
+Both sliding-window rate limiters (`src/evidence_desk/core/rate_limit.py`) store their counters **in process memory only**:
 
 - **Login limiter:** 5 failed attempts per `(client IP, casefolded username)` in 5 minutes (`429 RATE_LIMITED`).
 - **Upload limiter:** 10 upload attempts per user in 10 minutes (`429 RATE_LIMITED`).

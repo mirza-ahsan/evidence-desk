@@ -11,6 +11,7 @@ from evidence_desk.core.security import (
     generate_token,
     hash_password,
     hash_token,
+    password_needs_rehash,
     verify_password,
 )
 from evidence_desk.core.time import to_utc_iso, utc_now
@@ -89,6 +90,11 @@ class AuthService:
                     correlation_id=correlation_id,
                 )
                 return None
+
+            if password_needs_rehash(user.password_hash):
+                # Upgrade the stored hash to the current Argon2 parameters while
+                # the plaintext is available (it is never stored or logged).
+                self._users.update_password_hash(connection, user.id, hash_password(password))
 
             token = generate_token()
             expires_at = to_utc_iso(
@@ -254,6 +260,11 @@ class AuthService:
                 correlation_id=correlation_id,
                 metadata={"scope": scope},
             )
+
+    def purge_expired_sessions(self) -> int:
+        """Delete expired and revoked sessions; called at startup. Returns the count."""
+        with self._database.transaction() as connection:
+            return self._sessions.delete_expired(connection)
 
     def _token_hash(self, token: str) -> str:
         return hash_token(token, self._settings.secret_key.get_secret_value())

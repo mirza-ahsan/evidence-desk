@@ -10,7 +10,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from evidence_desk.web.middleware import apply_security_headers
+from evidence_desk.core.security_headers import apply_security_headers
 
 logger = logging.getLogger("evidence_desk.errors")
 
@@ -26,13 +26,11 @@ class AppError(Exception):
         message: str,
         *,
         status_code: int = 400,
-        details: dict[str, Any] | None = None,
     ) -> None:
         super().__init__(message)
         self.code = code
         self.message = message
         self.status_code = status_code
-        self.details = details
 
 
 class AuthenticationError(AppError):
@@ -74,8 +72,6 @@ def _error_payload(exc: AppError, request: Request) -> dict[str, Any]:
         "message": exc.message,
         "request_id": _request_id(request),
     }
-    if exc.details is not None:
-        payload["details"] = exc.details
     return payload
 
 

@@ -10,14 +10,14 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from evidence_desk.services.auth import AuthUser
-from evidence_desk.web.rate_limit import (
+from evidence_desk.core.rate_limit import (
     LOGIN_MAX_FAILURES,
     LOGIN_WINDOW_SECONDS,
     RateLimits,
     SlidingWindowLimiter,
     login_key,
 )
+from evidence_desk.services.auth import AuthUser
 
 from .conftest import TEST_PASSWORD, login
 

@@ -14,6 +14,7 @@ from evidence_desk.api.routes import health, me
 from evidence_desk.core.config import Settings, get_settings
 from evidence_desk.core.errors import register_exception_handlers
 from evidence_desk.core.logging import RequestLoggingMiddleware, configure_logging
+from evidence_desk.core.rate_limit import RateLimits
 from evidence_desk.db.database import Database
 from evidence_desk.services.auth import AuthService
 from evidence_desk.services.intake import remove_orphaned_temp_files
@@ -24,7 +25,6 @@ from evidence_desk.web.middleware import (
     RequestContextMiddleware,
     SecurityHeadersMiddleware,
 )
-from evidence_desk.web.rate_limit import RateLimits
 from evidence_desk.web.routes import router as pages_router
 
 
@@ -44,6 +44,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         remove_orphaned_temp_files(resolved_settings.upload_dir)
         database.initialize()
         seed_rule_catalogue(database)
+        # Expired and revoked sessions are never valid again; drop them.
+        auth_service.purge_expired_sessions()
         yield
 
     app = FastAPI(
