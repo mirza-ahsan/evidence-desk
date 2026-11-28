@@ -5,7 +5,7 @@
   <div class="workbench">
     {{ page_header("Settings", "Changes take two steps: review, then confirm.") }}
 
-    {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+    {% if error %}<p class="alert" role="alert" id="threshold-error">{{ error }}</p>{% endif %}
     {% if notice %}<p class="notice" role="status">{{ notice }}</p>{% endif %}
 
     <section class="case-section case-panel" aria-labelledby="threshold-heading">
@@ -27,7 +27,7 @@
         <input id="threshold" name="threshold" type="number" inputmode="numeric"
                min="{{ min_threshold }}" max="{{ max_threshold }}" step="1" required
                value="{{ proposed or threshold }}"
-               {% if error %}aria-invalid="true"{% endif %}>
+               {% if error %}aria-invalid="true" aria-describedby="threshold-error"{% endif %}>
         <button type="submit" class="button">Review change</button>
       </form>
     </section>

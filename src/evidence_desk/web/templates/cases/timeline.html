@@ -54,6 +54,7 @@
     {% endfor %}
     <div class="table-wrap" tabindex="0" role="region" aria-label="Timeline events">
       <table class="timeline-table">
+        <caption class="visually-hidden">Timeline events, oldest first</caption>
         <thead>
           <tr>
             <th scope="col">Time (UTC)</th>
@@ -97,6 +98,7 @@
       {% if timeline.skipped %}
         <div class="table-wrap" tabindex="0" role="region" aria-label="Skipped records">
           <table>
+            <caption class="visually-hidden">Skipped records</caption>
             <thead>
               <tr>
                 <th scope="col">Record index</th>
@@ -126,6 +128,7 @@
       {% if timeline.warnings %}
         <div class="table-wrap" tabindex="0" role="region" aria-label="Field warnings">
           <table>
+            <caption class="visually-hidden">Field warnings</caption>
             <thead>
               <tr><th scope="col">Record index</th><th scope="col">Field</th><th scope="col">Reason</th></tr>
             </thead>

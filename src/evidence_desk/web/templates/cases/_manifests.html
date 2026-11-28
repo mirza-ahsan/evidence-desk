@@ -9,10 +9,11 @@
     hashed; it does not prove who created the data, where it came from, or that it was genuine.
   </p>
   {% if manifest_notice %}<p class="notice notice-success" role="status">{{ manifest_notice }}</p>{% endif %}
-  {% if manifest_error %}<p class="alert" role="alert">{{ manifest_error }}</p>{% endif %}
+  {% if manifest_error %}<p class="alert" role="alert" id="manifest-error">{{ manifest_error }}</p>{% endif %}
   {% if manifests %}
     <div class="table-wrap" tabindex="0" role="region" aria-label="Trusted manifests">
       <table class="manifest-table">
+        <caption class="visually-hidden">Trusted manifests</caption>
         <thead>
           <tr>
             <th scope="col">Artifact filename</th>
@@ -41,7 +42,8 @@
           action="{{ url_for('manifest_register', case_number=case.case_number).path }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
       <label for="manifest-file">Register a manifest (.json, at most {{ max_manifest_kib }} KiB)</label>
-      <input id="manifest-file" name="manifest" type="file" accept=".json,application/json" required>
+      <input id="manifest-file" name="manifest" type="file" accept=".json,application/json" required
+             {% if manifest_error %}aria-invalid="true" aria-describedby="manifest-error"{% endif %}>
       <button type="submit" class="button">Register manifest</button>
     </form>
   {% endif %}
