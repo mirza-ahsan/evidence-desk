@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="report-format" content="{{ report.report_format }}">
+  <title>EvidenceDesk Report — {{ report.case.case_number }}</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8f9fb;
+      --border: #d5dce4;
+      --text: #1b2430;
+      --muted: #526071;
+      --accent: #2f3e9e;
+      --flagged-bg: #fdecec;
+      --flagged-fg: #8c1d18;
+      --flagged-border: #e7a9a5;
+      --clear-bg: #e9f6ef;
+      --clear-fg: #145a32;
+      --clear-border: #9fd3b4;
+      --warn-bg: #fff8e6;
+      --warn-border: #e6c675;
+      --mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 2rem 1.5rem 3rem;
+      background: var(--bg);
+      color: var(--text);
+      font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    .report {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+    header.report-section {
+      border-bottom: 2px solid var(--text);
+      padding-bottom: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    section.report-section {
+      margin-bottom: 1.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+    }
+    h1 {
+      margin: 0 0 0.25rem;
+      font-size: 1.6rem;
+      line-height: 1.25;
+    }
+    h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.15rem;
+      line-height: 1.3;
+    }
+    h3 {
+      margin: 0 0 0.4rem;
+      font-size: 1rem;
+      line-height: 1.35;
+    }
+    p { margin: 0 0 0.65rem; }
+    .format-tag {
+      display: inline-block;
+      margin: 0 0 0.85rem;
+      padding: 0.15rem 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .muted { color: var(--muted); }
+    .mono {
+      font-family: var(--mono);
+      font-size: 0.88em;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    dl.facts {
+      display: grid;
+      grid-template-columns: minmax(11rem, max-content) minmax(0, 1fr);
+      gap: 0.35rem 1rem;
+      margin: 0 0 0.75rem;
+    }
+    dl.facts dt {
+      color: var(--muted);
+      font-weight: 600;
+    }
+    dl.facts dd {
+      margin: 0;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .callout {
+      padding: 0.65rem 0.85rem;
+      margin: 0.65rem 0;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--surface);
+    }
+    .callout-disclaimer {
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.12rem 0.55rem;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      font-size: 0.82rem;
+    }
+    .badge-flagged {
+      background: var(--flagged-bg);
+      color: var(--flagged-fg);
+      border-color: var(--flagged-border);
+    }
+    .badge-clear {
+      background: var(--clear-bg);
+      color: var(--clear-fg);
+      border-color: var(--clear-border);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.5rem 0 0.85rem;
+      font-size: 0.9rem;
+    }
+    th, td {
+      padding: 0.45rem 0.6rem;
+      border: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    th {
+      background: var(--surface);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .rule-card {
+      margin-bottom: 1rem;
+      padding: 0.75rem 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--bg);
+    }
+    .reason-list {
+      margin: 0.25rem 0 0.75rem;
+      padding-left: 1.25rem;
+    }
+    .note-list {
+      margin: 0;
+      padding-left: 1.25rem;
+    }
+    .note-item {
+      margin-bottom: 0.85rem;
+      padding: 0.6rem 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--surface);
+    }
+    .note-meta {
+      margin: 0 0 0.35rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .note-body {
+      margin: 0;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .field-label {
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    @media print {
+      body { padding: 0; font-size: 11px; }
+      .report { max-width: none; }
+      .rule-card, .note-item, .callout { break-inside: avoid; }
+      tr { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main class="report">
+    <header id="section-1-header" class="report-section">
+      <h1>EvidenceDesk Triage Report</h1>
+      <p class="format-tag">report-format: {{ report.report_format }}</p>
+      <dl class="facts">
+        <dt>Case number</dt>
+        <dd class="mono">{{ report.case.case_number }}</dd>
+        <dt>Case title</dt>
+        <dd>{{ report.case.title }}</dd>
+        <dt>Examiner</dt>
+        <dd>{{ report.case.examiner }}</dd>
+      </dl>
+    </header>
+
+    <section id="section-2-evidence" class="report-section">
+      <h2>2. Evidence</h2>
+      <dl class="facts">
+        <dt>Stored filename</dt>
+        <dd class="mono">{{ report.evidence.stored_filename }}</dd>
+        <dt>Original filename</dt>
+        <dd>{{ report.evidence.original_filename }}</dd>
+        <dt>Size</dt>
+        <dd>{{ "{:,}".format(report.evidence.size_bytes) }} bytes</dd>
+        <dt>SHA-256 (actual)</dt>
+        <dd class="mono">{{ report.evidence.actual_sha256 }}</dd>
+        <dt>Manifest expected SHA-256</dt>
+        <dd class="mono">{{ report.evidence.manifest_expected_sha256 }}</dd>
+        <dt>Verification result</dt>
+        <dd>{{ report.evidence.verification_status }}</dd>
+      </dl>
+      <p class="callout">{{ report.hash_check_statement }}</p>
+    </section>
+
+    <section id="section-3-summary" class="report-section">
+      <h2>3. Summary Counts</h2>
+      <dl class="facts">
+        {% for event_type, total in report.summary.event_counts %}
+        <dt>{{ event_type | capitalize }} events</dt>
+        <dd>{{ total }}</dd>
+        {% endfor %}
+        <dt>Total kept events</dt>
+        <dd>{{ report.summary.total_events }}</dd>
+        <dt>Duplicates removed</dt>
+        <dd>{{ report.summary.duplicate_count }}</dd>
+        <dt>Quarantined records</dt>
+        <dd>
+          {% if report.summary.quarantined_by_code %}
+            {{ report.summary.quarantined_total }} ({% for code, total in report.summary.quarantined_by_code %}<span class="mono">{{ code }}</span>: {{ total }}{% if not loop.last %}, {% endif %}{% endfor %})
+          {% else %}
+            0 (None)
+          {% endif %}
+        </dd>
+        <dt>Field warnings</dt>
+        <dd>
+          {% if report.summary.warnings %}
+            {{ report.summary.warnings | length }} ({% for warning in report.summary.warnings %}Record {{ warning.record_index }}: <span class="mono">{{ warning.field }}</span> (<span class="mono">{{ warning.reason_code }}</span>){% if not loop.last %}; {% endif %}{% endfor %})
+          {% else %}
+            0 (None)
+          {% endif %}
+        </dd>
+      </dl>
+    </section>
+
+    <section id="section-4-decision" class="report-section">
+      <h2>4. Triage Decision</h2>
+      <dl class="facts">
+        <dt>Decision</dt>
+        <dd>
+          <span class="badge {% if report.analysis.decision == 'flagged' %}badge-flagged{% else %}badge-clear{% endif %}">{{ report.analysis.decision }}</span>
+        </dd>
+        <dt>Score</dt>
+        <dd>{{ report.analysis.score }}</dd>
+        <dt>Threshold</dt>
+        <dd>{{ report.analysis.threshold }}</dd>
+        <dt>Evaluated at (UTC)</dt>
+        <dd class="mono">{{ report.analysis.evaluated_at }}</dd>
+      </dl>
+      <ul class="reason-list">
+        {% for reason in report.analysis.reasons %}
+        <li>{{ reason }}</li>
+        {% endfor %}
+      </ul>
+      <p class="callout"><strong>Recommended action:</strong> {{ report.analysis.recommended_action }}</p>
+      <p class="callout callout-disclaimer"><strong>Disclaimer:</strong> {{ report.analysis.disclaimer }}</p>
+    </section>
+
+    <section id="section-5-matched-rules" class="report-section">
+      <h2>5. Matched Rules</h2>
+      {% if report.analysis.matches %}
+        {% for match in report.analysis.matches %}
+        <article class="rule-card">
+          <h3><span class="mono">{{ match.rule_code }}</span> — {{ match.rule_name }} (v{{ match.rule_version }}, weight +{{ match.rule_weight }})</h3>
+          <p><strong>Matched keywords:</strong> {{ match.matched_keywords | join(", ") }}</p>
+          {% if match.matched_events %}
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">UTC Time</th>
+                <th scope="col">Type</th>
+                <th scope="col">URL</th>
+                <th scope="col">Title / Filename</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for event in match.matched_events %}
+              <tr>
+                <td class="mono">{{ event.event_time_utc }}</td>
+                <td>{{ event.event_type }}</td>
+                <td class="mono">{{ event.url }}</td>
+                <td>
+                  {% if event.title and event.filename %}
+                    {{ event.title }} (<span class="mono">{{ event.filename }}</span>)
+                  {% elif event.title %}
+                    {{ event.title }}
+                  {% elif event.filename %}
+                    <span class="mono">{{ event.filename }}</span>
+                  {% elif event.folder %}
+                    {{ event.folder }}
+                  {% else %}
+                    —
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% endif %}
+        </article>
+        {% endfor %}
+      {% else %}
+        <p class="muted">{{ report.no_match_reason }}</p>
+      {% endif %}
+    </section>
+
+    <section id="section-6-timeline" class="report-section">
+      <h2>6. Full Timeline</h2>
+      {% if report.events %}
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">UTC Time</th>
+            <th scope="col">Original Time</th>
+            <th scope="col">Type</th>
+            <th scope="col">URL</th>
+            <th scope="col">Title / Filename / Folder</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for event in report.events %}
+          <tr>
+            <td class="mono">{{ event.event_time_utc }}</td>
+            <td class="mono">{{ event.raw_time }}</td>
+            <td>{{ event.event_type }}</td>
+            <td class="mono">{{ event.url }}</td>
+            <td>
+              {% if event.title %}<div><span class="field-label">Title:</span> {{ event.title }}</div>{% endif %}
+              {% if event.filename %}<div><span class="field-label">Filename:</span> <span class="mono">{{ event.filename }}</span></div>{% endif %}
+              {% if event.folder %}<div><span class="field-label">Folder:</span> {{ event.folder }}</div>{% endif %}
+              {% if not event.title and not event.filename and not event.folder %}—{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="muted">No timeline events.</p>
+      {% endif %}
+    </section>
+
+    <section id="section-7-notes" class="report-section">
+      <h2>7. Case Notes</h2>
+      {% if report.notes %}
+      <ol class="note-list">
+        {% for note in report.notes %}
+        <li class="note-item">
+          <p class="note-meta"><strong>{{ note.author_username }}</strong> · <span class="mono">{{ note.created_at }}</span></p>
+          <p class="note-body">{{ note.body }}</p>
+        </li>
+        {% endfor %}
+      </ol>
+      {% else %}
+      <p class="muted">No case notes recorded.</p>
+      {% endif %}
+    </section>
+
+    <section id="section-8-skipped" class="report-section">
+      <h2>8. Skipped Records</h2>
+      {% if report.skipped %}
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Index</th>
+            <th scope="col">Source Record ID</th>
+            <th scope="col">Reason</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for record in report.skipped %}
+          <tr>
+            <td class="mono">{{ record.record_index }}</td>
+            <td class="mono">{{ record.source_record_id or "—" }}</td>
+            <td>
+              <span class="mono">{{ record.reason_code }}</span>{% if record.field %} (field: <span class="mono">{{ record.field }}</span>){% endif %}{% if record.duplicate_of_record_index is not none %} (duplicate of index {{ record.duplicate_of_record_index }}){% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="muted">No records were skipped.</p>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>
