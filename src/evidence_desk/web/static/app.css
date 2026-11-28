@@ -490,3 +490,29 @@ td.mono { white-space: nowrap; }
   gap: .75rem;
   margin-top: 1rem;
 }
+
+/* Case notes (S09): escaped plain text that keeps the author's line breaks. */
+.note-list { margin: 0 0 1rem; padding: 0; list-style: none; }
+.note { padding: .55rem 0; border-top: 1px solid var(--line); }
+.note-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem .75rem;
+  margin-bottom: .3rem;
+  color: var(--muted);
+}
+.note-author { color: var(--color-base-content); font-weight: 600; }
+.note-body { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.note-form { display: grid; gap: .4rem; max-width: 46rem; }
+.note-form textarea {
+  min-width: 0;
+  padding: .35rem .6rem;
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius-field);
+  background: var(--color-base-100);
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+}
+.note-form .button { justify-self: start; }
+.note-hint { margin: 0; font-size: .9375rem; }
