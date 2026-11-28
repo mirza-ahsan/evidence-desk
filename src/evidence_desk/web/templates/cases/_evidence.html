@@ -1,0 +1,109 @@
+{# Evidence for the owning Analyst only (D-25): the upload form until a verified
+   artifact exists, then its verification facts and parse summary. Rejected
+   attempts are always listed. Context: case, manifests, evidence
+   (services.intake.EvidenceOverview), evidence_error, evidence_notice,
+   max_upload_mib. The analysis panel and timeline belong to S07. #}
+{% from "status.html" import icon %}
+<section class="case-section case-panel" aria-labelledby="evidence-heading">
+  <h2 id="evidence-heading">Evidence</h2>
+  {% if evidence_notice %}<p class="notice notice-success" role="status">{{ evidence_notice }}</p>{% endif %}
+  {% if evidence_error %}<p class="alert" role="alert">{{ evidence_error }}</p>{% endif %}
+  {% set verified = evidence.verified %}
+  {% if verified %}
+    <dl class="detail-facts">
+      <div class="detail-field">
+        <dt>Verification</dt>
+        <dd><span class="audit-result audit-result-ok" role="img" aria-label="Verified"
+                  title="Verified">{{ icon("success") }}</span> Verified against the manifest</dd>
+      </div>
+      <div class="detail-field">
+        <dt>Original filename</dt><dd>{{ verified.original_filename }}</dd>
+      </div>
+      <div class="detail-field">
+        <dt>Size</dt><dd>{{ "{:,}".format(verified.size_bytes) }} bytes</dd>
+      </div>
+      <div class="detail-field">
+        <dt>Actual SHA-256</dt><dd class="mono">{{ verified.actual_sha256 }}</dd>
+      </div>
+      <div class="detail-field">
+        <dt>Expected SHA-256</dt><dd class="mono">{{ verified.expected_sha256 }}</dd>
+      </div>
+      <div class="detail-field">
+        <dt>Uploaded (UTC)</dt>
+        <dd><time datetime="{{ verified.created_at }}">{{ verified.created_at[:19] | replace('T', ' ') }}</time></dd>
+      </div>
+      <div class="detail-field">
+        <dt>Events</dt>
+        <dd>
+          {% for event_type, total in evidence.event_counts.items() %}
+            {{ event_type | capitalize }}s: {{ total }}{% if not loop.last %} · {% endif %}
+          {% endfor %}
+        </dd>
+      </div>
+      <div class="detail-field">
+        <dt>Duplicates removed</dt><dd>{{ evidence.duplicate_count }}</dd>
+      </div>
+      <div class="detail-field">
+        <dt>Quarantined records</dt>
+        <dd>
+          {% if evidence.quarantined %}
+            {% for code, total in evidence.quarantined.items() %}
+              <span class="mono">{{ code }}</span>: {{ total }}{% if not loop.last %} · {% endif %}
+            {% endfor %}
+          {% else %}None{% endif %}
+        </dd>
+      </div>
+      <div class="detail-field">
+        <dt>Field warnings</dt>
+        <dd>
+          {% if evidence.warnings %}
+            {% for warning in evidence.warnings %}
+              Record {{ warning.record_index }}: <span class="mono">{{ warning.field }}</span>
+              (<span class="mono">{{ warning.reason_code }}</span>){% if not loop.last %} · {% endif %}
+            {% endfor %}
+          {% else %}None{% endif %}
+        </dd>
+      </div>
+    </dl>
+    <p class="muted">
+      The hash match shows only that these bytes are identical to the bytes the custodian hashed.
+    </p>
+  {% elif manifests %}
+    <form method="post" enctype="multipart/form-data" class="case-form evidence-form"
+          action="{{ url_for('evidence_upload', case_number=case.case_number).path }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label for="evidence-manifest">Trusted manifest</label>
+      <select id="evidence-manifest" name="manifest_id" required>
+        {% for manifest in manifests %}
+          <option value="{{ manifest.id }}">{{ manifest.artifact_filename }}</option>
+        {% endfor %}
+      </select>
+      <label for="evidence-file">Artifact (.json, at most {{ "%g" | format(max_upload_mib) }} MiB)</label>
+      <input id="evidence-file" name="artifact" type="file" accept=".json,application/json" required>
+      <button type="submit" class="button">Upload and verify</button>
+    </form>
+  {% else %}
+    <p class="muted">An Admin must register a trusted manifest before evidence can be uploaded.</p>
+  {% endif %}
+  {% if evidence.rejected %}
+    <h3 class="evidence-subheading">Rejected attempts</h3>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Rejected upload attempts">
+      <table class="evidence-rejections">
+        <thead>
+          <tr><th scope="col">Time (UTC)</th><th scope="col">Reason</th></tr>
+        </thead>
+        <tbody>
+          {% for attempt in evidence.rejected %}
+            <tr>
+              <td><time datetime="{{ attempt.created_at }}">{{ attempt.created_at[:19] | replace('T', ' ') }}</time></td>
+              <td class="mono">{{ attempt.rejection_reason }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if evidence.rejected_total > evidence.rejected | length %}
+      <p class="muted">Showing the latest {{ evidence.rejected | length }} of {{ evidence.rejected_total }} rejected attempts.</p>
+    {% endif %}
+  {% endif %}
+</section>

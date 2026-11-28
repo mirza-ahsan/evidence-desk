@@ -13,6 +13,18 @@ def list_case_manifests(connection: sqlite3.Connection, case_id: int) -> list[sq
     ).fetchall()
 
 
+def find_case_manifest(
+    connection: sqlite3.Connection, case_id: int, manifest_id: int
+) -> sqlite3.Row | None:
+    """Return a manifest only if it belongs to ``case_id`` (D-11)."""
+    row: sqlite3.Row | None = connection.execute(
+        """SELECT id, artifact_filename, expected_sha256 FROM manifests
+           WHERE id = ? AND case_id = ?""",
+        (manifest_id, case_id),
+    ).fetchone()
+    return row
+
+
 def find_case_id(connection: sqlite3.Connection, case_number: str) -> int | None:
     row = connection.execute(
         "SELECT id FROM cases WHERE case_number = ?", (case_number,)
