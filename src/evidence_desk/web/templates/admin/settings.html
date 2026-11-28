@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "page-header.html" import page_header %}
+{% block title %}Settings · {{ app_name }}{% endblock %}
+{% block content %}
+  <div class="workbench">
+    {{ page_header("Settings", "Changes take two steps: review, then confirm.") }}
+
+    {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+    {% if notice %}<p class="notice" role="status">{{ notice }}</p>{% endif %}
+
+    <section class="case-section case-panel" aria-labelledby="threshold-heading">
+      <h2 id="threshold-heading">Score threshold</h2>
+      <dl class="detail-facts">
+        <div class="detail-field">
+          <dt>Current value</dt><dd class="mono" id="current-threshold">{{ threshold }}</dd>
+        </div>
+      </dl>
+      <p class="muted settings-note">
+        A case is flagged when its triage score is at or above the threshold.
+        The score is a triage indicator, not proof of malicious activity or intent.
+        A new threshold applies to analyses run after the change; existing results keep the
+        threshold they were evaluated with.
+      </p>
+      <form method="post" action="{{ url_for('admin_threshold_review').path }}" class="case-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label for="threshold">Proposed threshold ({{ min_threshold }}–{{ max_threshold }})</label>
+        <input id="threshold" name="threshold" type="number" inputmode="numeric"
+               min="{{ min_threshold }}" max="{{ max_threshold }}" step="1" required
+               value="{{ proposed or threshold }}"
+               {% if error %}aria-invalid="true"{% endif %}>
+        <button type="submit" class="button">Review change</button>
+      </form>
+    </section>
+  </div>
+{% endblock %}
