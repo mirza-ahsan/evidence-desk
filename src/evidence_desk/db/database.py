@@ -53,6 +53,11 @@ class Database:
         finally:
             connection.close()
 
+    def ping(self) -> None:
+        """Raise if the database cannot answer a trivial query (readiness check)."""
+        with self.connect() as connection:
+            connection.execute("SELECT 1").fetchone()
+
     def initialize(self) -> None:
         """Create runtime directories and apply all pending migrations."""
         if str(self.path) != ":memory:":

@@ -23,6 +23,12 @@ from httpx2 import Response
 
 from evidence_desk.core.config import Settings
 from evidence_desk.core.errors import AppError
+from evidence_desk.core.rate_limit import (
+    UPLOAD_MAX_ATTEMPTS,
+    UPLOAD_WINDOW_SECONDS,
+    RateLimits,
+    SlidingWindowLimiter,
+)
 from evidence_desk.db.database import Database
 from evidence_desk.main import create_app
 from evidence_desk.services import intake
@@ -35,12 +41,6 @@ from evidence_desk.services.intake import (
     remove_orphaned_temp_files,
 )
 from evidence_desk.services.manifests import CLI_ACTOR, register_manifest
-from evidence_desk.web.rate_limit import (
-    UPLOAD_MAX_ATTEMPTS,
-    UPLOAD_WINDOW_SECONDS,
-    RateLimits,
-    SlidingWindowLimiter,
-)
 
 from .conftest import TEST_PASSWORD, csrf_token, login
 

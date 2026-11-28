@@ -15,8 +15,7 @@ router = APIRouter(tags=["system"])
 
 @router.get("/healthz", summary="Liveness and database readiness")
 def healthz(database: Annotated[Database, Depends(get_database)]) -> dict[str, str]:
-    with database.connect() as connection:
-        connection.execute("SELECT 1").fetchone()
+    database.ping()
     return {
         "status": "ok",
         "service": "evidence-desk",

@@ -59,6 +59,14 @@ class UserRepository:
             raise RuntimeError("user insert did not produce a readable row")
         return created
 
+    def update_password_hash(
+        self, connection: sqlite3.Connection, user_id: int, password_hash: str
+    ) -> None:
+        connection.execute(
+            "UPDATE users SET password_hash = ?, updated_at = ? WHERE id = ?",
+            (password_hash, now_iso(), user_id),
+        )
+
     def count(self, connection: sqlite3.Connection) -> int:
         row = connection.execute("SELECT COUNT(*) AS count FROM users").fetchone()
         return int(row["count"]) if row is not None else 0

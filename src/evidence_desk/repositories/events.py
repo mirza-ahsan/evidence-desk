@@ -126,7 +126,8 @@ _EVENT_SELECT = """
            source_fields_json
     FROM events
 """
-# CONTRACT-GAP: D-16 leaves the type ranking unspecified. Keep the existing
+# Ratified in artifact-and-manifest.md §5.
+# D-16 leaves the type ranking unspecified. Keep the existing
 # stored type string order (bookmark < download < visit) and ID tie-breaker.
 _EVENT_ORDER = " ORDER BY event_time_utc, event_type, url, record_index, id"
 _TIMELINE_WHERE = """

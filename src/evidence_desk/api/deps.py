@@ -6,7 +6,6 @@ from collections.abc import Callable
 from typing import Annotated
 
 from fastapi import Depends, Request
-from fastapi.templating import Jinja2Templates
 
 from evidence_desk.core.config import Settings
 from evidence_desk.core.errors import (
@@ -16,6 +15,7 @@ from evidence_desk.core.errors import (
     CsrfError,
     NotFoundError,
 )
+from evidence_desk.core.rate_limit import RateLimits
 from evidence_desk.core.security import constant_time_equal
 from evidence_desk.db.database import Database
 from evidence_desk.services.auth import AuthService, AuthUser
@@ -26,7 +26,6 @@ from evidence_desk.services.cases import (
     get_case_for_view,
     require_analyst_role,
 )
-from evidence_desk.web.rate_limit import RateLimits
 
 
 def get_settings(request: Request) -> Settings:
@@ -78,11 +77,6 @@ def deny_access(
         target=target,
     )
     return error
-
-
-def get_templates(request: Request) -> Jinja2Templates:
-    templates: Jinja2Templates = request.app.state.templates
-    return templates
 
 
 def get_current_user(
@@ -143,7 +137,8 @@ def _audited_case_lookup(
         ) from None
     except NotFoundError as exc:
         if user.role == ADMIN_ROLE:
-            # CONTRACT-GAP: an Admin may view every case, so a 404 here is a
+            # Ratified in application.md §6.
+            # an Admin may view every case, so a 404 here is a
             # missing case, not an object-ownership denial; it is not audited
             # as access.denied (no `required_role` value fits it).
             raise
