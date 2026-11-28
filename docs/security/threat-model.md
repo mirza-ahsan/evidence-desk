@@ -2,7 +2,7 @@
 
 Session S12 (issue #32). The model uses STRIDE over the level-1 DFD in [`dfd.md`](dfd.md). Element IDs (E, P, D, TB, F) come from that page, and the layers are described in [`architecture.md`](architecture.md). It answers TA conditions C2 (manifest trust model) and C4 (secrets) from `docs/reference/APPROVAL_CONDITIONS.md`.
 
-**Status key.** **implemented**: the control exists in the code reviewed through S11a. **planned Sxx**: the session in `docs/PLAN.md` §4 that builds it. **open**: a weakness with no control and no planned session yet. It is listed in "Residual risks" with a suggested owner.
+**Status key.** **implemented**: the control exists in the code on `main` (final review, 2026-11-29); the session that built it is named in brackets where useful. **accepted residual risk**: no further control is planned, for the reasons given in §6.
 
 Threat IDs use the prefix `TH-` so they cannot be confused with the mandatory tests T1 to T6 and T-final.
 
@@ -15,7 +15,7 @@ Threat IDs use the prefix `TH-` so they cannot be confused with the mandatory te
 
 ## 2. STRIDE threats
 
-| ID | STRIDE | Target (element / flow) | Threat | Mitigation (decision → code or planned session) | Status | Verifying test |
+| ID | STRIDE | Target (element / flow) | Threat | Mitigation (decision → code) | Status | Verifying test |
 |---|---|---|---|---|---|---|
 | TH-01 | E | P1; F1 | **Privilege escalation, Analyst to Admin.** An Analyst requests an Admin route directly (`/admin/audit`, `/admin/settings`, the threshold POSTs) or forges a role in a form field. | D-25: the role comes only from the server-side session (`services/auth.py::resolve_session`). `api/deps.py::require_admin` returns a generic `403 FORBIDDEN` and audits `access.denied` with `required_role=admin` through `deny_access`. Hiding links in templates is not relied on. | implemented | `tests/test_admin_threshold.py::test_analyst_cannot_reach_settings_or_review`, `tests/security/test_route_matrix.py::test_route_role_matrix` |
 | TH-02 | E | P1; F2, F9 | **Unauthorised access, Admin to owner-only actions.** The Admin creates a case, uploads evidence, adds notes, or reads a timeline or report, defeating separation of duties between custodian and Analyst. | D-25: Analyst-only case creation and owner-only routes return `403 FORBIDDEN` and are audited. Admin case headers omit evidence and notes. | implemented for case creation, upload and notes; analysis, timeline and report implemented (S07, S10); denials covered by `tests/security/test_route_matrix.py` and `tests/mandatory/test_t5_access_roles.py` (T5.2) | `tests/test_case_access.py`, `tests/test_notes.py`, `tests/security/test_route_matrix.py::test_route_role_matrix`, `::test_case_lists_and_admin_header_keep_case_data_scoped` |
