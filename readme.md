@@ -35,6 +35,8 @@ Open **<http://127.0.0.1:8000>** in your browser.
 ## Guides
 
 - **[Setup and Demo Guide](docs/guides/setup.md)** — prerequisites for Windows, macOS, and Linux, full installation steps, fixture locations, and the 6-step demo walkthrough (`docs/PLAN.md` §5).
+- **[User Guide (Analyst)](docs/guides/user-guide.md)** — signing in, cases, waiting for the custodian's manifest, uploading and verifying evidence, reading the analysis and timeline, notes, and exporting and checking the report.
+- **[Admin Guide](docs/guides/admin-guide.md)** — the evidence-custodian role, creating users, registering manifests, the confirmed threshold change, and reading the audit log.
 - **[Secrets, Rotation, Backup and Recovery Guide](docs/guides/recovery.md)** — how `EVIDENCE_DESK_SECRET_KEY` is protected and used, key rotation (`init --rotate-secret`), `backup` / `restore` commands with verification steps, and restart behaviour (TA condition C4).
 
 ## Common commands
@@ -62,6 +64,8 @@ uv run pytest
 ## Documentation
 
 - [`docs/guides/setup.md`](docs/guides/setup.md) — setup, fixtures, and 6-step demo.
+- [`docs/guides/user-guide.md`](docs/guides/user-guide.md) — Analyst guide with troubleshooting table.
+- [`docs/guides/admin-guide.md`](docs/guides/admin-guide.md) — Admin (evidence custodian) guide with troubleshooting table.
 - [`docs/guides/recovery.md`](docs/guides/recovery.md) — secrets, rotation, backup, and restore (C4).
 - [`docs/README.md`](docs/README.md) — full documentation index (plan, decisions, contracts, ADRs).
 - [`docs/security/threat-model.md`](docs/security/threat-model.md) — STRIDE threat model and manifest trust model.
