@@ -13,7 +13,12 @@ from fastapi.testclient import TestClient
 from evidence_desk.core.errors import AppError, NotFoundError
 from evidence_desk.db.database import Database
 from evidence_desk.services.auth import AuthUser
-from evidence_desk.services.manifests import MAX_MANIFEST_BYTES, register_manifest
+from evidence_desk.services.manifests import (
+    CLI_ACTOR,
+    MAX_MANIFEST_BYTES,
+    read_manifest_file,
+    register_manifest,
+)
 
 from .conftest import csrf_token, login
 
@@ -41,6 +46,11 @@ def _write_manifest(tmp_path: Path, **overrides: object) -> Path:
     path = tmp_path / "manifest.json"
     path.write_text(json.dumps(payload), encoding="utf-8")
     return path
+
+
+def _register_file(database: Database, case_number: str, path: Path) -> bool:
+    """Register a manifest file the way the CLI does (actor ``cli``)."""
+    return register_manifest(database, case_number, read_manifest_file(path), CLI_ACTOR)
 
 
 def _audit_actions(database: Database) -> list[str]:
@@ -113,8 +123,8 @@ def test_register_manifest_records_reference_and_is_idempotent(
     database: Database = app.state.database
     manifest = _write_manifest(tmp_path)
 
-    assert register_manifest(database, case_number, manifest) is True
-    assert register_manifest(database, case_number, manifest) is False
+    assert _register_file(database, case_number, manifest) is True
+    assert _register_file(database, case_number, manifest) is False
     assert DIGEST in client.get(f"/cases/{case_number}").text
     assert _audit_actions(database).count("manifest.register") == 1
 
@@ -129,12 +139,10 @@ def test_conflicting_manifest_is_rejected(
     login(client, username="analyst")
     case_number = _create_case(client)
     database: Database = app.state.database
-    register_manifest(database, case_number, _write_manifest(tmp_path))
+    _register_file(database, case_number, _write_manifest(tmp_path))
 
     with pytest.raises(AppError) as excinfo:
-        register_manifest(
-            database, case_number, _write_manifest(tmp_path, expected_sha256="b" * 64)
-        )
+        _register_file(database, case_number, _write_manifest(tmp_path, expected_sha256="b" * 64))
 
     assert excinfo.value.code == "MANIFEST_CONFLICT"
     assert excinfo.value.status_code == 409
@@ -150,16 +158,16 @@ def test_conflicting_manifest_is_rejected(
     ],
 )
 def test_invalid_manifest_fields_are_rejected(
-    app: FastAPI, tmp_path: Path, overrides: dict[str, object], code: str
+    client: TestClient, app: FastAPI, tmp_path: Path, overrides: dict[str, object], code: str
 ) -> None:
     with pytest.raises(AppError) as excinfo:
-        register_manifest(app.state.database, "ED-any", _write_manifest(tmp_path, **overrides))
+        _register_file(app.state.database, "ED-any", _write_manifest(tmp_path, **overrides))
 
     assert excinfo.value.code == code
 
 
 def test_oversized_unreadable_and_malformed_manifests_are_rejected(
-    app: FastAPI, tmp_path: Path
+    client: TestClient, app: FastAPI, tmp_path: Path
 ) -> None:
     database: Database = app.state.database
     oversized = tmp_path / "big.json"
@@ -170,7 +178,7 @@ def test_oversized_unreadable_and_malformed_manifests_are_rejected(
     codes = []
     for path in (oversized, malformed, tmp_path / "missing.json"):
         with pytest.raises(AppError) as excinfo:
-            register_manifest(database, "ED-any", path)
+            _register_file(database, "ED-any", path)
         codes.append(excinfo.value.code)
 
     assert codes == ["INVALID_MANIFEST", "INVALID_MANIFEST", "MANIFEST_UNREADABLE"]
@@ -180,4 +188,4 @@ def test_manifest_for_unknown_case_is_not_found(
     client: TestClient, app: FastAPI, tmp_path: Path
 ) -> None:
     with pytest.raises(NotFoundError):
-        register_manifest(app.state.database, "ED-missing", _write_manifest(tmp_path))
+        _register_file(app.state.database, "ED-missing", _write_manifest(tmp_path))
