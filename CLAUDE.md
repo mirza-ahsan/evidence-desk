@@ -15,6 +15,7 @@ EvidenceDesk is a local FastAPI + Jinja2 + SQLite app for case management and tr
   - New branch: `git -C /home/aztrek/projects/evidence-desk fetch origin && git -C /home/aztrek/projects/evidence-desk worktree add ../evidence-desk-<session-id> -b <branch> origin/main`, then `cd ../evidence-desk-<session-id> && uv sync --all-extras`.
   - Existing branch (fix sessions): `git -C /home/aztrek/projects/evidence-desk worktree add ../evidence-desk-<session-id> <branch>`.
   - Run every command from inside your worktree. Leave the worktree in place when you finish; the reviewer removes it after merging.
+  - **Teammates on their own machine:** use your own clone instead: `git fetch origin && git switch -c <branch> origin/main`, then `uv sync --all-extras`. Push the branch when done; the reviewer opens and merges the PR.
 - Stay inside your session's scope and the paths it owns. Do not refactor unrelated code.
 - If a contract is silent, ambiguous or wrong, **do not invent** a schema, route, field, code or rule. Pick the smallest choice consistent with the decision log, mark it with `# CONTRACT-GAP:`, and list it in your final report.
 - Do not edit `docs/contracts/`, the decision log or `docs/PLAN.md` unless the prompt says to.
