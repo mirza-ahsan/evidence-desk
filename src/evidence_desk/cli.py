@@ -14,7 +14,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from evidence_desk.core.config import DEFAULT_SECRET, SECRET_KEY_ERROR, get_settings
+from evidence_desk.core.config import DEFAULT_SECRET, SECRET_KEY_ERROR, Settings, get_settings
 from evidence_desk.core.envfile import (
     SecretKeyOutcome,
     ensure_secret_key,
@@ -24,6 +24,7 @@ from evidence_desk.core.envfile import (
 from evidence_desk.core.errors import AppError
 from evidence_desk.db.database import Database
 from evidence_desk.services.auth import AuthService
+from evidence_desk.services.maintenance import create_backup, restore_backup, seed_demo
 from evidence_desk.services.manifests import CLI_ACTOR, read_manifest_file, register_manifest
 
 
@@ -54,6 +55,43 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     register.add_argument("--case", required=True, help="Case number shown on the case page.")
     register.add_argument("manifest", type=Path, help="Trusted manifest JSON file.")
+
+    backup = subparsers.add_parser(
+        "backup",
+        help="Create a timestamped online backup of the database and uploads (excludes .env).",
+    )
+    backup.add_argument(
+        "dest_dir",
+        type=Path,
+        metavar="DEST_DIR",
+        help="Directory in which to create the UTC-timestamped backup.",
+    )
+
+    restore = subparsers.add_parser(
+        "restore",
+        help="Verify and restore a backup into the configured database and upload paths.",
+    )
+    restore.add_argument(
+        "backup_dir",
+        type=Path,
+        metavar="BACKUP_DIR",
+        help="Timestamped backup directory containing manifest.json.",
+    )
+    restore.add_argument(
+        "--force",
+        action="store_true",
+        help="Move an existing database and uploads aside before restoring.",
+    )
+
+    seed = subparsers.add_parser(
+        "seed-demo",
+        help="Idempotently create demo users, cases and trusted manifests.",
+    )
+    seed.add_argument(
+        "--generate-passwords",
+        action="store_true",
+        help="Generate random passwords for newly created users and print them once.",
+    )
     return parser
 
 
@@ -98,6 +136,84 @@ def _init(*, rotate: bool) -> int:
     return 0
 
 
+def _backup(settings: Settings, dest_dir: Path) -> int:
+    try:
+        result = create_backup(settings, dest_dir)
+    except AppError as exc:
+        print(exc.message, file=sys.stderr)
+        return 1
+    print(
+        f"Backup created at {result.backup_dir} "
+        f"({len(result.files)} file(s), including {result.upload_count} upload(s))."
+    )
+    print(
+        "Reminder: .env and EVIDENCE_DESK_SECRET_KEY are never included in backups; "
+        "back up the secret key separately."
+    )
+    return 0
+
+
+def _restore(settings: Settings, backup_dir: Path, *, force: bool) -> int:
+    try:
+        result = restore_backup(settings, backup_dir, force=force)
+    except AppError as exc:
+        print(exc.message, file=sys.stderr)
+        return 1
+    if result.pre_restore_dir is not None:
+        print(f"Moved existing data aside to {result.pre_restore_dir}.")
+    print(
+        f"Restored database to {result.database_path} and "
+        f"{result.restored_uploads} upload file(s) to {result.uploads_dir}."
+    )
+    print("Next steps:")
+    print(
+        "  1. Start the app (`make run` or "
+        "`uv run uvicorn evidence_desk.main:app --reload --host 127.0.0.1 --port 8000`)."
+    )
+    print("  2. Sign in at http://127.0.0.1:8000/login to verify login.")
+    print("  3. Open a case page to verify restored case data.")
+    print("  4. Open http://127.0.0.1:8000/admin/audit as an Admin to verify the audit view.")
+    return 0
+
+
+def _prompt_demo_password(username: str, role: str) -> str:
+    password = getpass.getpass(f"Password for {username} ({role}): ")
+    confirmation = getpass.getpass(f"Confirm password for {username}: ")
+    if password != confirmation:
+        raise AppError("VALIDATION_FAILED", f"Passwords for '{username}' do not match.")
+    return password
+
+
+def _seed_demo(database: Database, settings: Settings, *, generate_passwords: bool) -> int:
+    try:
+        result = seed_demo(
+            database,
+            settings,
+            generate_passwords=generate_passwords,
+            password_provider=None if generate_passwords else _prompt_demo_password,
+        )
+    except AppError as exc:
+        print(exc.message, file=sys.stderr)
+        return 1
+
+    if not result.changed:
+        print("Demo data is already seeded; nothing changed.")
+        return 0
+    if result.created_users:
+        print(f"Created user(s): {', '.join(result.created_users)}.")
+    if result.generated_passwords:
+        print("Generated passwords (shown once; save them now):")
+        for username, role, password in result.generated_passwords:
+            print(f"  {username} ({role}): {password}")
+    for case in result.cases:
+        if case.case_created or case.manifest_registered:
+            print(
+                f"Case {case.case_number} ('{case.title}'): "
+                f"manifest {case.manifest_filename} ready."
+            )
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
@@ -113,6 +229,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         secret_problem = SECRET_KEY_ERROR in str(exc)
         print(SECRET_KEY_ERROR if secret_problem else "Invalid configuration.", file=sys.stderr)
         return 1
+
+    if args.command == "backup":
+        return _backup(settings, args.dest_dir)
+
+    if args.command == "restore":
+        return _restore(settings, args.backup_dir, force=args.force)
+
     settings.ensure_directories()
     database = Database(settings.database_path)
     database.initialize()
@@ -146,6 +269,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 1
         print("Manifest registered." if created else "Manifest already registered.")
         return 0
+
+    if args.command == "seed-demo":
+        return _seed_demo(database, settings, generate_passwords=args.generate_passwords)
 
     parser.print_help()
     return 2
