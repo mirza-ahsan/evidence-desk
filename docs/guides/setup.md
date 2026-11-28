@@ -275,5 +275,6 @@ Ensure the app is running at **<http://127.0.0.1:8000>** after running `evidence
 
 ## Next Steps
 
+- See [`user-guide.md`](user-guide.md) (Analyst) and [`admin-guide.md`](admin-guide.md) (Admin) for every screen, rejection code and audit entry in detail.
 - See [`recovery.md`](recovery.md) for secret protection, key rotation, backup, and restore procedures.
 - See [`docs/security/threat-model.md`](../security/threat-model.md) for the STRIDE threat model and manifest trust model.

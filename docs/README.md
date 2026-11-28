@@ -8,6 +8,11 @@ Start here:
   - [`artifact-and-manifest.md`](contracts/artifact-and-manifest.md): artifact format v1, timestamps, quarantine, deduplication, manifest and trust model, intake order, fixtures.
   - [`analysis-and-report.md`](contracts/analysis-and-report.md): rule catalogue, scoring, stored results, pipeline API, deterministic report.
   - [`application.md`](contracts/application.md): routes and access, threshold confirmation, error codes, audit allowlist, migration 0002.
+- [`guides/`](guides/): how to install, use and operate the app.
+  - [`setup.md`](guides/setup.md): prerequisites, installation, fixtures and the 6-step demo.
+  - [`user-guide.md`](guides/user-guide.md): the Analyst's guide, from signing in to exporting the report, with a troubleshooting table.
+  - [`admin-guide.md`](guides/admin-guide.md): the Admin's guide (evidence custodian: users, manifests, threshold, audit log), with a troubleshooting table.
+  - [`recovery.md`](guides/recovery.md): secret protection, key rotation, backup and restore (TA condition C4).
 - [`EvidenceDesk_Project_Context/`](EvidenceDesk_Project_Context/README.md): background, requirements, architecture and security, UI constraints, AI working guide.
 - [`adr/`](adr/): architecture decision records.
 - [`reference/`](reference/): source documents.
