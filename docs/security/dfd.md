@@ -131,26 +131,26 @@ D2, D3 and D4 are tables in the same SQLite file, `var/evidence-desk.sqlite3`. T
 | F9 | P1 → P2 | Authorised input forwarded for validation: case title (Analyst), note body (case owner), manifest file (Admin), and the artifact upload with the chosen `manifest_id` (case owner). | — (in process) | case title implemented; manifest form S06a; upload S06b; notes S09 |
 | F10 | E4 → P2 | `evidence-desk register-manifest --case <n> <path>`: a local manifest file of at most 64 KiB. | TB3 | implemented |
 | F11 | P2 → D2 | New `cases`, `notes` and `manifests` rows. A different digest for an existing (case, filename) is refused with `MANIFEST_CONFLICT`. | TB2 | cases and manifests implemented; notes S09 |
-| F12 | P2 → D1 | Upload streamed into `var/uploads/.tmp/`, stopped with `FILE_TOO_LARGE` once it passes 2 MiB. | TB2 | planned S06b |
+| F12 | P2 → D1 | Upload streamed into `var/uploads/.tmp/`, stopped with `FILE_TOO_LARGE` once it passes 2 MiB. | TB2 | implemented (S06b) |
 | F13 | P2 → D4 | Audit entries `case.create`, `manifest.register`, `note.create`, and `evidence.upload` failures that happen before hashing. | TB2 | `case.create` and `manifest.register` implemented; others S06b, S09 |
-| F14 | D2 → P3 | `expected_sha256` of the manifest the Analyst chose, looked up by `manifest_id` within the case. Never taken from the request, and never found by the client filename (D-11). | TB2 | planned S06b |
-| F15 | D1 → P3 | Raw bytes of the temporary upload file. | TB2 | planned S06b |
-| F16 | P3 → D2 | `evidence` row with `verification_status='rejected'` on a mismatch. | TB2 | planned S06b |
-| F17 | P3 → D4 | `evidence.upload` audit entry carrying `actual_sha256` and `expected_sha256`. | TB2 | planned S06b |
-| F18 | P3 → P4 | Bytes whose digest matched. A mismatch never produces this flow. | — (in process) | planned S06b |
+| F14 | D2 → P3 | `expected_sha256` of the manifest the Analyst chose, looked up by `manifest_id` within the case. Never taken from the request, and never found by the client filename (D-11). | TB2 | implemented (S06b) |
+| F15 | D1 → P3 | Raw bytes of the temporary upload file. | TB2 | implemented (S06b) |
+| F16 | P3 → D2 | `evidence` row with `verification_status='rejected'` on a mismatch. | TB2 | implemented (S06b) |
+| F17 | P3 → D4 | `evidence.upload` audit entry carrying `actual_sha256` and `expected_sha256`. | TB2 | implemented (S06b) |
+| F18 | P3 → P4 | Bytes whose digest matched. A mismatch never produces this flow. | — (in process) | implemented (S06b) |
 | F19 | P4 → D2 | One transaction: the verified `evidence` row, `artifacts`, `events`, `skipped_records`, `field_warnings`, and the case status `reviewing`. | TB2 | repositories implemented; transaction S06b |
-| F20 | P4 → D1 | After the commit, the temporary file is moved to `var/uploads/<uuid4>.json`. A rejected file is deleted instead. | TB2 | planned S06b |
-| F21 | P4 → P5 | The normalised, deduplicated timeline in memory. | — (in process) | planned S05 |
-| F22 | P1 → P5 | Authorised scoring requests: Analyst re-run (S07); Admin threshold review and confirm with the HMAC-signed confirmation token (S08). | — (in process) | planned S07, S08 |
+| F20 | P4 → D1 | After the commit, the temporary file is moved to `var/uploads/<uuid4>.json`. A rejected file is deleted instead. | TB2 | implemented (S06b) |
+| F21 | P4 → P5 | The normalised, deduplicated timeline in memory. | — (in process) | implemented (S05) |
+| F22 | P1 → P5 | Authorised scoring requests: Analyst re-run (S07); Admin threshold review and confirm with the HMAC-signed confirmation token (S08). | — (in process) | implemented (S07, S08) |
 | F23 | D3 → P5 | Active rule versions, the current `score_threshold`, and the secret key used to sign and check confirmation tokens. | TB2 | rule and threshold reads implemented; token S08 |
 | F24 | P5 → D3 | New `score_threshold`, written only after a valid confirmation (D-24). | TB2 | repository implemented; flow S08 |
 | F25 | P5 → D2 | A new `analysis_results` row and its `rule_matches`. Older results are never rewritten (D-23). | TB2 | repositories implemented; pipeline S05, S06b, S07 |
-| F26 | P5 → D4 | Audit entries `analysis.run`, `config.threshold.change` and `config.threshold.cancel`. | TB2 | planned S06b, S07, S08 |
+| F26 | P5 → D4 | Audit entries `analysis.run`, `config.threshold.change` and `config.threshold.cancel`. | TB2 | implemented (S06b, S07, S08) |
 | F27 | E4 → D3 | `evidence-desk init` and `init --rotate-secret` write the secret key to `.env`. The operator also controls the `rules_catalogue.json` that ships with the package and is seeded at startup. No app process mediates this. | TB3 | implemented |
 | F28 | P1 → P6 | Authorised read and export requests: case list and header, timeline, audit log, report. | — (in process) | case pages and audit log implemented; S07, S08, S10 |
 | F29 | D2 → P6 | Stored case, evidence, events, skipped records, results and notes. | TB2 | implemented in part; S07, S10 |
 | F30 | D4 → P6 | Audit rows for the Admin audit view. | TB2 | implemented; filters S08 |
-| F31 | P6 → D2 | `reports` row with `content_hash`. | TB2 | planned S10 |
-| F32 | P6 → D4 | Audit entry `report.export` with the hash. | TB2 | planned S10 |
+| F31 | P6 → D2 | `reports` row with `content_hash`. | TB2 | implemented (S10) |
+| F32 | P6 → D4 | Audit entry `report.export` with the hash. | TB2 | implemented (S10) |
 | F33 | P6 → E2 | Case page, timeline, and the report as an attachment. | TB1 | case page implemented; S07, S10 |
 | F34 | P6 → E1 | Case list and case header with manifests for every case, and the audit log. | TB1 | audit log implemented; all-cases view S06a |
