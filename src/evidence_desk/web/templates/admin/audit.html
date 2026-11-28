@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "page-header.html" import page_header %}
+{% from "status.html" import audit_result %}
+{% block title %}Audit log · {{ app_name }}{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', path='audit.js') }}" defer></script>
+{% endblock %}
+{% block content %}
+  <div class="workbench">
+    {{ page_header("Audit log", "Review recent activity. Select a row for event details.") }}
+
+    <div class="table-wrap">
+      <table id="audit-table" class="audit-table" aria-label="Most recent audit events">
+        <thead>
+          <tr>
+            <th scope="col">Time</th>
+            <th scope="col">Actor</th>
+            <th scope="col">Action</th>
+            <th scope="col">Result</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for event in events %}
+            <tr data-audit-row>
+              <td class="mono"><time datetime="{{ event.occurred_at }}" title="{{ event.occurred_at }}">{{ event.occurred_at[5:16] | replace('T', ' ') }}</time></td>
+              <td>{{ event.actor_username or "—" }}</td>
+              <td>
+                <button class="audit-action mono" type="button" aria-haspopup="dialog"
+                        aria-label="Details for event {{ event.id }}: {{ event.action }}">{{ event.action }}</button>
+                <template>
+                  <dl class="detail-facts">
+                    {% for label, value in [
+                      ("Event ID", event.id), ("Time (UTC)", event.occurred_at),
+                      ("Actor", event.actor_username), ("User ID", event.actor_user_id),
+                      ("Role", event.role), ("Action", event.action), ("Target", event.target),
+                      ("Result", event.result), ("Reason", event.reason),
+                      ("Correlation ID", event.correlation_id), ("Metadata", event.metadata_json)
+                    ] %}
+                      <div class="detail-field">
+                      <dt>{{ label }}</dt>
+                      <dd{% if label == "Metadata" %} class="audit-metadata mono"{% endif %}>{{ value if value is not none else "—" }}</dd>
+                      </div>
+                    {% endfor %}
+                  </dl>
+                </template>
+              </td>
+              <td>{{ audit_result(event.result) }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="4" class="muted">No audit events yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <dialog id="audit-dialog" class="audit-dialog" aria-labelledby="audit-dialog-title">
+      <div class="dialog-heading">
+        <h2 id="audit-dialog-title">Audit event</h2>
+        <form method="dialog">
+          <button type="submit" class="button button-quiet" autofocus>Close</button>
+        </form>
+      </div>
+      <div id="audit-details"></div>
+    </dialog>
+  </div>
+{% endblock %}
