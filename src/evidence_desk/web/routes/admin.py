@@ -28,7 +28,7 @@ from evidence_desk.services.audit import (
     normalize_page,
 )
 from evidence_desk.services.auth import AuthUser
-from evidence_desk.services.settings import ThresholdService
+from evidence_desk.services.settings import CONFIRMATION_TTL_SECONDS, ThresholdService
 from evidence_desk.web.templating import render
 
 router = APIRouter(include_in_schema=False)
@@ -155,7 +155,11 @@ def admin_threshold_review(
             service,
             notice=f"The threshold is already {review.current}. Nothing to change.",
         )
-    return render(request, "admin/threshold_confirm.html", {"review": review})
+    return render(
+        request,
+        "admin/threshold_confirm.html",
+        {"review": review, "confirmation_minutes": CONFIRMATION_TTL_SECONDS // 60},
+    )
 
 
 @router.post("/admin/settings/threshold/confirm", response_model=None)

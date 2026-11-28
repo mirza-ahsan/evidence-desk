@@ -141,12 +141,26 @@ class _Quarantine(Exception):
         self.field = field
 
 
-def parse_artifact(payload: bytes) -> ParsedArtifact:
-    """Validate and normalise an artifact. Hash the bytes before calling this."""
+def format_byte_limit(limit: int) -> str:
+    """Human-readable size limit, e.g. ``2 MiB``, ``1.5 MiB`` or ``512 KiB``."""
+    for unit, size in (("MiB", 1024 * 1024), ("KiB", 1024)):
+        if limit >= size:
+            return f"{limit / size:.2f}".rstrip("0").rstrip(".") + f" {unit}"
+    return f"{limit} bytes"
+
+
+def parse_artifact(payload: bytes, *, max_bytes: int = MAX_ARTIFACT_BYTES) -> ParsedArtifact:
+    """Validate and normalise an artifact. Hash the bytes before calling this.
+
+    ``max_bytes`` defaults to the contract limit (D-18, 2 MiB); the intake
+    service passes the configured ``max_upload_bytes`` so both checks agree.
+    """
     if not payload:
         raise ArtifactRejected(EMPTY_FILE, "The artifact file is empty.")
-    if len(payload) > MAX_ARTIFACT_BYTES:
-        raise ArtifactRejected(FILE_TOO_LARGE, "The artifact file is larger than 2 MiB.")
+    if len(payload) > max_bytes:
+        raise ArtifactRejected(
+            FILE_TOO_LARGE, f"The artifact file is larger than {format_byte_limit(max_bytes)}."
+        )
     try:
         text = payload.decode("utf-8-sig")
     except UnicodeDecodeError:

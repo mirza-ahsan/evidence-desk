@@ -9,7 +9,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from evidence_desk.engine.artifact import parse_artifact
+from evidence_desk.engine.artifact import MAX_ARTIFACT_BYTES, parse_artifact
 from evidence_desk.engine.models import (
     AnalysisResult,
     FieldWarning,
@@ -35,13 +35,19 @@ class PipelineResult:
     analysis: AnalysisResult
 
 
-def run_pipeline(payload: bytes, rules: Sequence[Rule], *, threshold: int) -> PipelineResult:
+def run_pipeline(
+    payload: bytes,
+    rules: Sequence[Rule],
+    *,
+    threshold: int,
+    max_bytes: int = MAX_ARTIFACT_BYTES,
+) -> PipelineResult:
     """Parse, deduplicate and score one artifact.
 
     File-level problems raise :class:`~evidence_desk.engine.artifact.ArtifactRejected`
     and nothing is returned.
     """
-    parsed = parse_artifact(payload)
+    parsed = parse_artifact(payload, max_bytes=max_bytes)
     kept, duplicates = deduplicate(parsed.events)
     skipped = sorted([*parsed.quarantined, *duplicates], key=lambda record: record.record_index)
     analysis = evaluate_rules(kept, rules, threshold=threshold)
