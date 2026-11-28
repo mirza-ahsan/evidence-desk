@@ -10,6 +10,7 @@ routes. The HTTP layer (``api.deps``) turns these errors into audited
 from __future__ import annotations
 
 import sqlite3
+from collections.abc import Mapping
 from dataclasses import dataclass
 from uuid import uuid4
 
@@ -29,6 +30,24 @@ from evidence_desk.services.auth import AuthUser
 
 ADMIN_ROLE = "admin"
 ANALYST_ROLE = "analyst"
+CASE_STATUSES = ("open", "reviewing", "closed")
+CASE_DECISIONS = ("clear", "flagged")
+
+
+@dataclass(frozen=True, slots=True)
+class CaseFilters:
+    status: str | None = None
+    decision: str | None = None
+    q: str = ""
+
+    @classmethod
+    def from_query(cls, query: Mapping[str, str]) -> CaseFilters:
+        status, decision = query.get("status"), query.get("decision")
+        return cls(
+            status=status if status in CASE_STATUSES else None,
+            decision=decision if decision in CASE_DECISIONS else None,
+            q=query.get("q", ""),
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -94,12 +113,18 @@ def get_case_for_view(database: Database, user: AuthUser, case_number: str) -> C
     return CaseHeader.from_row(row)
 
 
-def list_cases_for(database: Database, user: AuthUser) -> list[sqlite3.Row]:
+def list_cases_for(
+    database: Database, user: AuthUser, filters: CaseFilters = CaseFilters()
+) -> list[sqlite3.Row]:
     """Analysts get their own cases; Admins get the header columns of every case."""
     with database.connect() as connection:
         if user.role == ADMIN_ROLE:
-            return list_all_cases(connection)
-        return list_cases(connection, user.id)
+            return list_all_cases(
+                connection, status=filters.status, decision=filters.decision, q=filters.q
+            )
+        return list_cases(
+            connection, user.id, status=filters.status, decision=filters.decision, q=filters.q
+        )
 
 
 def case_manifests(database: Database, case: CaseHeader) -> list[sqlite3.Row]:
