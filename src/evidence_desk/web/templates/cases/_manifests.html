@@ -8,7 +8,7 @@
     A hash match proves only that the uploaded bytes are identical to the bytes the custodian
     hashed; it does not prove who created the data, where it came from, or that it was genuine.
   </p>
-  {% if manifest_notice %}<p class="notice" role="status">{{ manifest_notice }}</p>{% endif %}
+  {% if manifest_notice %}<p class="notice notice-success" role="status">{{ manifest_notice }}</p>{% endif %}
   {% if manifest_error %}<p class="alert" role="alert">{{ manifest_error }}</p>{% endif %}
   {% if manifests %}
     <div class="table-wrap" tabindex="0" role="region" aria-label="Trusted manifests">
