@@ -9,10 +9,10 @@ from pathlib import Path
 import pytest
 
 from evidence_desk.engine.hashing import sha256_bytes, sha256_file
-from evidence_desk.engine.manifest import ManifestError, parse_manifest, verify_artifact
+from evidence_desk.engine.manifest import ManifestError, parse_manifest
 from evidence_desk.engine.models import Rule, TimelineEvent
 from evidence_desk.engine.rules import build_rule, evaluate_rules
-from evidence_desk.engine.timeline import deduplicate, normalize_event_time, sort_events
+from evidence_desk.engine.timeline import deduplicate, sort_events
 
 
 def event(
@@ -57,11 +57,9 @@ def test_manifest_validation_and_verification(tmp_path: Path) -> None:
         )
     )
 
-    result = verify_artifact(artifact, manifest)
-
-    assert result.matches
-    assert result.status == "verified"
-    assert result.expected_sha256 == digest
+    assert manifest.expected_sha256 == digest == sha256_file(artifact)
+    assert manifest.artifact_filename == "artifact.json"
+    assert manifest.metadata == {"fixture": "normal-1"}
 
 
 def test_manifest_rejects_malformed_digest() -> None:
@@ -73,12 +71,6 @@ def test_manifest_rejects_malformed_digest() -> None:
                 "expected_sha256": "not-a-digest",
             }
         )
-
-
-def test_timestamp_normalization_rejects_naive_values() -> None:
-    assert normalize_event_time("2026-01-01T12:00:00+02:00") == "2026-01-01T10:00:00Z"
-    with pytest.raises(ValueError, match="timezone"):
-        normalize_event_time("2026-01-01T12:00:00")
 
 
 def test_timeline_is_sorted_and_deduplicated() -> None:

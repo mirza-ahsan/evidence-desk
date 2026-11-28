@@ -134,3 +134,66 @@ def test_interactive_api_docs_are_not_served(client: TestClient) -> None:
     """F-17: Swagger UI needs a CDN script that the CSP blocks, so it is not exposed."""
     assert client.get("/api/docs").status_code == 404
     assert client.get("/api/openapi.json").status_code == 404
+
+
+def test_login_rehashes_passwords_with_outdated_argon2_parameters(client: TestClient) -> None:
+    """F-09: a hash made with weaker Argon2 parameters is upgraded on the next login."""
+    from argon2 import PasswordHasher
+
+    from evidence_desk.core.security import password_needs_rehash
+
+    app = client.app
+    user = app.state.auth_service.create_user(  # type: ignore[attr-defined]
+        username="legacy", password="CorrectHorseBatteryStaple", role="analyst"
+    )
+    weak = PasswordHasher(time_cost=1, memory_cost=8 * 1024, parallelism=1).hash(
+        "CorrectHorseBatteryStaple"
+    )
+    with app.state.database.transaction() as connection:  # type: ignore[attr-defined]
+        connection.execute("UPDATE users SET password_hash = ? WHERE id = ?", (weak, user.id))
+
+    assert login(client, username="legacy").status_code == 303
+
+    with app.state.database.connect() as connection:  # type: ignore[attr-defined]
+        stored = connection.execute(
+            "SELECT password_hash FROM users WHERE id = ?", (user.id,)
+        ).fetchone()["password_hash"]
+    assert stored != weak
+    assert not password_needs_rehash(stored)
+    assert login(client, username="legacy").status_code == 303
+
+
+def test_startup_purges_expired_and_revoked_sessions(settings: Settings) -> None:
+    """F-09: sessions that can never be valid again are deleted when the app starts."""
+    app = create_app(settings)
+    with TestClient(app) as client:
+        app.state.auth_service.create_user(
+            username="owner", password="CorrectHorseBatteryStaple", role="analyst"
+        )
+        assert login(client, username="owner").status_code == 303
+        with app.state.database.transaction() as connection:
+            user_id = connection.execute("SELECT id FROM users").fetchone()["id"]
+            for token_hash, expires, revoked in (
+                ("a" * 64, "2000-01-01T00:00:00.000000Z", None),
+                ("b" * 64, "2999-01-01T00:00:00.000000Z", "2026-01-01T00:00:00.000000Z"),
+            ):
+                connection.execute(
+                    "INSERT INTO sessions (user_id, token_hash, created_at, expires_at, revoked_at)"
+                    " VALUES (?, ?, ?, ?, ?)",
+                    (user_id, token_hash, "2000-01-01T00:00:00.000000Z", expires, revoked),
+                )
+    restarted = create_app(settings)
+    with TestClient(restarted), restarted.state.database.connect() as connection:
+        hashes = {
+            row["token_hash"] for row in connection.execute("SELECT token_hash FROM sessions")
+        }
+    assert "a" * 64 not in hashes
+    assert "b" * 64 not in hashes
+    assert len(hashes) == 1  # the live session from the login above survives
+
+
+def test_json_errors_carry_exactly_code_message_and_request_id(client: TestClient) -> None:
+    """F-06: application.md §3 fixes the JSON error keys; nothing else is added."""
+    body = client.post("/healthz").json()
+    assert set(body) == {"code", "message", "request_id"}
+    assert body["code"] == "METHOD_NOT_ALLOWED"

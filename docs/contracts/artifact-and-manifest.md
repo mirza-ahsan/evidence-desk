@@ -182,5 +182,8 @@ The parser (S04) and the fixture corpus (S03) settled these independently, and t
 | Duplicate JSON keys | The last value wins (Python's `json` behaviour). |
 | Download fields with no column | `mime_type`, `size_bytes` and `state` go in `events.source_fields_json`, a JSON object with sorted keys. |
 | Type rank in the D-16 order | Alphabetical by canonical type: `bookmark` < `download` < `visit`. |
+| Engine event IDs | Before persistence, an event's ID is its 0-based `record_index` as a string. Intake maps these to database IDs before writing `matched_event_ids_json`. |
+| Fixture manifest metadata | `metadata.fixture_id` is the full §4 fixture ID (for example `adverse-01-credential-tools`), so it is unique and matches the file name. |
+| `outcomes.json` shape | Documented in the file's own `assumptions` key; besides the §4 expectations it may carry `quarantined_records`, `warning_fields`, `utc_by_record_id`, `duplicate_pairs` and `alternate_threshold`. |
 | Rule seeding | Rules are seeded at app startup only. `init-db` does not seed them, so services must not assume rules exist before the first startup. |
 

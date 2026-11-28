@@ -74,7 +74,8 @@ def stale_confirmation() -> AppError:
 
 
 def invalid_confirmation() -> AppError:
-    # CONTRACT-GAP: application.md §2 lists no code for a bad signature, a
+    # Ratified in application.md §6.
+    # application.md §2 lists no code for a bad signature, a
     # malformed token or a token issued to another user. They are refused with
     # the generic 403 FORBIDDEN, the same answer as any other denied action.
     return AuthorizationError("This confirmation is not valid.")
@@ -286,7 +287,8 @@ class ThresholdService:
         reason: str,
         correlation_id: str,
     ) -> None:
-        # CONTRACT-GAP: application.md §4 lists only `success` for
+        # Ratified in application.md §6.
+        # application.md §4 lists only `success` for
         # config.threshold.change, but D-25 requires every denial to be audited.
         # A rejected confirmation is recorded under the same action with
         # result `failure` and the error code as the reason. Old and new values
