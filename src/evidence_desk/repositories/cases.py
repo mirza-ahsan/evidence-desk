@@ -10,23 +10,60 @@ _HEADER_SELECT = """SELECT cases.id, cases.case_number, cases.title, cases.statu
                     FROM cases LEFT JOIN users ON users.id = cases.created_by"""
 
 
-def list_cases(connection: sqlite3.Connection, owner_id: int) -> list[sqlite3.Row]:
+# These fixed SQL fragments are shared by the two register projections.
+_LATEST_ANALYSIS_JOIN = """
+    LEFT JOIN analysis_results AS latest ON latest.id = (
+        SELECT id FROM analysis_results WHERE case_id = cases.id ORDER BY id DESC LIMIT 1
+    )
+"""
+_LIST_FILTERS = """
+    (:status IS NULL OR cases.status = :status)
+    AND (:decision IS NULL OR latest.decision = :decision)
+    AND (:q = '' OR instr(casefold(cases.title), casefold(:q)) > 0)
+"""
+
+
+def list_cases(
+    connection: sqlite3.Connection,
+    owner_id: int,
+    *,
+    status: str | None = None,
+    decision: str | None = None,
+    q: str = "",
+) -> list[sqlite3.Row]:
+    connection.create_function("casefold", 1, str.casefold, deterministic=True)
     return connection.execute(
         """SELECT cases.case_number, cases.title, cases.status, cases.created_at,
+                  latest.decision,
                   (SELECT COUNT(*) FROM manifests WHERE case_id = cases.id) AS manifest_count
-           FROM cases WHERE created_by = ? ORDER BY cases.id DESC""",
-        (owner_id,),
+           FROM cases"""  # noqa: S608
+        + _LATEST_ANALYSIS_JOIN
+        + " WHERE cases.created_by = :owner_id AND "
+        + _LIST_FILTERS
+        + " ORDER BY cases.id DESC",
+        {"owner_id": owner_id, "status": status, "decision": decision, "q": q},
     ).fetchall()
 
 
-def list_all_cases(connection: sqlite3.Connection) -> list[sqlite3.Row]:
+def list_all_cases(
+    connection: sqlite3.Connection,
+    *,
+    status: str | None = None,
+    decision: str | None = None,
+    q: str = "",
+) -> list[sqlite3.Row]:
     """Header columns only for every case: the Admin register (D-25)."""
+    connection.create_function("casefold", 1, str.casefold, deterministic=True)
     return connection.execute(
         """SELECT cases.case_number, cases.title, users.username AS owner_username,
                   cases.status, cases.created_at,
                   (SELECT COUNT(*) FROM manifests WHERE case_id = cases.id) AS manifest_count
-           FROM cases LEFT JOIN users ON users.id = cases.created_by
-           ORDER BY cases.id DESC"""
+           FROM cases LEFT JOIN users ON users.id = cases.created_by"""  # noqa: S608
+        + _LATEST_ANALYSIS_JOIN
+        + " WHERE "
+        + _LIST_FILTERS
+        + " ORDER BY cases.id DESC",
+        {"status": status, "decision": decision, "q": q},
     ).fetchall()
 
 
