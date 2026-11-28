@@ -1,46 +1,87 @@
-# Evidence Desk
+# EvidenceDesk
 
-Server-rendered Python app for case evidence. Python 3.12, FastAPI, and SQLite. No Docker.
+EvidenceDesk is a local case‑management and analysis tool for synthetic browser artifacts. It validates artifacts against a trusted manifest, builds a unified UTC timeline, applies weighted keyword rules, and generates an HTML report.
 
-## Setup in VS Code
+## Stack
+- Python 3.12+
+- FastAPI + Uvicorn
+- Jinja2 server‑rendered templates
+- SQLite with versioned migrations
+- Argon2id password hashing
+- `uv` for dependency and environment management
+- Ruff, mypy, pytest, coverage in CI
 
-Install Python 3.12 and the VS Code Python extension, then open this folder. On Windows, `py -3.12` is the Python 3.12 launcher; elsewhere the command is `python3.12`.
-
-### uv
-
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then:
-
+## Quick start
 ```bash
-uv sync --all-groups
+cp .env.example .env          # set a real secret before sharing the app
+make install                  # uv sync --all-extras
+make create-admin             # prompts for username and password
+make run                      # http://127.0.0.1:8000
 ```
 
-Command Palette → **Python: Select Interpreter** → `.venv/bin/python` (`.venv\Scripts\python.exe` on Windows).
+## Useful entry points
+| Path | Purpose |
+|---|---|
+| `/` | Landing page or signed‑in dashboard |
+| `/login` | Sign in |
+| `/admin/audit` | Admin‑only audit log |
+| `/healthz` | Liveness and database readiness |
+| `/api/docs` | OpenAPI documentation (dev) |
+| `/api/me` | Current authenticated identity |
 
+## Commands
 ```bash
-uv run uvicorn evidence_desk.app:app --reload
+make run          # development server with reload
+make test         # pytest
+make lint         # Ruff
+make format       # Ruff formatter and safe fixes
+make typecheck    # mypy (strict)
+make check        # lint + typecheck + test
+make db-init      # apply migrations
+make create-admin # create an Admin account
+make clean        # remove caches and build artefacts
 ```
 
-### pip
-
-```bash
-python3.12 -m venv .venv
+## Architecture
+```text
+src/evidence_desk/
+├── main.py             FastAPI factory, lifespan, middleware wiring
+├── cli.py              init‑db and create‑user commands
+├── core/               configuration, errors, logging, security, UTC helpers
+├── db/                 connection management and versioned SQL migrations
+├── repositories/       SQL access for users, sessions, and append‑only audit
+├── services/           auth/session/audit transaction boundaries
+├── engine/             hashing, manifest, timeline, deduplication, weighted rules
+├── api/                dependency wiring, health and identity routes
+└── web/                HTML routes, middleware, templates, static assets
 ```
+The security and forensic logic stays out of the presentation layer. Repositories receive an explicit SQLite connection; services own transaction boundaries; the engine consists of pure, testable functions.
 
-Activate it: `source .venv/bin/activate` on Linux and macOS, `.venv\Scripts\activate` on Windows. Then:
+## Scaffold guarantees
+- Server‑side authentication, session lookup, and Admin/Analyst RBAC.
+- Argon2id password hashes; session tokens stored as SHA‑256 hashes.
+- Double‑submit CSRF protection for state‑changing requests.
+- Generic denial responses with correlation IDs; no tracebacks or secret leakage.
+- Append‑only audit events enforced by the repository API and SQLite triggers.
+- `PRAGMA foreign_keys`, WAL mode, parameterized SQL, and schema constraints.
+- Security headers and a restrictive Content‑Security‑Policy.
+- Versioned, idempotent migrations covering cases, manifests, evidence, artifacts, events, notes, rules, analysis results, reports, settings, and audit.
+- Engine primitives for SHA‑256, manifest validation, timestamp normalization, deduplication, and weighted rule scoring.
 
-```bash
-pip install -r requirements-dev.txt
-pip install -e .
-uvicorn evidence_desk.app:app --reload
-```
+## Remaining work
+- Synthetic artifact schema and parser.
+- Upload handling, manifest provisioning, and intake/hash‑verification flow.
+- Case CRUD, timeline persistence/UI, and filters.
+- Rules administration and Admin threshold workflow.
+- Notes and deterministic HTML report renderer.
+- Rate limiting, fixture corpus, threat‑model diagrams, and the mandatory T1–T6 evidence log.
 
-Select the `.venv` interpreter the same way. `requirements.txt` is the runtime set; `requirements-dev.txt` adds the dev tools.
+## Documentation
+- [`docs/README.md`](docs/README.md) – documentation index.
+- [`docs/AI_DESIGN_REVIEW_CONTEXT.md`](docs/AI_DESIGN_REVIEW_CONTEXT.md) – consolidated context and design‑review brief.
+- [`docs/EvidenceDesk_Project_Context/README.md`](docs/EvidenceDesk_Project_Context/README.md) – requirements, architecture, security, data, testing, roadmap, and AI working guide.
+- [`docs/reference/`](docs/reference/) – assignment brief and scoped plans.
+- [`docs/adr/0001-python-fastapi-stack.md`](docs/adr/0001-python-fastapi-stack.md) – stack decision record.
 
-## Make targets
-
-- `make run` starts the app
-- `make test` runs pytest
-- `make lint` runs ruff and mypy
-- `make fmt` formats with ruff
-
-`GET /healthz` returns `{"status": "ok"}`.
+## Security notes
+This is a local coursework MVP using synthetic data only. It is not intended for production hosting and does not provide forensic authenticity, chain of custody, or real‑world detection accuracy. Review [`docs/EvidenceDesk_Project_Context/ARCHITECTURE_AND_SECURITY.md`](docs/EvidenceDesk_Project_Context/ARCHITECTURE_AND_SECURITY.md) for the full threat model and limitations.

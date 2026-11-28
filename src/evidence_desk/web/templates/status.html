@@ -1,0 +1,29 @@
+{% macro icon(kind) -%}
+  <svg class="status-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+       stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    {% if kind == "success" %}
+      <circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>
+    {% elif kind == "denied" %}
+      <circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/>
+    {% elif kind == "error" %}
+      <path d="m12 3 10 18H2l10-18Zm0 7v4m0 3h.01"/>
+    {% elif kind == "open" %}
+      <path d="M5 11V5h6l2 2h6v4M3 11h18l-2 8H5l-2-8Z"/>
+    {% elif kind == "reviewing" %}
+      <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+    {% elif kind == "closed" %}
+      <rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+    {% endif %}
+  </svg>
+{%- endmacro %}
+
+{% macro case_status(status) -%}
+  <span class="case-status case-status-{{ status }}" role="img"
+        aria-label="{{ status | capitalize }}" title="{{ status | capitalize }}">{{ icon(status) }}</span>
+{%- endmacro %}
+
+{% macro audit_result(result) -%}
+  {% set kind = "success" if result == "success" else "error" if result in ("error", "failure", "failed") else "denied" %}
+  <span class="audit-result audit-result-{{ 'ok' if kind == 'success' else kind }}" role="img"
+        aria-label="{{ result | capitalize }}" title="{{ result | capitalize }}">{{ icon(kind) }}</span>
+{%- endmacro %}

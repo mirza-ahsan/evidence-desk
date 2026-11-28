@@ -1,1 +1,1 @@
-"""Server-rendered Jinja2 views."""
+"""Server-rendered web interface."""
