@@ -14,11 +14,13 @@ This folder is shared context for teammates and AI coding assistants. Read `AI_W
 - `DATA_AND_MANIFEST.md` — synthetic input, timestamps, event normalization and trusted manifest.
 - `TESTING_AND_FIXTURES.md` — fixtures, mandatory tests and metrics.
 - `ROADMAP_AND_TEAMWORK.md` — five-week schedule and work allocation.
-- `DECISIONS_AND_OPEN_QUESTIONS.md` — agreed decisions and unresolved technical choices.
+- `DECISIONS_AND_OPEN_QUESTIONS.md` — **ratified decision log (D-01 to D-37)**.
+- `../contracts/` — binding contracts: artifact and manifest, analysis and report, application (routes, errors, audit, schema).
+- `../PLAN.md` — sessions, waves, ownership and GitHub issue mapping.
 - `AI_WORKING_GUIDE.md` — instructions for AI assistants.
 
 ## Source of truth
-The original assignment brief and latest approved scoped implementation plan are authoritative. This pack translates them into working guidance; it does not override them. If code or an AI suggestion conflicts with this pack, flag the conflict before changing scope. Record material changes in `DECISIONS_AND_OPEN_QUESTIONS.md` with rationale and impact on requirements/tests.
+The order of authority is: `docs/reference/EvidenceDesk_Scoped_Implementation_Plan_APPROVED.pdf`, then `docs/reference/APPROVAL_CONDITIONS.md`, then the decision log, then `docs/contracts/`, then this pack. This pack translates them into working guidance; it does not override them. If code or an AI suggestion conflicts with this pack, flag the conflict before changing scope. Record material changes in `DECISIONS_AND_OPEN_QUESTIONS.md` with rationale and impact on requirements/tests.
 
 ## Non-negotiables
 - All seven functional requirements must be demonstrable.
@@ -29,4 +31,4 @@ The original assignment brief and latest approved scoped implementation plan are
 - Keep real secrets out of source control.
 - Design misuse/security tests before Week 5.
 - A triage score is an explainable review indicator, not proof of malicious activity or intent.
-- Do not invent schemas, routes, deduplication keys, thresholds or guarantees without team agreement.
+- Schemas, routes, deduplication keys and thresholds are now fixed in `docs/contracts/`. Change them only through the decision log's change record.

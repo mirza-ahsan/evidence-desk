@@ -3,7 +3,7 @@
 You are assisting with **EvidenceDesk: Browser Forensics Case Manager**, a local digital-forensics MVP for synthetic browser artifacts.
 
 ## Read first
-Read `README.md`, `PROJECT_OVERVIEW.md`, `REQUIREMENTS.md`, the relevant technical document and `DECISIONS_AND_OPEN_QUESTIONS.md`. Inspect the actual repository before proposing replacements; do not assume it is empty.
+Read `/CLAUDE.md` (session rules), `docs/PLAN.md` (your session), `DECISIONS_AND_OPEN_QUESTIONS.md` and the contracts in `docs/contracts/` that your task names. Inspect the actual repository before proposing replacements; do not assume it is empty.
 
 ## Role
 Implement the agreed scope incrementally and testably. Prefer small changes consistent with existing architecture. Explain changed paths, behavior, tests run and remaining risks.
@@ -25,7 +25,7 @@ Implement the agreed scope incrementally and testably. Prefer small changes cons
 2. Identify the FR/task implemented.
 3. Check existing schemas, conventions, dependencies and tests.
 4. Check unresolved decisions in `DECISIONS_AND_OPEN_QUESTIONS.md`.
-5. If a material contract is unresolved, propose options and ask the team; do not invent it as approved.
+5. Contracts are ratified. If one is silent or conflicting, make the smallest consistent choice, mark it `# CONTRACT-GAP:` and report it. Do not present it as approved.
 
 ## Implementation expectations
 - Keep security/forensic logic out of presentation-only code.

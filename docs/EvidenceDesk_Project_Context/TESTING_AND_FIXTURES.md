@@ -1,9 +1,11 @@
 # Testing, Fixtures and Evaluation
 
+The fixture corpus, expected scores and codes are fixed in `docs/contracts/artifact-and-manifest.md` §4. Test locations follow D-34 to D-37: `tests/fixtures/`, `tests/engine/`, `tests/security/`, `tests/mandatory/` and `scripts/measure.py`.
+
 ## Test timing
 - W1: define strategy, fixture categories and expected-outcome format.
 - W3: write parser, timestamp, timeline and duplicate tests.
-- W4: write/run RBAC, confirmation, CSRF, secret-handling, upload-validation and safe-error misuse tests.
+- W4 (S11a): write/run RBAC, confirmation, CSRF, secret-handling, upload-validation and safe-error misuse tests.
 - W5: full regression, measurement and defect fixing. Do not defer all test design to W5.
 
 Use deterministic sanitized fixtures, one expected-outcome file and one fixture runner where practical.
