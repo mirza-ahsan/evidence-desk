@@ -20,6 +20,7 @@ from evidence_desk.services.intake import remove_orphaned_temp_files
 from evidence_desk.services.rules import seed_rule_catalogue
 from evidence_desk.web.middleware import (
     CsrfCookieMiddleware,
+    EvidenceUploadLimitMiddleware,
     RequestContextMiddleware,
     SecurityHeadersMiddleware,
 )
@@ -62,6 +63,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # In-memory limiter state; it resets on restart by design (D-26).
     app.state.rate_limits = RateLimits.create()
 
+    app.add_middleware(EvidenceUploadLimitMiddleware)
     app.add_middleware(
         CsrfCookieMiddleware,
         cookie_name=resolved_settings.csrf_cookie_name,
