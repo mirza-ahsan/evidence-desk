@@ -1,0 +1,20 @@
+{% macro page_header(title, description='', back_href='', back_label='Back') -%}
+  <header class="workspace-heading">
+    {% if back_href %}
+      <a class="button button-quiet icon-button workspace-back" href="{{ back_href }}"
+         aria-label="{{ back_label }}" title="{{ back_label }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5m6-6-6 6 6 6"/>
+        </svg>
+      </a>
+    {% endif %}
+    <div class="workspace-heading-copy">
+      <h1>{{ title }}</h1>
+      {% if description %}<p>{{ description }}</p>{% endif %}
+    </div>
+    {% if caller is defined %}
+      <div class="workspace-heading-actions">{{ caller() }}</div>
+    {% endif %}
+  </header>
+{%- endmacro %}

@@ -1,11 +1,10 @@
 {% extends "base.html" %}
+{% from "page-header.html" import page_header %}
 {% block title %}New case · {{ app_name }}{% endblock %}
 {% block content %}
-  <div class="case-workspace">
-    <nav class="case-path" aria-label="Breadcrumb">
-      <a href="{{ url_for('case_list').path }}">All cases</a>
-    </nav>
-    <header class="page-heading"><h1>New case</h1></header>
+  <div class="workbench">
+    {{ page_header("New case", back_href=url_for('case_list').path,
+                   back_label="Back to cases") }}
     {% include 'cases/form.html' %}
   </div>
 {% endblock %}

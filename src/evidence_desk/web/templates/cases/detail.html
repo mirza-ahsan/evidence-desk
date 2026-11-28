@@ -1,17 +1,17 @@
 {% extends "base.html" %}
+{% from "page-header.html" import page_header %}
+{% from "status.html" import case_status %}
 {% block title %}{{ case.title }} · {{ app_name }}{% endblock %}
 {% block content %}
-  <div class="case-workspace">
-    <nav class="case-path" aria-label="Breadcrumb">
-      <a href="{{ url_for('case_list').path }}">All cases</a>
-    </nav>
-    <header class="page-heading">
-      <h1>{{ case.title }}</h1>
-      <p class="muted"><span class="case-status case-status-{{ case.status }}">{{ case.status | capitalize }}</span> · {{ case.examiner }}</p>
-    </header>
+  <div class="workbench">
+    {{ page_header(case.title, "Examiner: " ~ case.examiner,
+                   url_for('case_list').path, "Back to cases") }}
     <section class="case-section case-panel" aria-labelledby="case-details-heading">
       <h2 id="case-details-heading">Case details</h2>
       <dl class="detail-facts">
+        <div class="detail-field">
+          <dt>Status</dt><dd>{{ case_status(case.status) }}</dd>
+        </div>
         <div class="detail-field">
           <dt>Case number</dt><dd class="mono">{{ case.case_number }}</dd>
         </div>
