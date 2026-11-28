@@ -127,7 +127,8 @@ def test_failed_login_is_audited(
             "SELECT action, result, actor_username FROM audit_events ORDER BY id DESC LIMIT 1"
         ).fetchone()
     assert row["action"] == "auth.login"
-    assert row["result"] == "denied"
+    # contracts/application.md §4: auth.login results are success / failure.
+    assert row["result"] == "failure"
     assert row["actor_username"] == "ghost"
 
 
