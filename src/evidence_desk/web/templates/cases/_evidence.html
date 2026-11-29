@@ -7,7 +7,7 @@
 <section class="case-section case-panel" aria-labelledby="evidence-heading">
   <h2 id="evidence-heading">Evidence</h2>
   {% if evidence_notice %}<p class="notice notice-success" role="status">{{ evidence_notice }}</p>{% endif %}
-  {% if evidence_error %}<p class="alert" role="alert" id="evidence-error">{{ evidence_error }}</p>{% endif %}
+  {% if evidence_error and (evidence.verified or not manifests) %}<p class="alert" role="alert" id="evidence-error">{{ evidence_error }}</p>{% endif %}
   {% set verified = evidence.verified %}
   {% if verified %}
     <dl class="detail-facts">
@@ -82,6 +82,7 @@
       <label for="evidence-file">Artifact (.json, at most {{ max_upload_label }})</label>
       <input id="evidence-file" name="artifact" type="file" accept=".json,application/json" required
              {% if evidence_error %}aria-invalid="true" aria-describedby="evidence-error"{% endif %}>
+      {% if evidence_error %}<p class="alert field-error" role="alert" id="evidence-error">{{ evidence_error }}</p>{% endif %}
       <button type="submit" class="button">Upload and verify</button>
     </form>
   {% else %}

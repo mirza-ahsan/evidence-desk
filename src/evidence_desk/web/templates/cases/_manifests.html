@@ -9,7 +9,6 @@
     hashed; it does not prove who created the data, where it came from, or that it was genuine.
   </p>
   {% if manifest_notice %}<p class="notice notice-success" role="status">{{ manifest_notice }}</p>{% endif %}
-  {% if manifest_error %}<p class="alert" role="alert" id="manifest-error">{{ manifest_error }}</p>{% endif %}
   {% if manifests %}
     <div class="table-wrap" tabindex="0" role="region" aria-label="Trusted manifests">
       <table class="manifest-table">
@@ -44,6 +43,7 @@
       <label for="manifest-file">Register a manifest (.json, at most {{ max_manifest_kib }} KiB)</label>
       <input id="manifest-file" name="manifest" type="file" accept=".json,application/json" required
              {% if manifest_error %}aria-invalid="true" aria-describedby="manifest-error"{% endif %}>
+      {% if manifest_error %}<p class="alert field-error" role="alert" id="manifest-error">{{ manifest_error }}</p>{% endif %}
       <button type="submit" class="button">Register manifest</button>
     </form>
   {% endif %}

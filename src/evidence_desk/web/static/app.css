@@ -1005,3 +1005,20 @@ td.mono { white-space: nowrap; }
   .sign-in-form { width: 100%; max-width: 420px; margin-inline: auto; }
   .sign-in-overview { display: none; }
 }
+
+/* Field errors are announced inline without a message panel. */
+.alert.field-error {
+  width: auto;
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-error);
+  font-size: .875rem;
+}
+form :is(input, select, textarea):is([aria-invalid="true"], [aria-describedby$="-form-error"]),
+.sign-in-fields .stacked-form input[aria-describedby="login-error"] {
+  border: 1px solid var(--ink-error);
+}
+:root[data-theme="dark"] { --ink-error: var(--color-error); }
