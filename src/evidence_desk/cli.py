@@ -55,6 +55,16 @@ def _build_parser() -> argparse.ArgumentParser:
         default="analyst",
         help="Role to assign (default: analyst).",
     )
+    disable_user = subparsers.add_parser(
+        "disable-user", help="Disable an account and sign out its sessions."
+    )
+    disable_user.add_argument("--username", help="Username; prompts when omitted.")
+    enable_user = subparsers.add_parser("enable-user", help="Re-enable a disabled account.")
+    enable_user.add_argument("--username", help="Username; prompts when omitted.")
+    set_password = subparsers.add_parser(
+        "set-password", help="Reset a user's password and sign out its sessions."
+    )
+    set_password.add_argument("--username", help="Username; prompts when omitted.")
     register = subparsers.add_parser(
         "register-manifest", help="Register a trusted case manifest from a local file."
     )
@@ -284,6 +294,31 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(exc.message, file=sys.stderr)
             return 1
         print(f"Created {user.role} user '{user.username}'.")
+        return 0
+
+    if args.command in {"disable-user", "enable-user", "set-password"}:
+        username = args.username or input("Username: ").strip()
+        service = AuthService(database, settings)
+        try:
+            target = service.get_user_by_username(username)
+            if args.command == "set-password":
+                password = getpass.getpass("New password: ")
+                confirmation = getpass.getpass("Confirm new password: ")
+                if password != confirmation:
+                    print("Passwords do not match.", file=sys.stderr)
+                    return 1
+                service.reset_password(user_id=target.id, new_password=password)
+                print(f"Password reset for '{target.username}'. Their sessions were signed out.")
+            else:
+                active = args.command == "enable-user"
+                service.set_user_active(user_id=target.id, active=active)
+                if active:
+                    print(f"Enabled user '{target.username}'.")
+                else:
+                    print(f"Disabled user '{target.username}'. Their sessions were signed out.")
+        except AppError as exc:
+            print(exc.message, file=sys.stderr)
+            return 1
         return 0
 
     if args.command == "register-manifest":

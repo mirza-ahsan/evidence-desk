@@ -1,0 +1,145 @@
+{% extends "admin/layout.html" %}
+{% from "page-header.html" import page_header %}
+{% from "dialog.html" import action_dialog %}
+{% macro action_icon(kind) -%}
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+       stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    {% if kind == "promote" %}<path d="m12 3 8 4v5c0 5-8 9-8 9s-8-4-8-9V7zM12 15V8m-3 3 3-3 3 3"/>
+    {% elif kind == "password" %}<circle cx="7" cy="10" r="4"/><path d="m10 13 8 8m-2-2 3-3m-6 0 3-3"/>
+    {% elif kind == "disable" %}<circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/>
+    {% elif kind == "enable" %}<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>
+    {% else %}<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>
+    {% endif %}
+  </svg>
+{%- endmacro %}
+{% block scripts %}
+  <script src="{{ url_for('static', path='user-dialogs.js') }}?v=3" defer></script>
+{% endblock %}
+{% block title %}Users · {{ app_name }}{% endblock %}
+{% block admin_content %}
+  <div class="workbench">
+    {% call page_header("Users", "Manage access to EvidenceDesk.") %}
+      <button type="button" class="button" data-user-dialog="create-user"
+              aria-haspopup="dialog">New user</button>
+    {% endcall %}
+
+    {% if error and not form and not reset_user_id %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+    {% if notice %}<p class="notice" role="status">{{ notice }}</p>{% endif %}
+
+    {% call action_dialog("create-user", "New user", form) %}
+      <form method="post" action="{{ url_for('admin_users_create').path }}" class="stacked-form account-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label for="new-username">Username</label>
+        <input id="new-username" name="username" maxlength="64" required
+               value="{{ form.username or '' }}"
+               {% if error and form %}aria-describedby="create-user-form-error"{% endif %}>
+        <label for="new-role">Role</label>
+        <select id="new-role" name="role"
+               {% if error and form %}aria-describedby="create-user-form-error"{% endif %}>
+          {% for role in roles %}
+            <option value="{{ role }}"{% if (form.role or 'analyst') == role %} selected{% endif %}>{{ role | capitalize }}</option>
+          {% endfor %}
+        </select>
+        <label for="new-password">Password</label>
+        <input id="new-password" name="password" type="password" autocomplete="new-password"
+               minlength="12" required
+               {% if error and form %}aria-describedby="create-user-form-error"{% endif %}>
+        <label for="new-password-confirm">Confirm password</label>
+        <input id="new-password-confirm" name="confirm_password" type="password"
+               autocomplete="new-password" minlength="12" required
+               {% if error and form %}aria-describedby="create-user-form-error"{% endif %}>
+        {% if error and form %}<p class="alert field-error" role="alert" id="create-user-form-error">{{ error }}</p>{% endif %}
+        <button type="submit" class="button">Create user</button>
+      </form>
+    {% endcall %}
+
+    <div class="table-wrap">
+      <table class="users-table" aria-label="User accounts">
+        <thead>
+          <tr>
+            <th scope="col">Username</th>
+            <th scope="col">Role</th>
+            <th scope="col">Status</th>
+            <th scope="col">Created</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for user in users %}
+            <tr>
+              <td title="{{ user.username }}">{{ user.username }}</td>
+              <td>{{ user.role | capitalize }}</td>
+              <td>
+                {% if user.is_active %}Active{% else %}<span class="muted">Disabled</span>{% endif %}
+              </td>
+              <td><time datetime="{{ user.created_at }}">{{ user.created_at[:10] }}</time></td>
+              <td class="user-actions">
+                {% set dialog_id = "user-actions-" ~ user.id %}
+                <button type="button" class="button button-quiet icon-button"
+                        data-user-dialog="{{ dialog_id }}" aria-haspopup="dialog"
+                        aria-label="Actions for {{ user.username }}" title="User actions">
+                  {{ action_icon("more") }}
+                </button>
+                {% call action_dialog(dialog_id, user.username) %}
+                  {% if user.id == current_user.id %}
+                    <a class="button button-quiet" href="{{ url_for('account_settings').path }}">Account settings</a>
+                  {% else %}
+                    <div class="user-action-list">
+                      <form method="post" action="{{ url_for('admin_user_disable' if user.is_active else 'admin_user_enable', user_id=user.id).path }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <button type="submit" class="button user-action {{ 'button-danger' if user.is_active else 'button-success' }}">
+                          {{ action_icon("disable" if user.is_active else "enable") }}
+                          {{ "Disable account" if user.is_active else "Enable account" }}
+                        </button>
+                      </form>
+                      {% if user.is_active and user.role == "analyst" %}
+                        <button type="button" class="button button-accent user-action"
+                                data-user-dialog="promote-{{ user.id }}" aria-haspopup="dialog">
+                          {{ action_icon("promote") }} Promote to Admin
+                        </button>
+                      {% endif %}
+                      <button type="button" class="button button-secondary user-action"
+                              data-user-dialog="reset-{{ user.id }}" aria-haspopup="dialog">
+                        {{ action_icon("password") }} Reset password
+                      </button>
+                    </div>
+                  {% endif %}
+                {% endcall %}
+                {% if user.id != current_user.id %}
+                  {% if user.is_active and user.role == "analyst" %}
+                    {% call action_dialog("promote-" ~ user.id, "Promote to Admin") %}
+                      <p>Grant administrator access to {{ user.username }}. Their sessions will be signed out.</p>
+                      <form method="post" action="{{ url_for('admin_user_promote', user_id=user.id).path }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <input type="hidden" name="confirm" value="yes">
+                        <button type="submit" class="button button-accent">Confirm promotion</button>
+                      </form>
+                    {% endcall %}
+                  {% endif %}
+                  {% call action_dialog("reset-" ~ user.id, "Reset password", reset_user_id == user.id) %}
+                    <p class="muted">{{ user.username }} will be signed out.</p>
+                    <form method="post" class="stacked-form account-form"
+                          action="{{ url_for('admin_user_reset_password', user_id=user.id).path }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                      <label for="password-{{ user.id }}">New password</label>
+                      <input id="password-{{ user.id }}" name="password" type="password"
+                             autocomplete="new-password" minlength="12" required
+               {% if reset_user_id == user.id and error %}aria-describedby="reset-{{ user.id }}-form-error"{% endif %}>
+                      <label for="password-confirm-{{ user.id }}">Confirm password</label>
+                      <input id="password-confirm-{{ user.id }}" name="confirm_password" type="password"
+                             autocomplete="new-password" minlength="12" required
+               {% if reset_user_id == user.id and error %}aria-describedby="reset-{{ user.id }}-form-error"{% endif %}>
+                      {% if reset_user_id == user.id and error %}<p class="alert field-error" role="alert" id="reset-{{ user.id }}-form-error">{{ error }}</p>{% endif %}
+                      <button type="submit" class="button button-secondary">Reset password</button>
+                    </form>
+                  {% endcall %}
+                {% endif %}
+
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

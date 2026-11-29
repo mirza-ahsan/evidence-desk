@@ -1,11 +1,10 @@
-{% extends "base.html" %}
+{% extends "admin/layout.html" %}
 {% from "page-header.html" import page_header %}
-{% block title %}Settings · {{ app_name }}{% endblock %}
-{% block content %}
+{% block title %}Analysis settings · {{ app_name }}{% endblock %}
+{% block admin_content %}
   <div class="workbench">
-    {{ page_header("Settings", "Changes take two steps: review, then confirm.") }}
+    {{ page_header("Analysis settings", "Changes take two steps: review, then confirm.") }}
 
-    {% if error %}<p class="alert" role="alert" id="threshold-error">{{ error }}</p>{% endif %}
     {% if notice %}<p class="notice" role="status">{{ notice }}</p>{% endif %}
 
     <section class="case-section case-panel" aria-labelledby="threshold-heading">
@@ -28,6 +27,7 @@
                min="{{ min_threshold }}" max="{{ max_threshold }}" step="1" required
                value="{{ proposed or threshold }}"
                {% if error %}aria-invalid="true" aria-describedby="threshold-error"{% endif %}>
+        {% if error %}<p class="alert field-error" role="alert" id="threshold-error">{{ error }}</p>{% endif %}
         <button type="submit" class="button">Review change</button>
       </form>
     </section>

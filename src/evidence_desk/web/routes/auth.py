@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Form, Request
+from fastapi import APIRouter, Depends, Form, Query, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 
 from evidence_desk.api.deps import (
@@ -24,15 +24,24 @@ from evidence_desk.web.templating import render
 
 router = APIRouter(include_in_schema=False)
 
+_LOGIN_STATUS_MESSAGES = {
+    "password-changed": "Your password was changed. Sign in again.",
+}
+
 
 @router.get("/login", response_class=HTMLResponse, response_model=None)
 def login_page(
     request: Request,
     user: Annotated[AuthUser | None, Depends(get_current_user)],
+    status: Annotated[str | None, Query()] = None,
 ) -> HTMLResponse | RedirectResponse:
     if user is not None:
         return RedirectResponse("/", status_code=303)
-    return render(request, "auth/login.html")
+    return render(
+        request,
+        "auth/login.html",
+        {"notice": _LOGIN_STATUS_MESSAGES.get(status or "")},
+    )
 
 
 @router.post("/login", response_class=HTMLResponse, response_model=None)

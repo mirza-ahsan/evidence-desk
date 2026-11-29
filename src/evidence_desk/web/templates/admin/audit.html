@@ -1,15 +1,16 @@
-{% extends "base.html" %}
+{% extends "admin/layout.html" %}
 {% from "page-header.html" import page_header %}
+{% from "pagination.html" import page_link %}
 {% from "status.html" import audit_result %}
 {% block title %}Audit log · {{ app_name }}{% endblock %}
 {% block scripts %}
   <script src="{{ url_for('static', path='audit.js') }}" defer></script>
 {% endblock %}
-{% block content %}
+{% block admin_content %}
   <div class="workbench">
     {{ page_header("Audit log", "Review recent activity. Select a row for event details.") }}
 
-    <form method="get" action="{{ clear_url }}" class="audit-filters" aria-label="Filter audit events">
+    <form method="get" action="{{ clear_url }}" class="filter-bar" aria-label="Filter audit events">
       <div class="filter-field">
         <label for="filter-action">Action</label>
         <select id="filter-action" name="action">
@@ -33,8 +34,8 @@
         <input id="filter-actor" name="actor" maxlength="64" value="{{ filters.actor or '' }}">
       </div>
       <div class="filter-actions">
-        <button type="submit" class="button">Filter</button>
-        <a class="button button-quiet" href="{{ clear_url }}">Clear</a>
+        <button type="submit" class="button button-secondary">Filter</button>
+        <a class="button button-quiet" href="{{ clear_url }}">Reset</a>
       </div>
     </form>
 
@@ -83,9 +84,9 @@
     </div>
 
     <nav class="pagination" aria-label="Audit log pages">
-      {% if prev_url %}<a class="button button-quiet" rel="prev" href="{{ prev_url }}">Previous</a>{% endif %}
+      {% if prev_url %}{{ page_link('prev', prev_url) }}{% endif %}
       <span class="muted" id="audit-page-status">Page {{ audit_page.page }} of {{ audit_page.page_count }} · {{ audit_page.total }} events</span>
-      {% if next_url %}<a class="button button-quiet" rel="next" href="{{ next_url }}">Next</a>{% endif %}
+      {% if next_url %}{{ page_link('next', next_url) }}{% endif %}
     </nav>
 
     <dialog id="audit-dialog" class="audit-dialog" aria-labelledby="audit-dialog-title">

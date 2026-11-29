@@ -72,6 +72,13 @@ class SessionRepository:
             (now_iso(), token_hash),
         )
 
+    def revoke_all_for_user(self, connection: sqlite3.Connection, user_id: int) -> int:
+        cursor = connection.execute(
+            "UPDATE sessions SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL",
+            (now_iso(), user_id),
+        )
+        return int(cursor.rowcount if cursor.rowcount > 0 else 0)
+
     def delete_expired(self, connection: sqlite3.Connection) -> int:
         cursor = connection.execute(
             "DELETE FROM sessions WHERE expires_at <= ? OR revoked_at IS NOT NULL",

@@ -617,4 +617,4 @@ def test_full_flow_with_the_real_clock_and_service(
 
     assert _confirm(client, token).status_code == 303
     assert _threshold(app) == 6
-    assert "Settings" in client.get("/admin/settings").text
+    assert "<h1>Analysis settings</h1>" in client.get("/admin/settings").text

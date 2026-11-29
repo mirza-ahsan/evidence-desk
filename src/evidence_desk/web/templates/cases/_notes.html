@@ -18,7 +18,6 @@
   {% else %}
     <p class="muted">No notes yet.</p>
   {% endif %}
-  {% if note_error %}<p class="alert" role="alert" id="note-error">{{ note_error }}</p>{% endif %}
   <form method="post" class="note-form"
         action="{{ url_for('note_create', case_number=case.case_number).path }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
@@ -30,6 +29,7 @@
       Plain text, up to {{ "{:,}".format(max_note_length) }} characters. Notes cannot be edited or deleted.
       <span data-note-count hidden></span>
     </p>
+    {% if note_error %}<p class="alert field-error" role="alert" id="note-error">{{ note_error }}</p>{% endif %}
     <button type="submit" class="button">Add note</button>
   </form>
 </section>

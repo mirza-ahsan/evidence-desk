@@ -10,7 +10,9 @@
 {% macro case_link(case) -%}
   <a class="case-link" href="{{ url_for('case_detail', case_number=case.case_number).path }}"
      title="{{ case.title }}">
-    <span>{{ case.title }}</span>
+    <span class="case-link-text">
+      <span class="case-link-title">{{ case.title }}</span>
+    </span>
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor"
          stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="m6 4 4 4-4 4"/>
@@ -27,7 +29,7 @@
       {% endcall %}
     {% endif %}
 
-    <form class="record-filters" method="get" action="{{ url_for('case_list').path }}" aria-label="Filter cases">
+    <form class="filter-bar" method="get" action="{{ url_for('case_list').path }}" aria-label="Filter cases">
       <div class="filter-field">
         <label for="case-filter-status">Status</label>
         <select id="case-filter-status" name="status">
@@ -51,8 +53,8 @@
         <input id="case-filter-title" type="search" name="q" value="{{ filters.q }}">
       </div>
       <div class="filter-actions">
-        <button class="button" type="submit">Filter</button>
-        <a class="button button-ghost" href="{{ url_for('case_list').path }}">Reset</a>
+        <button class="button button-secondary" type="submit">Filter</button>
+        <a class="button button-quiet" href="{{ url_for('case_list').path }}">Reset</a>
       </div>
     </form>
     {% if cases and is_admin %}
@@ -60,22 +62,18 @@
         <table class="case-table case-table-all" aria-label="All cases">
           <thead>
             <tr>
-              <th scope="col">Case number</th>
-              <th scope="col">Title</th>
+              <th scope="col">Case</th>
               <th scope="col">Owner</th>
               <th scope="col">Status</th>
-              <th scope="col">Created</th>
               <th scope="col">Manifests</th>
             </tr>
           </thead>
           <tbody>
             {% for case in cases %}
               <tr>
-                <td class="mono" title="{{ case.case_number }}">{{ case.case_number }}</td>
                 <td>{{ case_link(case) }}</td>
                 <td title="{{ case.owner_username or '' }}">{{ case.owner_username or "Unknown" }}</td>
                 <td>{{ case_status(case.status) }}</td>
-                <td><time datetime="{{ case.created_at }}">{{ case.created_at[:10] }}</time></td>
                 <td>{{ case.manifest_count }}</td>
               </tr>
             {% endfor %}
@@ -89,9 +87,8 @@
             <tr>
               <th scope="col">Case</th>
               <th scope="col">Status</th>
-              <th scope="col">Created</th>
-              <th scope="col">Manifests</th>
               <th scope="col">Decision</th>
+              <th scope="col">Manifests</th>
             </tr>
           </thead>
           <tbody>
@@ -99,9 +96,8 @@
               <tr>
                 <td>{{ case_link(case) }}</td>
                 <td>{{ case_status(case.status) }}</td>
-                <td><time datetime="{{ case.created_at }}">{{ case.created_at[:10] }}</time></td>
-                <td>{{ case.manifest_count }}</td>
                 <td>{% if case.decision %}{{ analysis_decision(case.decision) }}{% else %}—{% endif %}</td>
+                <td>{{ case.manifest_count }}</td>
               </tr>
             {% endfor %}
           </tbody>

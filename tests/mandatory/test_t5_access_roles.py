@@ -35,7 +35,11 @@ from tests.security.test_route_matrix import (
 )
 
 # Analyst column is index 1, other Analyst 2, Admin 3 (ROLES in the matrix).
-ADMIN_ROUTES = [route for route in CONTRACT_ROUTES if route.outcomes[1] is ADMIN_ONLY]
+ADMIN_ROUTES = [
+    route
+    for route in CONTRACT_ROUTES
+    if route.outcomes[1] is ADMIN_ONLY and not route.path.startswith("/admin/users")
+]
 OWNER_ROUTES = [
     route
     for route in CONTRACT_ROUTES

@@ -151,7 +151,7 @@ def test_admin_lists_all_cases_with_header_columns(users: Users) -> None:
     assert page.status_code == home.status_code == 200
     for text in (page.text, home.text):
         assert "All cases" in text
-        for header in ("Case number", "Title", "Owner", "Status", "Created", "Manifests"):
+        for header in ("Case", "Owner", "Status", "Manifests"):
             assert f">{header}</th>" in text
         assert mine in text
         assert theirs in text
