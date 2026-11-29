@@ -9,10 +9,9 @@
 {% endblock %}
 {% macro case_link(case) -%}
   <a class="case-link" href="{{ url_for('case_detail', case_number=case.case_number).path }}"
-     title="{{ case.title }} {{ case.case_number }}">
+     title="{{ case.title }}">
     <span class="case-link-text">
       <span class="case-link-title">{{ case.title }}</span>
-      <span class="case-link-number">{{ case.case_number }}</span>
     </span>
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor"
          stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -30,7 +29,7 @@
       {% endcall %}
     {% endif %}
 
-    <form class="record-filters" method="get" action="{{ url_for('case_list').path }}" aria-label="Filter cases">
+    <form class="filter-bar" method="get" action="{{ url_for('case_list').path }}" aria-label="Filter cases">
       <div class="filter-field">
         <label for="case-filter-status">Status</label>
         <select id="case-filter-status" name="status">
@@ -54,8 +53,8 @@
         <input id="case-filter-title" type="search" name="q" value="{{ filters.q }}">
       </div>
       <div class="filter-actions">
-        <button class="button" type="submit">Filter</button>
-        <a class="button button-ghost" href="{{ url_for('case_list').path }}">Reset</a>
+        <button class="button button-secondary" type="submit">Filter</button>
+        <a class="button button-quiet" href="{{ url_for('case_list').path }}">Reset</a>
       </div>
     </form>
     {% if cases and is_admin %}

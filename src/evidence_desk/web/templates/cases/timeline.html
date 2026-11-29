@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "page-header.html" import page_header %}
+{% from "pagination.html" import page_link %}
 {% block title %}Timeline · {{ case.title }} · {{ app_name }}{% endblock %}
 
 {% macro event_value(value) %}
@@ -18,7 +19,7 @@
     {{ page_header("Timeline", case.title, url_for('case_detail', case_number=case.case_number).path, "Back to case") }}
     {% set filters = timeline.filters %}
     {% set timeline_url = url_for('case_timeline', case_number=case.case_number).path %}
-    <form class="record-filters" method="get" action="{{ timeline_url }}" aria-label="Filter timeline">
+    <form class="filter-bar" method="get" action="{{ timeline_url }}" aria-label="Filter timeline">
       <div class="filter-field">
         <label for="timeline-type">Type</label>
         <select id="timeline-type" name="type">
@@ -87,9 +88,9 @@
     </div>
     {% if timeline.page.page_count > 1 %}
       <nav class="pagination" aria-label="Timeline pages">
-        {% if timeline.previous_query %}<a rel="prev" class="button button-ghost" href="{{ timeline_url }}{{ timeline.previous_query }}">Previous</a>{% endif %}
+        {% if timeline.previous_query %}{{ page_link('prev', timeline_url ~ timeline.previous_query) }}{% endif %}
         <span>Page {{ timeline.page.number }} of {{ timeline.page.page_count }}</span>
-        {% if timeline.next_query %}<a rel="next" class="button button-ghost" href="{{ timeline_url }}{{ timeline.next_query }}">Next</a>{% endif %}
+        {% if timeline.next_query %}{{ page_link('next', timeline_url ~ timeline.next_query) }}{% endif %}
       </nav>
     {% endif %}
 
