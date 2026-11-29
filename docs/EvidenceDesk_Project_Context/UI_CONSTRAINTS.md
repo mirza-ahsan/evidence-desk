@@ -8,14 +8,20 @@
 
 ## Layout and navigation
 
-- Keep the brand on the left, primary navigation centered, and theme and sign-out controls on the right. Use the same segmented style for navigation and theme controls.
-- Give each page one descriptive heading. Put the main action beside it. Add brief context only when it helps users understand the page or act.
-- Use compact tables, subtle borders, and flat surfaces. Avoid raised panels, decorative copy, badges, and emojis.
-- Show a labeled back arrow on case detail pages. Use dialogs for quick actions and audit details. Keep keyboard focus predictable and return it to the trigger when a dialog closes.
+- Use the shared container, capped at 1200px, for the header and main content. Headings, filters, and tables share the same content edge. Use the 4, 8, 12, 16, and 24px spacing tokens for component rhythm.
+- Use a sticky 44px header with plain navigation links beside the brand and theme, username, and sign-out controls on the right. Keep both theme icons visible. The Admin sidebar uses a soft active surface and a separate primary marker to the left. Below 720px, use a native menu disclosure.
+- Give each page one descriptive heading. Align the main action to its right and center it vertically. Match the action height to filter controls.
+- Keep visible keyboard focus, a skip link, and reduced-motion support. Use a labeled back arrow on case details. Restore focus to dialog triggers when dialogs close.
+- Use flat surfaces, consistent borders, compact tables, and concise copy. Avoid badges, emojis, and decorative text.
 
 ## Themes and evidence display
 
-- Use the existing light and dark palettes. Persist the user's choice across navigation and reloads.
-- Pair status colors with distinct icons and accessible labels. Keep the sign-out icon in the warning color.
-- Truncate long values in tables and show full values in the detail view. Use plain field labels and thin dividers to separate detail rows.
-- Show compact timestamps in lists. Timestamp values remain in UTC and the detailed views identify the timezone where relevant.
+- Use the shared light and dark tokens. Persist theme preferences and apply them before the stylesheet paints. Keep sign-out warning-colored.
+- Left-align table text and right-align numbers and action columns. Use tabular figures, compact rows, hover feedback, and sticky headers in scrollable table regions.
+- Use fixed-width monospace UTC timestamps and truncate hashes in tables. Preserve full values in detail views or make them available on inspection. Use muted labels, a 160px label column where space permits, and 1px row dividers.
+- Use a timeline rail with a fixed-width time column. Keep event types readable as text and use distinct markers when event type is exposed in the markup.
+- Pair semantic success, warning, error, and info colors with distinct icon shapes and accessible labels. Use a 3px status edge for inline messages. Empty states should state the next action in one short line where one exists.
+
+## Sign-in page
+
+Sign-in is the only screen with a brand panel and workflow tiles. The compact form stays in view on small screens. Other pages keep the flat, compact layout.
