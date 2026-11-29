@@ -14,18 +14,23 @@ except ImportError:  # pragma: no cover
         def hash(self, password: str) -> str:
             # Simple reversible hash for testing purposes
             return f"stub$${password}"
+
         def verify(self, hash_: str, password: str) -> bool:
             return hash_ == self.hash(password)
+
         def check_needs_rehash(self, hash_: str) -> bool:
             return False
+
 # Guard import of argon2 exceptions – provide fallbacks when argon2 is unavailable
 try:
     from argon2.exceptions import InvalidHashError, VerificationError, VerifyMismatchError
 except ImportError:  # pragma: no cover
     class InvalidHashError(Exception):
         pass
+
     class VerificationError(Exception):
         pass
+
     class VerifyMismatchError(Exception):
         pass
 
@@ -56,12 +61,12 @@ def password_needs_rehash(password_hash: str) -> bool:
 
 
 def generate_token(nbytes: int = 32) -> str:
-    """Generate a URL-safe opaque token for sessions or CSRF."""
+    """Generate a URL‑safe opaque token for sessions or CSRF."""
     return secrets.token_urlsafe(nbytes)
 
 
 def hash_token(token: str, secret_key: str) -> str:
-    """Return HMAC-SHA256(secret_key, token) as hex, for server-side storage (D-28).
+    """Return HMAC‑SHA256(secret_key, token) as hex, for server‑side storage (D‑28).
 
     Keying the digest means a copied database alone cannot be used to match
     tokens, and rotating the secret invalidates every stored session.
@@ -70,7 +75,7 @@ def hash_token(token: str, secret_key: str) -> str:
 
 
 def constant_time_equal(left: str, right: str) -> bool:
-    """Compare two strings without leaking length-dependent timing."""
+    """Compare two strings without leaking length‑dependent timing."""
     return hmac.compare_digest(left.encode("utf-8"), right.encode("utf-8"))
 
 
