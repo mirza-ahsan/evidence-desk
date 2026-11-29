@@ -172,7 +172,10 @@ def admin_user_reset_password(
         )
     except AppError as exc:
         return _render_users(
-            request, service, error=exc.message, status_code=exc.status_code,
+            request,
+            service,
+            error=exc.message,
+            status_code=exc.status_code,
             reset_user_id=user_id if exc.status_code != 404 else None,
         )
     return RedirectResponse(_users_url(request, "password-reset"), status_code=303)
@@ -223,12 +226,15 @@ def account_username_submit(
 ) -> HTMLResponse | RedirectResponse:
     try:
         service.change_username(
-            user=user, username=username, current_password=current_password,
+            user=user,
+            username=username,
+            current_password=current_password,
             correlation_id=get_request_id(request),
         )
     except AppError as exc:
         return render(
-            request, "account/settings.html",
+            request,
+            "account/settings.html",
             {"username_error": exc.message, "username_value": username},
             status_code=exc.status_code,
         )

@@ -245,9 +245,7 @@ class AuthService:
         self._validate_password(new_password)
         with self._database.transaction() as connection:
             user = self._require_user(connection, user_id)
-            self._users.update_password_hash(
-                connection, user.id, hash_password(new_password)
-            )
+            self._users.update_password_hash(connection, user.id, hash_password(new_password))
             self._sessions.revoke_all_for_user(connection, user.id)
             self._audit.append(
                 connection,
@@ -276,9 +274,7 @@ class AuthService:
             record = self._require_user(connection, user.id)
             valid = verify_password(current_password, record.password_hash)
             if valid:
-                self._users.update_password_hash(
-                    connection, record.id, hash_password(new_password)
-                )
+                self._users.update_password_hash(connection, record.id, hash_password(new_password))
                 self._sessions.revoke_all_for_user(connection, record.id)
             self._audit.append(
                 connection,
@@ -310,9 +306,14 @@ class AuthService:
                 return
             self._users.update_username(connection, record.id, username)
             self._audit.append(
-                connection, action="user.username_change", result="success",
-                target=f"user:{record.id}", actor_user_id=record.id,
-                actor_username=record.username, role=record.role, correlation_id=correlation_id,
+                connection,
+                action="user.username_change",
+                result="success",
+                target=f"user:{record.id}",
+                actor_user_id=record.id,
+                actor_username=record.username,
+                role=record.role,
+                correlation_id=correlation_id,
                 metadata={"new_username": username},
             )
 
@@ -328,9 +329,14 @@ class AuthService:
             self._users.promote(connection, user.id)
             self._sessions.revoke_all_for_user(connection, user.id)
             self._audit.append(
-                connection, action="user.promote", result="success",
-                target=f"user:{user.id}", actor_user_id=admin.id,
-                actor_username=admin.username, role=admin.role, correlation_id=correlation_id,
+                connection,
+                action="user.promote",
+                result="success",
+                target=f"user:{user.id}",
+                actor_user_id=admin.id,
+                actor_username=admin.username,
+                role=admin.role,
+                correlation_id=correlation_id,
                 metadata={"previous_role": user.role, "new_role": "admin"},
             )
 

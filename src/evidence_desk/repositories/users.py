@@ -79,9 +79,7 @@ class UserRepository:
             (1 if active else 0, now_iso(), user_id),
         )
 
-    def update_username(
-        self, connection: sqlite3.Connection, user_id: int, username: str
-    ) -> None:
+    def update_username(self, connection: sqlite3.Connection, user_id: int, username: str) -> None:
         connection.execute(
             "UPDATE users SET username = ?, updated_at = ? WHERE id = ?",
             (username, now_iso(), user_id),

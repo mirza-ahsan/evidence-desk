@@ -315,10 +315,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 if active:
                     print(f"Enabled user '{target.username}'.")
                 else:
-                    print(
-                        f"Disabled user '{target.username}'. "
-                        "Their sessions were signed out."
-                    )
+                    print(f"Disabled user '{target.username}'. Their sessions were signed out.")
         except AppError as exc:
             print(exc.message, file=sys.stderr)
             return 1
