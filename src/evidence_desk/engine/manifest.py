@@ -9,10 +9,7 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass, field
-from pathlib import Path
 from typing import Any
-
-from evidence_desk.engine.hashing import sha256_file
 
 _SHA256_PATTERN = re.compile(r"^[a-f0-9]{64}$")
 
@@ -27,17 +24,6 @@ class Manifest:
     artifact_filename: str
     expected_sha256: str
     metadata: dict[str, Any] = field(default_factory=dict)
-
-
-@dataclass(frozen=True, slots=True)
-class VerificationResult:
-    actual_sha256: str
-    expected_sha256: str
-    matches: bool
-
-    @property
-    def status(self) -> str:
-        return "verified" if self.matches else "rejected"
 
 
 def parse_manifest(payload: str | bytes | dict[str, Any]) -> Manifest:
@@ -67,16 +53,6 @@ def parse_manifest(payload: str | bytes | dict[str, Any]) -> Manifest:
         artifact_filename=artifact_filename,
         expected_sha256=expected_sha256,
         metadata=metadata,
-    )
-
-
-def verify_artifact(artifact_path: Path, manifest: Manifest) -> VerificationResult:
-    """Compare the artifact bytes with the separately supplied expected digest."""
-    actual = sha256_file(artifact_path)
-    return VerificationResult(
-        actual_sha256=actual,
-        expected_sha256=manifest.expected_sha256,
-        matches=actual == manifest.expected_sha256,
     )
 
 

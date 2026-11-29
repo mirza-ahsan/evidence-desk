@@ -75,7 +75,7 @@ The common columns are `occurred_at`, `actor_user_id`, `actor_username`, `role`,
 | `manifest.register` | success / failure | `artifact_filename`, `expected_sha256`, `schema_version` |
 | `evidence.upload` | success / failure | `size_bytes`, `actual_sha256`, `expected_sha256`, `manifest_id`, `event_count`, `duplicate_count`, `quarantined_count` |
 | `analysis.run` | success | `analysis_result_id`, `score`, `threshold`, `decision`, `matched_rules` (codes) |
-| `config.threshold.change` | success | `old_value`, `new_value` |
+| `config.threshold.change` | success / failure | `old_value`, `new_value` (on failure only when the token signature was valid) |
 | `config.threshold.cancel` | success | `old_value`, `proposed_value` |
 | `note.create` | success | `note_id`, `length` (never the body) |
 | `report.export` | success | `report_id`, `content_hash` |
@@ -93,3 +93,22 @@ Add a new migration. **Do not edit `0001_initial.sql`.**
 - `evidence`: `CREATE UNIQUE INDEX ux_evidence_one_verified ON evidence(case_id) WHERE verification_status = 'verified'`.
 - `notes`: application-level limit of 2,000 characters. The DB `CHECK` stays at 10,000.
 - Keep the seeded `score_threshold` of 5.
+
+## 6. Clarifications ratified after the final review (2026-11-29)
+
+These record behaviour the code already had, so the code comments that previously said `CONTRACT-GAP` now point here. They are binding.
+
+| Topic | Rule |
+|---|---|
+| Admin opens a missing case | `404 NOT_FOUND`, **not** audited: an Admin may view every case, so no ownership denial happened. |
+| Failed login reason | `auth.login` failures carry `reason = "invalid_credentials"`, the same for an unknown user, a wrong password and an inactive account. |
+| Evidence filename | Only the base name is kept, for display. It must end in `.json`, be printable and at most 255 characters, otherwise `UNSUPPORTED_FILE_TYPE` (415). |
+| Manifest upload filename | A manifest file not named `*.json` is refused with `UNSUPPORTED_FILE_TYPE` (415). The name is never used to find anything. |
+| Refusals before hashing | Intake steps 2–3 (already verified, wrong manifest, file type, size, empty) are audited as `evidence.upload` failures but create **no** evidence row. Hash and parse rejections (steps 4–5) create a rejected evidence row. |
+| Rejected evidence rows | `stored_filename` holds the placeholder `rejected-<uuid4>`; no file exists for it. |
+| `artifacts.source_format` | The artifact's `format` value (`evidencedesk.browser-artifact`). |
+| Threshold confirmation token | A malformed or forged token, or one issued to another Admin, gets the generic `403 FORBIDDEN`. Refused confirmations are audited as `config.threshold.change` with result `failure` and the error code as `reason` (§4). |
+| Timeline paging | `page` is 1-based. A page past the end shows the last page with a visible notice. Invalid filter values are ignored with a visible notice. |
+| Framework HTTP errors (JSON) | `405` returns `METHOD_NOT_ALLOWED`; any other status raised by the framework returns `HTTP_ERROR`. The body keys are still exactly `code`, `message` and `request_id`. |
+| Health alias | `GET /api/health` is an alias of `GET /healthz` (public, no data beyond readiness). |
+| CLI-only codes | The management CLI reports `CONFLICT` (duplicate username), `MANIFEST_UNREADABLE`, `BACKUP_INVALID`, `BACKUP_CORRUPT`, `BACKUP_FAILED` and `TARGET_EXISTS`. They are printed messages with exit code 1, never HTTP responses. |

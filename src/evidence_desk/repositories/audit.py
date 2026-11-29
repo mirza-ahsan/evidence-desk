@@ -112,19 +112,6 @@ class AuditRepository:
         )
         return int(cursor.lastrowid or 0)
 
-    def list_recent(self, connection: sqlite3.Connection, *, limit: int = 100) -> list[AuditEvent]:
-        bounded_limit = max(1, min(limit, 500))
-        rows = connection.execute(
-            f"""
-            SELECT {_AUDIT_COLUMNS}
-            FROM audit_events
-            ORDER BY id DESC
-            LIMIT ?
-            """,  # noqa: S608 - fixed column list only; values are bound
-            (bounded_limit,),
-        ).fetchall()
-        return [_to_event(row) for row in rows]
-
     def count_filtered(self, connection: sqlite3.Connection, filters: AuditFilters) -> int:
         where, params = _where_clause(filters)
         row = connection.execute(
