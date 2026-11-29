@@ -112,6 +112,8 @@ Run these commands from the repository root (`evidence-desk/`):
    ```
    The application refuses to start without a non-default `EVIDENCE_DESK_SECRET_KEY` (except in `test` mode). Never commit `.env`. See [`recovery.md`](recovery.md) for key protection and rotation details.
 
+   Every setting the app reads is listed with its default in [`.env.example`](../../.env.example). To change one, for example the session lifetime, copy that file to `.env` first, edit it, and then run `uv run evidence-desk init`: it fills in only the secret key and keeps your other lines.
+
 2. **Initialize runtime directories and apply SQLite migrations**:
    ```bash
    uv run evidence-desk init-db
