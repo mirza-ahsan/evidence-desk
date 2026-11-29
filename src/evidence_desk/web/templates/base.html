@@ -3,40 +3,48 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% if theme %}<meta name="color-scheme" content="{{ theme }}">{% endif %}
     <title>{% block title %}{{ app_name }}{% endblock %}</title>
     <script src="{{ url_for('static', path='theme.js') }}?v=3"></script>
-    <link rel="stylesheet" href="{{ url_for('static', path='app.css') }}?v=22">
+    <link rel="stylesheet" href="{{ url_for('static', path='app.css') }}?v=44">
     {% block scripts %}{% endblock %}
   </head>
+{% macro theme_picker() -%}
+  <div class="theme-picker" role="group" aria-label="Color theme" hidden>
+    <button type="button" data-set-theme="light" aria-pressed="false" aria-label="Light mode" title="Light mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+    <button type="button" data-set-theme="dark" aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/></svg></button>
+  </div>
+{%- endmacro %}
+{% macro primary_links() -%}
+  {% set path = request.url.path %}
+  <a href="{{ url_for('case_list').path }}"
+     {% if path == '/' or path == '/cases' or path.startswith('/cases/') %}aria-current="page"{% endif %}>Cases</a>
+  {% if current_user.role == "admin" %}
+    <a href="{{ url_for('admin_users').path }}"
+       {% if path == '/admin' or path.startswith('/admin/') %}aria-current="true"{% endif %}>Admin</a>
+  {% endif %}
+  <a href="{{ url_for('account_settings').path }}"
+     {% if path == '/account' or path.startswith('/account/') %}aria-current="page"{% endif %}>Account</a>
+{%- endmacro %}
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
+    {% block site_header %}
     <header class="site-header">
       <div class="shell header-inner">
-        <a class="brand" href="/">
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-               stroke-width="2" stroke-linecap="round" aria-hidden="true">
-            <path d="M5 3h9l5 5v13H5zM14 3v5h5M8 12h8M8 16h6"/>
-          </svg>
-          {{ app_name }}
-        </a>
+        <a class="site-brand" href="/">{{ app_name }}</a>
         {% if current_user %}
-          <nav class="site-nav" aria-label="Primary">
-            <a href="{{ url_for('case_list').path }}"
-               {% if request.url.path == '/' or request.url.path.startswith('/cases') %}aria-current="page"{% endif %}>Cases</a>
-            {% if current_user.role == "admin" %}
-              <a href="{{ url_for('admin_settings').path }}"
-                 {% if request.url.path.startswith('/admin/settings') %}aria-current="page"{% endif %}>Settings</a>
-              <a href="{{ url_for('admin_audit').path }}"
-                 {% if request.url.path == '/admin/audit' %}aria-current="page"{% endif %}>Audit</a>
-            {% endif %}
-          </nav>
+          <details class="header-navigation">
+            <summary>Menu</summary>
+            <nav class="site-nav" aria-label="Primary">
+              <span class="nav-separator" aria-hidden="true">/</span>
+              {{ primary_links() }}
+            </nav>
+          </details>
         {% endif %}
         <div class="header-actions">
-          <div class="theme-picker" role="group" aria-label="Color theme" hidden>
-            <button type="button" data-set-theme="light" aria-pressed="false" aria-label="Light mode" title="Light mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
-            <button type="button" data-set-theme="dark" aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/></svg></button>
-          </div>
+          {{ theme_picker() }}
           {% if current_user %}
+            <span class="header-username" title="{{ current_user.username }}">{{ current_user.username }}</span>
             <form method="post" action="/logout">
               <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
               <button type="submit" class="button button-quiet icon-button sign-out" aria-label="Sign out" title="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5m-1-8h11m-4-4 4 4-4 4"/></svg></button>
@@ -45,7 +53,8 @@
         </div>
       </div>
     </header>
-    <main id="main" class="shell" tabindex="-1">
+    {% endblock %}
+    <main id="main" class="{% block main_class %}shell{% endblock %}" tabindex="-1">
       {% block content %}{% endblock %}
     </main>
   </body>

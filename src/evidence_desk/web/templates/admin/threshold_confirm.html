@@ -1,7 +1,7 @@
-{% extends "base.html" %}
+{% extends "admin/layout.html" %}
 {% from "page-header.html" import page_header %}
 {% block title %}Confirm threshold change · {{ app_name }}{% endblock %}
-{% block content %}
+{% block admin_content %}
   <div class="workbench">
     {{ page_header("Confirm threshold change", back_href=url_for('admin_settings').path,
                    back_label="Back to settings") }}
