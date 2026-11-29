@@ -34,7 +34,12 @@ from evidence_desk.core.errors import AppError, NotFoundError, RateLimitedError
 from evidence_desk.core.security import constant_time_equal
 from evidence_desk.core.time import now_iso, to_utc_iso
 from evidence_desk.db.database import Database
-from evidence_desk.engine.artifact import ARTIFACT_FORMAT, ArtifactRejected
+from evidence_desk.engine.artifact import (
+    ARTIFACT_FORMAT,
+    MAX_ARTIFACT_BYTES,
+    ArtifactRejected,
+    format_byte_limit,
+)
 from evidence_desk.engine.models import EventType, Rule, TimelineEvent
 from evidence_desk.engine.pipeline import PipelineResult, run_pipeline
 from evidence_desk.engine.timeline import DUPLICATE
@@ -96,7 +101,7 @@ _ERRORS: Final[dict[str, tuple[int, str]]] = {
     "EVIDENCE_ALREADY_VERIFIED": (409, "This case already has verified evidence."),
     "MANIFEST_REQUIRED": (422, "Choose one of this case's registered manifests."),
     "UNSUPPORTED_FILE_TYPE": (415, "Upload the artifact as a .json file."),
-    "FILE_TOO_LARGE": (413, "The artifact must be at most 2 MiB."),
+    "FILE_TOO_LARGE": (413, "The artifact must be at most {limit}."),
     "EMPTY_FILE": (422, "The artifact file is empty."),
     "HASH_MISMATCH": (
         422,
@@ -111,8 +116,10 @@ _ERRORS: Final[dict[str, tuple[int, str]]] = {
 }
 
 
-def intake_error(code: str) -> AppError:
+def intake_error(code: str, *, max_upload_bytes: int = MAX_ARTIFACT_BYTES) -> AppError:
+    """Public error for an intake code; size messages use the configured limit."""
     status_code, message = _ERRORS[code]
+    message = message.format(limit=format_byte_limit(max_upload_bytes))
     return AppError(code, message, status_code=status_code)
 
 
@@ -318,12 +325,14 @@ class IntakeService:
             payload = temp_path.read_bytes()
             rules, threshold = self._load_rules_and_threshold()
             try:
-                result = run_pipeline(payload, rules, threshold=threshold)
+                result = run_pipeline(
+                    payload, rules, threshold=threshold, max_bytes=self._max_upload_bytes
+                )
             except ArtifactRejected as exc:
                 code = exc.code if exc.code in _ERRORS else "INVALID_STRUCTURE"
                 self._reject(user, case, manifest, original_filename, spooled, code, correlation_id)
                 failure.audited = True
-                raise intake_error(code) from None
+                raise intake_error(code, max_upload_bytes=self._max_upload_bytes) from None
 
             # Step 6: one transaction, then move the file into place.
             outcome = self._persist(
@@ -352,7 +361,7 @@ class IntakeService:
                 digest.update(chunk)
                 handle.write(chunk)
         if total > limit:
-            raise intake_error("FILE_TOO_LARGE")
+            raise intake_error("FILE_TOO_LARGE", max_upload_bytes=self._max_upload_bytes)
         if total == 0:
             raise intake_error("EMPTY_FILE")
         return _Spooled(size_bytes=total, actual_sha256=digest.hexdigest())

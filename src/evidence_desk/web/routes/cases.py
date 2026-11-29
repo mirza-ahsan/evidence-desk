@@ -29,6 +29,7 @@ from evidence_desk.api.deps import (
 from evidence_desk.core.config import Settings
 from evidence_desk.core.errors import AppError
 from evidence_desk.db.database import Database
+from evidence_desk.engine.artifact import format_byte_limit
 from evidence_desk.services.analysis import analysis_panel, rerun_analysis
 from evidence_desk.services.auth import AuthUser
 from evidence_desk.services.cases import (
@@ -172,7 +173,7 @@ def _render_case(
             "evidence_error": evidence_error,
             "analysis": analysis_panel(database, case) if is_owner else None,
             "evidence_notice": _EVIDENCE_NOTICES.get(request.query_params.get("evidence", "")),
-            "max_upload_mib": settings.max_upload_bytes / (1024 * 1024),
+            "max_upload_label": format_byte_limit(settings.max_upload_bytes),
         },
         status_code=status_code,
     )

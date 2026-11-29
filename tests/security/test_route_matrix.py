@@ -96,12 +96,6 @@ CONTRACT_ROUTES = (
 # Public infrastructure outside §1, listed explicitly so discovery has no exclusions.
 INFRASTRUCTURE_ROUTES = (
     Route("GET", "/api/health", (PUBLIC, PUBLIC, PUBLIC, PUBLIC)),
-    Route("GET", "/api/docs", (PUBLIC, PUBLIC, PUBLIC, PUBLIC)),
-    Route("HEAD", "/api/docs", (PUBLIC, PUBLIC, PUBLIC, PUBLIC)),
-    Route("GET", "/api/openapi.json", (PUBLIC, PUBLIC, PUBLIC, PUBLIC)),
-    Route("HEAD", "/api/openapi.json", (PUBLIC, PUBLIC, PUBLIC, PUBLIC)),
-    Route("GET", "/docs/oauth2-redirect", (PUBLIC, PUBLIC, PUBLIC, PUBLIC)),
-    Route("HEAD", "/docs/oauth2-redirect", (PUBLIC, PUBLIC, PUBLIC, PUBLIC)),
     Route("GET", "/static", (PUBLIC, PUBLIC, PUBLIC, PUBLIC)),
     Route("HEAD", "/static", (PUBLIC, PUBLIC, PUBLIC, PUBLIC)),
 )

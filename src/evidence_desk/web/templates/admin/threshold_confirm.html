@@ -23,7 +23,7 @@
       <p class="muted settings-note">
         Confirming changes the threshold from {{ review.current }} to {{ review.proposed }}
         for analyses run from now on. The score is a triage indicator, not proof of malicious
-        activity or intent. This confirmation is valid for 5 minutes.
+        activity or intent. This confirmation is valid for {{ confirmation_minutes }} minutes.
       </p>
       <form method="post" action="{{ url_for('admin_threshold_confirm').path }}" class="confirm-actions">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">

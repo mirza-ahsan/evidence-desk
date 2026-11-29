@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from uuid import uuid4
 
 from evidence_desk.core.errors import AppError, AuthorizationError, NotFoundError
+from evidence_desk.core.limits import MAX_CASE_TITLE_LENGTH
 from evidence_desk.core.time import now_iso
 from evidence_desk.db.database import Database
 from evidence_desk.repositories.audit import AuditRepository
@@ -135,10 +136,10 @@ def case_manifests(database: Database, case: CaseHeader) -> list[sqlite3.Row]:
 def create_case(database: Database, user: AuthUser, title: str, request_id: str) -> str:
     require_analyst_role(user)
     title = title.strip()
-    if not 1 <= len(title) <= 200 or not title.isprintable():
+    if not 1 <= len(title) <= MAX_CASE_TITLE_LENGTH or not title.isprintable():
         raise AppError(
             "INVALID_CASE_TITLE",
-            "Enter a title with 1 to 200 printable characters.",
+            f"Enter a title with 1 to {MAX_CASE_TITLE_LENGTH} printable characters.",
             status_code=422,
         )
 
