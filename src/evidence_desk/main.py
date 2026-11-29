@@ -51,7 +51,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(
         title=resolved_settings.app_name,
         version=__version__,
-        description="Local case-management and analysis tool for synthetic browser artifacts.",
+        description="Local case-management and triage tool for synthetic browser artifacts.",
         lifespan=lifespan,
         # No interactive API docs: Swagger UI loads scripts from a CDN, which the
         # CSP (script-src 'self') blocks, and the JSON API is not a deliverable.
