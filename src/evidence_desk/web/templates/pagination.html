@@ -1,6 +1,6 @@
 {% macro page_link(direction, href) -%}
   {% set label = "Previous page" if direction == "prev" else "Next page" %}
-  <a rel="{{ direction }}" class="button button-quiet icon-button" href="{{ href }}"
+  <a rel="{{ direction }}" href="{{ href }}" class="button button-quiet icon-button"
      aria-label="{{ label }}" title="{{ label }}">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
