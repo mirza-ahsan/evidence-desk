@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sqlite3
 from dataclasses import dataclass
 from datetime import timedelta
 
@@ -152,14 +153,19 @@ class AuthService:
                 correlation_id=correlation_id,
             )
 
-    def create_user(self, *, username: str, password: str, role: str) -> AuthUser:
-        normalized_username = username.strip()
-        if not normalized_username or len(normalized_username) > 64:
-            raise AppError("VALIDATION_FAILED", "Username must be between 1 and 64 characters.")
+    def create_user(
+        self,
+        *,
+        username: str,
+        password: str,
+        role: str,
+        actor: AuthUser | None = None,
+        correlation_id: str | None = None,
+    ) -> AuthUser:
+        normalized_username = self._validate_username(username)
         if role not in VALID_ROLES:
             raise AppError("VALIDATION_FAILED", "Role must be 'admin' or 'analyst'.")
-        if len(password) < 12:
-            raise AppError("VALIDATION_FAILED", "Password must be at least 12 characters.")
+        self._validate_password(password)
 
         with self._database.transaction() as connection:
             if self._users.get_by_username(connection, normalized_username) is not None:
@@ -181,10 +187,152 @@ class AuthService:
                 result="success",
                 # The management CLI is not a signed-in user: no role, and no
                 # error-code reason (application.md §4).
-                actor_username="cli",
+                actor_user_id=actor.id if actor else None,
+                actor_username=actor.username if actor else "cli",
+                role=actor.role if actor else None,
+                correlation_id=correlation_id,
                 metadata={"created_role": user.role},
             )
             return self._to_auth_user(user)
+
+    def list_users(self) -> list[UserRecord]:
+        with self._database.connect() as connection:
+            return self._users.list_all(connection)
+
+    def get_user_by_username(self, username: str) -> UserRecord:
+        with self._database.connect() as connection:
+            user = self._users.get_by_username(connection, username.strip())
+        if user is None:
+            raise AppError("NOT_FOUND", "User not found.", status_code=404)
+        return user
+
+    def set_user_active(
+        self,
+        *,
+        user_id: int,
+        active: bool,
+        actor: AuthUser | None = None,
+        correlation_id: str | None = None,
+    ) -> UserRecord:
+        if actor is not None and actor.id == user_id and not active:
+            raise AppError("VALIDATION_FAILED", "You cannot disable your own account.")
+        with self._database.transaction() as connection:
+            user = self._require_user(connection, user_id)
+            self._users.set_active(connection, user.id, active=active)
+            if not active:
+                # A disabled account must not keep working through a live session.
+                self._sessions.revoke_all_for_user(connection, user.id)
+            self._audit.append(
+                connection,
+                action="user.enable" if active else "user.disable",
+                target=f"user:{user.id}",
+                result="success",
+                actor_user_id=actor.id if actor else None,
+                actor_username=actor.username if actor else "cli",
+                role=actor.role if actor else None,
+                correlation_id=correlation_id,
+            )
+            return user
+
+    def reset_password(
+        self,
+        *,
+        user_id: int,
+        new_password: str,
+        actor: AuthUser | None = None,
+        correlation_id: str | None = None,
+    ) -> UserRecord:
+        self._validate_password(new_password)
+        with self._database.transaction() as connection:
+            user = self._require_user(connection, user_id)
+            self._users.update_password_hash(
+                connection, user.id, hash_password(new_password)
+            )
+            self._sessions.revoke_all_for_user(connection, user.id)
+            self._audit.append(
+                connection,
+                action="user.password_reset",
+                target=f"user:{user.id}",
+                result="success",
+                actor_user_id=actor.id if actor else None,
+                actor_username=actor.username if actor else "cli",
+                role=actor.role if actor else None,
+                correlation_id=correlation_id,
+            )
+            return user
+
+    def change_password(
+        self,
+        *,
+        user: AuthUser,
+        current_password: str,
+        new_password: str,
+        correlation_id: str | None = None,
+    ) -> None:
+        """Change the signed-in user's own password and sign out every session."""
+        self._validate_password(new_password)
+        valid = False
+        with self._database.transaction() as connection:
+            record = self._require_user(connection, user.id)
+            valid = verify_password(current_password, record.password_hash)
+            if valid:
+                self._users.update_password_hash(
+                    connection, record.id, hash_password(new_password)
+                )
+                self._sessions.revoke_all_for_user(connection, record.id)
+            self._audit.append(
+                connection,
+                action="user.password_change",
+                target=f"user:{record.id}",
+                result="success" if valid else "failure",
+                reason=None if valid else "VALIDATION_FAILED",
+                actor_user_id=user.id,
+                actor_username=user.username,
+                role=user.role,
+                correlation_id=correlation_id,
+            )
+        if not valid:
+            raise AppError("VALIDATION_FAILED", "Current password is not correct.")
+
+    def change_username(
+        self, *, user: AuthUser, username: str, current_password: str, correlation_id: str
+    ) -> None:
+        username = self._validate_username(username)
+        with self._database.transaction() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            record = self._require_user(connection, user.id)
+            if not record.is_active or not verify_password(current_password, record.password_hash):
+                raise AppError("VALIDATION_FAILED", "Current password is not correct.")
+            existing = self._users.get_by_username(connection, username)
+            if existing is not None and existing.id != record.id:
+                raise AppError("CONFLICT", "That username is already in use.", status_code=409)
+            if username == record.username:
+                return
+            self._users.update_username(connection, record.id, username)
+            self._audit.append(
+                connection, action="user.username_change", result="success",
+                target=f"user:{record.id}", actor_user_id=record.id,
+                actor_username=record.username, role=record.role, correlation_id=correlation_id,
+                metadata={"new_username": username},
+            )
+
+    def promote_user(self, *, user_id: int, actor: AuthUser, correlation_id: str) -> None:
+        with self._database.transaction() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            admin = self._require_user(connection, actor.id)
+            if not admin.is_active or admin.role != "admin":
+                raise AppError("FORBIDDEN", "Administrator access required.", status_code=403)
+            user = self._require_user(connection, user_id)
+            if not user.is_active or user.role != "analyst":
+                raise AppError("VALIDATION_FAILED", "Only active analysts can be promoted.")
+            self._users.promote(connection, user.id)
+            self._sessions.revoke_all_for_user(connection, user.id)
+            self._audit.append(
+                connection, action="user.promote", result="success",
+                target=f"user:{user.id}", actor_user_id=admin.id,
+                actor_username=admin.username, role=admin.role, correlation_id=correlation_id,
+                metadata={"previous_role": user.role, "new_role": "admin"},
+            )
 
     def record_access_denied(
         self,
@@ -268,6 +416,28 @@ class AuthService:
 
     def _token_hash(self, token: str) -> str:
         return hash_token(token, self._settings.secret_key.get_secret_value())
+
+    @staticmethod
+    def _validate_username(username: str) -> str:
+        normalized = username.strip()
+        if not normalized or len(normalized) > 64:
+            raise AppError("VALIDATION_FAILED", "Username must be between 1 and 64 characters.")
+        if not normalized.isprintable():
+            raise AppError("VALIDATION_FAILED", "Username must use printable characters.")
+        return normalized
+
+    @staticmethod
+    def _validate_password(password: str) -> None:
+        if len(password) < 12:
+            raise AppError("VALIDATION_FAILED", "Password must be at least 12 characters.")
+        if len(password) > 1024:
+            raise AppError("VALIDATION_FAILED", "Password must be at most 1024 characters.")
+
+    def _require_user(self, connection: sqlite3.Connection, user_id: int) -> UserRecord:
+        user = self._users.get_by_id(connection, user_id)
+        if user is None:
+            raise AppError("NOT_FOUND", "User not found.", status_code=404)
+        return user
 
     @staticmethod
     def _to_auth_user(user: UserRecord) -> AuthUser:

@@ -59,12 +59,38 @@ class UserRepository:
             raise RuntimeError("user insert did not produce a readable row")
         return created
 
+    def list_all(self, connection: sqlite3.Connection) -> list[UserRecord]:
+        rows = connection.execute(
+            f"SELECT {self._COLUMNS} FROM users ORDER BY username COLLATE NOCASE"  # noqa: S608
+        ).fetchall()
+        return [self._to_record(row) for row in rows]
+
     def update_password_hash(
         self, connection: sqlite3.Connection, user_id: int, password_hash: str
     ) -> None:
         connection.execute(
             "UPDATE users SET password_hash = ?, updated_at = ? WHERE id = ?",
             (password_hash, now_iso(), user_id),
+        )
+
+    def set_active(self, connection: sqlite3.Connection, user_id: int, *, active: bool) -> None:
+        connection.execute(
+            "UPDATE users SET is_active = ?, updated_at = ? WHERE id = ?",
+            (1 if active else 0, now_iso(), user_id),
+        )
+
+    def update_username(
+        self, connection: sqlite3.Connection, user_id: int, username: str
+    ) -> None:
+        connection.execute(
+            "UPDATE users SET username = ?, updated_at = ? WHERE id = ?",
+            (username, now_iso(), user_id),
+        )
+
+    def promote(self, connection: sqlite3.Connection, user_id: int) -> None:
+        connection.execute(
+            "UPDATE users SET role = 'admin', updated_at = ? WHERE id = ?",
+            (now_iso(), user_id),
         )
 
     def count(self, connection: sqlite3.Connection) -> int:

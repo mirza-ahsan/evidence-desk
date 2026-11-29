@@ -20,6 +20,10 @@ AUDIT_METADATA_ALLOWLIST: dict[str, frozenset[str]] = {
     "csrf.rejected": frozenset({"method", "path"}),
     "access.denied": frozenset({"method", "path", "required_role"}),
     "user.create": frozenset({"created_role"}),
+    "user.disable": frozenset(),
+    "user.enable": frozenset(),
+    "user.password_reset": frozenset(),
+    "user.password_change": frozenset(),
     "case.create": frozenset(),
     "manifest.register": frozenset({"artifact_filename", "expected_sha256", "schema_version"}),
     "evidence.upload": frozenset(
