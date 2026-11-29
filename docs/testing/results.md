@@ -4,10 +4,10 @@
 
 | Run metadata | Value |
 |---|---|
-| Git commit | `d7fe73818d0b2879d762e4267fca0deb09acc5b5` |
+| Git commit | `6b8531b6c8e60c0fbbe1e83345bb932324318d87` |
 | Uncommitted changes at run time | no |
-| Run at (UTC) | 2026-11-28T23:56:09Z |
-| Python / platform | 3.13.16 / Linux x86_64 |
+| Run at (UTC) | 2026-11-29T01:04:02Z |
+| Python / platform | 3.12.15 / Linux x86_64 |
 
 Everything below is deterministic except the timings and the metadata above. The fixture corpus is small and synthetic: the detection figures describe this corpus only and are **not** an estimate of real-world accuracy. A triage score is a review indicator, not proof of malicious activity or intent.
 
@@ -15,9 +15,9 @@ Everything below is deterministic except the timings and the metadata above. The
 
 | Criterion | Evidence | Status |
 |---|---|---|
-| At least 80% of automated tests pass | 100.00% (1349/1349 executed) | met |
+| At least 80% of automated tests pass | 100.00% (1340/1340 executed) | met |
 | Mandatory cases T1-T6 and T-final pass | 14/14 passed | met |
-| Zero unresolved critical defects (authorization, injection, secret exposure, unsafe file handling) | tests/security: 190 passed, 0 failed/xfailed; 0 known-defect xfails in the whole suite | met (none open) |
+| Zero unresolved critical defects (authorization, injection, secret exposure, unsafe file handling) | tests/security: 166 passed, 0 failed/xfailed; 0 known-defect xfails in the whole suite | met (none open) |
 | Rule coverage reported | 100% of 6 rules | reported |
 | False positives / false negatives reported | FP 0/4, FN 0/4 | reported |
 | Per-fixture decision latency reported | 17 fixtures | reported |
@@ -49,16 +49,16 @@ Command: `uv run pytest --cov` over the whole suite (exit code 0).
 
 | Tests | Passed | Failed | Errors | Skipped | Known-defect xfails | Pass rate |
 |---|---|---|---|---|---|---|
-| 1350 | 1349 | 0 | 0 | 1 | 0 | 100.00% |
+| 1341 | 1340 | 0 | 0 | 1 | 0 | 100.00% |
 
 Pass rate = passed / executed, where executed = all tests minus skipped tests. A known-defect xfail counts as executed and not passed.
 
 | Area | Tests | Passed | Failed | Errors | Skipped | Xfailed |
 |---|---|---|---|---|---|---|
-| tests (top level) | 868 | 868 | 0 | 0 | 0 | 0 |
+| tests (top level) | 883 | 883 | 0 | 0 | 0 | 0 |
 | tests/engine | 278 | 277 | 0 | 0 | 1 | 0 |
 | tests/mandatory | 14 | 14 | 0 | 0 | 0 | 0 |
-| tests/security | 190 | 190 | 0 | 0 | 0 | 0 |
+| tests/security | 166 | 166 | 0 | 0 | 0 | 0 |
 
 Skipped tests (by design):
 
@@ -72,7 +72,7 @@ Known defects (strict xfails):
 
 | Line coverage | Branch coverage | Line+branch (coverage.py total) | Statements | Branches |
 |---|---|---|---|---|
-| 98.12% | 92.49% | 97.25% | 3413 | 626 |
+| 98.33% | 92.43% | 97.41% | 3423 | 634 |
 
 ## 4. Detection metrics over the S03 corpus
 
@@ -135,20 +135,20 @@ Expected values come from `tests/fixtures/expected/outcomes.json`.
 
 | Fixture | Pipeline runs | Pipeline median (ms) | Pipeline p95 (ms) | HTTP runs | HTTP status | HTTP median (ms) | HTTP p95 (ms) |
 |---|---|---|---|---|---|---|---|
-| normal-01-student | 20 | 0.206 | 0.249 | 5 | 303 | 5.346 | 6.626 |
-| normal-02-developer | 20 | 0.213 | 0.253 | 5 | 303 | 5.083 | 6.041 |
-| normal-03-shopper | 20 | 0.202 | 0.229 | 5 | 303 | 5.324 | 5.609 |
-| normal-04-messy-types | 20 | 0.210 | 0.256 | 5 | 303 | 5.889 | 7.131 |
-| adverse-01-credential-tools | 20 | 0.212 | 0.269 | 5 | 303 | 5.906 | 6.649 |
-| adverse-02-anti-forensics | 20 | 0.208 | 0.244 | 5 | 303 | 6.201 | 8.716 |
-| adverse-03-bookmarks | 20 | 0.217 | 0.251 | 5 | 303 | 5.363 | 5.434 |
-| adverse-04-threshold-boundary | 20 | 0.204 | 0.232 | 5 | 303 | 4.934 | 6.428 |
-| edge-timezones | 20 | 0.269 | 0.360 | 5 | 303 | 5.736 | 6.149 |
-| edge-missing-fields | 20 | 0.266 | 0.310 | 5 | 303 | 5.142 | 5.797 |
-| edge-duplicates | 20 | 0.365 | 0.480 | 5 | 303 | 5.315 | 6.699 |
-| edge-naive-no-tz | 20 | 0.133 | 0.161 | 5 | 303 | 5.227 | 5.879 |
-| security-tampered | 0 | n/a | n/a | 5 | 422 | 5.855 | 24.079 |
-| security-malformed | 20 | 0.004 | 0.008 | 5 | 422 | 6.351 | 8.380 |
-| security-wrong-schema | 20 | 0.015 | 0.019 | 5 | 422 | 6.214 | 6.793 |
-| security-not-json | 20 | 0.001 | 0.003 | 5 | 422 | 7.746 | 8.272 |
-| security-empty | 20 | 0.001 | 0.001 | 5 | 422 | 5.625 | 5.761 |
+| normal-01-student | 20 | 0.197 | 0.224 | 5 | 303 | 6.139 | 6.246 |
+| normal-02-developer | 20 | 0.215 | 0.252 | 5 | 303 | 5.039 | 5.921 |
+| normal-03-shopper | 20 | 0.202 | 0.230 | 5 | 303 | 5.904 | 7.189 |
+| normal-04-messy-types | 20 | 0.205 | 0.403 | 5 | 303 | 4.984 | 5.063 |
+| adverse-01-credential-tools | 20 | 0.205 | 0.235 | 5 | 303 | 6.896 | 7.052 |
+| adverse-02-anti-forensics | 20 | 0.216 | 0.427 | 5 | 303 | 5.127 | 20.220 |
+| adverse-03-bookmarks | 20 | 0.214 | 0.240 | 5 | 303 | 5.643 | 6.787 |
+| adverse-04-threshold-boundary | 20 | 0.204 | 0.246 | 5 | 303 | 5.273 | 6.466 |
+| edge-timezones | 20 | 0.264 | 0.301 | 5 | 303 | 5.333 | 5.745 |
+| edge-missing-fields | 20 | 0.239 | 0.265 | 5 | 303 | 5.493 | 5.819 |
+| edge-duplicates | 20 | 0.329 | 0.354 | 5 | 303 | 5.071 | 6.417 |
+| edge-naive-no-tz | 20 | 0.136 | 0.186 | 5 | 303 | 5.063 | 5.123 |
+| security-tampered | 0 | n/a | n/a | 5 | 422 | 5.643 | 22.905 |
+| security-malformed | 20 | 0.004 | 0.008 | 5 | 422 | 5.719 | 6.187 |
+| security-wrong-schema | 20 | 0.014 | 0.019 | 5 | 422 | 6.201 | 6.484 |
+| security-not-json | 20 | 0.001 | 0.003 | 5 | 422 | 6.040 | 6.214 |
+| security-empty | 20 | 0.001 | 0.001 | 5 | 422 | 5.160 | 5.954 |
