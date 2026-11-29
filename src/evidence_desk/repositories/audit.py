@@ -24,6 +24,8 @@ AUDIT_METADATA_ALLOWLIST: dict[str, frozenset[str]] = {
     "user.enable": frozenset(),
     "user.password_reset": frozenset(),
     "user.password_change": frozenset(),
+    "user.username_change": frozenset({"new_username"}),
+    "user.promote": frozenset({"previous_role", "new_role"}),
     "case.create": frozenset(),
     "manifest.register": frozenset({"artifact_filename", "expected_sha256", "schema_version"}),
     "evidence.upload": frozenset(

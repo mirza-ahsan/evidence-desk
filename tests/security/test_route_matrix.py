@@ -87,6 +87,16 @@ CONTRACT_ROUTES = (
     Route("GET", "/cases/{case_number}/timeline", (AUTH, PUBLIC, OWNER_ONLY, ANALYST_ONLY), "S07"),
     Route("POST", "/cases/{case_number}/notes", (AUTH, REDIRECT, OWNER_ONLY, ANALYST_ONLY)),
     Route("GET", "/cases/{case_number}/report", (AUTH, PUBLIC, OWNER_ONLY, ANALYST_ONLY), "S10"),
+    Route("GET", "/account", (AUTH, PUBLIC, PUBLIC, PUBLIC)),
+    Route("GET", "/account/password", (AUTH, REDIRECT, REDIRECT, REDIRECT)),
+    Route("POST", "/account/username", (AUTH, REDIRECT, REDIRECT, REDIRECT)),
+    Route("POST", "/account/password", (AUTH, REDIRECT, REDIRECT, REDIRECT)),
+    Route("GET", "/admin/users", (AUTH, ADMIN_ONLY, ADMIN_ONLY, PUBLIC)),
+    Route("POST", "/admin/users", (AUTH, ADMIN_ONLY, ADMIN_ONLY, REDIRECT)),
+    Route("POST", "/admin/users/{user_id}/disable", (AUTH, ADMIN_ONLY, ADMIN_ONLY, REDIRECT)),
+    Route("POST", "/admin/users/{user_id}/enable", (AUTH, ADMIN_ONLY, ADMIN_ONLY, REDIRECT)),
+    Route("POST", "/admin/users/{user_id}/password", (AUTH, ADMIN_ONLY, ADMIN_ONLY, REDIRECT)),
+    Route("POST", "/admin/users/{user_id}/promote", (AUTH, ADMIN_ONLY, ADMIN_ONLY, REDIRECT)),
     Route("GET", "/admin/audit", (AUTH, ADMIN_ONLY, ADMIN_ONLY, PUBLIC)),
     Route("GET", "/admin/settings", (AUTH, ADMIN_ONLY, ADMIN_ONLY, PUBLIC)),
     Route("POST", "/admin/settings/threshold/review", (AUTH, ADMIN_ONLY, ADMIN_ONLY, PUBLIC)),
@@ -134,12 +144,18 @@ def require_installed(route: Route, installed: set[tuple[str, str]]) -> None:
         pytest.skip(f"{route.label} is pending {route.pending}")
 
 
+def route_path(route: Route, owned_case: OwnedCase) -> str:
+    return route.path.replace("{case_number}", owned_case.number).replace(
+        "{user_id}", str(owned_case.owner.id)
+    )
+
+
 @pytest.fixture
 def request_as(
     client: TestClient, owned_case: OwnedCase, create_user: Callable[..., AuthUser]
 ) -> Callable[..., Response]:
     def send(route: Route, role: str, *, with_csrf: bool = True) -> Response:
-        path = route.path.replace("{case_number}", owned_case.number)
+        path = route_path(route, owned_case)
         data: dict[str, str] = {}
         files: dict[str, tuple[str, bytes, str]] = {}
 
@@ -169,6 +185,25 @@ def request_as(
             data = {"username": owned_case.owner.username, "password": TEST_PASSWORD}
         elif route.key == ("POST", "/cases"):
             data = {"title": "Another security test case"}
+        elif route.key == ("POST", "/admin/users"):
+            data = {
+                "username": "new-matrix-user",
+                "role": "analyst",
+                "password": TEST_PASSWORD,
+                "confirm_password": TEST_PASSWORD,
+            }
+        elif route.key == ("POST", "/admin/users/{user_id}/password"):
+            data = {"password": TEST_PASSWORD + "2", "confirm_password": TEST_PASSWORD + "2"}
+        elif route.key == ("POST", "/admin/users/{user_id}/promote"):
+            data = {"confirm": "yes"}
+        elif route.key == ("POST", "/account/username"):
+            data = {"username": "renamed-matrix-user", "current_password": TEST_PASSWORD}
+        elif route.key == ("POST", "/account/password"):
+            data = {
+                "current_password": TEST_PASSWORD,
+                "new_password": TEST_PASSWORD + "2",
+                "confirm_password": TEST_PASSWORD + "2",
+            }
         elif path.endswith("/manifests"):
             files = {
                 "manifest": ("trusted.json", manifest_bytes(NORMAL_ARTIFACT), "application/json")
@@ -238,7 +273,7 @@ def test_route_role_matrix(
         metadata = json.loads(row["metadata_json"])
         assert metadata == {
             "method": route.method,
-            "path": route.path.replace("{case_number}", owned_case.number),
+            "path": route_path(route, owned_case),
             "required_role": expected.required_role,
         }
 
@@ -272,7 +307,7 @@ def test_each_post_rejects_missing_csrf(
     assert row["actor_username"] == (None if role == "anonymous" else role)
     assert json.loads(row["metadata_json"]) == {
         "method": "POST",
-        "path": route.path.replace("{case_number}", owned_case.number),
+        "path": route_path(route, owned_case),
     }
 
 

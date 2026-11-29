@@ -81,6 +81,12 @@ The common columns are `occurred_at`, `actor_user_id`, `actor_username`, `role`,
 | `csrf.rejected` | denied | `method`, `path` (actor columns filled only if a valid session exists) |
 | `access.denied` | denied | `method`, `path`, `required_role` (`admin`, `analyst` or `owner`; `owner` is used for object-ownership 404s) |
 | `user.create` | success | `created_role` |
+| `user.disable` | success | — |
+| `user.enable` | success | — |
+| `user.password_reset` | success | — |
+| `user.password_change` | success / failure | — |
+| `user.username_change` | success | `new_username` |
+| `user.promote` | success | `previous_role`, `new_role` |
 | `case.create` | success | — |
 | `manifest.register` | success / failure | `artifact_filename`, `expected_sha256`, `schema_version` |
 | `evidence.upload` | success / failure | `size_bytes`, `actual_sha256`, `expected_sha256`, `manifest_id`, `event_count`, `duplicate_count`, `quarantined_count` |
