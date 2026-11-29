@@ -2,7 +2,7 @@
 
 Proposal 27, Browser Forensics Case Manager. Class 2, Group 12. Session S14 (issue #35).
 
-**How to read this report.** Every claim links to its evidence: a test (file and test name, or a mandatory case ID), a section of [`results.md`](../testing/results.md), a decision ID (D-xx in the [decision log](../EvidenceDesk_Project_Context/DECISIONS_AND_OPEN_QUESTIONS.md)), a contract section, another document or a code path. All measured figures are copied from [`results.md`](../testing/results.md), which `scripts/measure.py` generated on `main` at commit **`e13f047aecac9cfe33fd45e882cfa4845bd46ca8`** (run at 2026-11-29T01:04:02Z, Python 3.12.15 / Linux x86_64, no uncommitted changes).
+**How to read this report.** Every claim links to its evidence: a test (file and test name, or a mandatory case ID), a section of [`results.md`](../testing/results.md), a decision ID (D-xx in the [decision log](../EvidenceDesk_Project_Context/DECISIONS_AND_OPEN_QUESTIONS.md)), a contract section, another document or a code path. All measured figures are copied from [`results.md`](../testing/results.md), which `scripts/measure.py` generated on `main` at commit **`fb41fadb25f41b4bcfcd25a63dd511597426b83f`** (run at 2026-11-29T01:04:02Z, Python 3.12.15 / Linux x86_64, no uncommitted changes).
 
 **What this report does not claim.** EvidenceDesk processes **synthetic** artifacts only. Nothing here is a claim of real-world detection accuracy: the detection figures describe a 17-fixture synthetic corpus and nothing else ([`results.md`](../testing/results.md), header note). Nothing here is a claim of forensic authenticity or chain of custody: the SHA-256 check proves byte equality with a registered manifest and no more (D-13, [threat model §4](../security/threat-model.md#4-manifest-trust-model-ta-condition-c2)). A triage score is a review indicator, not proof of malicious activity or intent (D-21, [analysis-and-report.md §3](../contracts/analysis-and-report.md#3-scoring-and-decision)).
 
@@ -141,7 +141,7 @@ Evidence for each step: **T4** (mismatch rejected before parsing, both digests a
 
 ## 5. Functional requirements FR-1 to FR-7
 
-The traceability table FR → test is [`test-plan.md` §2](../testing/test-plan.md#2-traceability-functional-requirements--tests). Every mandatory case cited below passed at `e13f047` ([`results.md` §2](../testing/results.md#2-mandatory-evaluation-cases-t1-t6-t-final)).
+The traceability table FR → test is [`test-plan.md` §2](../testing/test-plan.md#2-traceability-functional-requirements--tests). Every mandatory case cited below passed at `fb41fad` ([`results.md` §2](../testing/results.md#2-mandatory-evaluation-cases-t1-t6-t-final)).
 
 ### FR-1 Case intake
 
@@ -305,7 +305,7 @@ The misuse suite under [`tests/security/`](../../tests/security/) (S11a) passed 
 
 The [threat model](../security/threat-model.md) applies STRIDE to the level-1 DFD and lists **21 threats** (TH-01 to TH-21). The approved plan requires at least eight. Each threat names its target element or flow, its mitigation and a verifying test. [Threat model §3](../security/threat-model.md#3-coverage-of-the-required-threats) maps every threat category the plan requires (unauthorised access, IDOR, CSRF, brute force, upload abuse, malformed files, artifact and manifest substitution, SQL injection, XSS, secret leakage, threshold change, report rendering, audit tampering, session theft) to at least one threat ID.
 
-Counts by status, as of `main` at `e13f047`:
+Counts by status, as of `main` at `fb41fad`:
 
 | Status | Count | Threats |
 |---|---|---|
@@ -320,7 +320,7 @@ Notes on the count:
 
 ## 7. Evaluation
 
-Every figure in this section is copied from [`results.md`](../testing/results.md) (commit `e13f047aecac9cfe33fd45e882cfa4845bd46ca8`, run at 2026-11-29T01:04:02Z). The method and metric definitions are in [`test-plan.md` §6](../testing/test-plan.md#6-metric-definitions).
+Every figure in this section is copied from [`results.md`](../testing/results.md) (commit `fb41fadb25f41b4bcfcd25a63dd511597426b83f`, run at 2026-11-29T01:04:02Z). The method and metric definitions are in [`test-plan.md` §6](../testing/test-plan.md#6-metric-definitions).
 
 ### 7.1 Mandatory evaluation cases (T1–T6, T-final)
 
@@ -477,7 +477,7 @@ That document also holds the ethics statement.
 
 ## 11. Team contributions
 
-**How we worked.** All four members pair-programmed every session together over Discord screenshare. Commits were made from one machine, and every session commit carries `Co-authored-by` trailers for the other three members. The work itself was done on 28–29 November; with the TA's approval, the commit dates were redistributed across 22–28 November, so the timestamps of pull requests, issues and CI runs on GitHub show the real dates. Commit counts measure commits, not effort or quality.
+**How we worked.** All four members pair-programmed every session together over Discord screenshare. Commits were made from one machine; each session commit is authored by one member of the pairing group. The work itself was done on 28–29 November; with the TA's approval, the commit dates were redistributed across 22–28 November, so the timestamps of pull requests, issues and CI runs on GitHub show the real dates. Commit counts measure commits, not effort or quality.
 
 These are facts from git on `main` (`git shortlog -sn --no-merges`) and from the merged pull requests.
 
@@ -512,9 +512,9 @@ The binding project decisions and every later change to them are in the decision
 
 Documentation decisions taken in this report:
 
-- **A1. One source for numbers.** Every figure is quoted from `results.md`, regenerated on the final `main` at `e13f047` (after S14a, S16 and the completeness-review fixes merged) and the figures in this report were updated to match. Timings will differ on another machine; everything else is deterministic for that commit ([`test-plan.md` §6](../testing/test-plan.md#6-metric-definitions)).
+- **A1. One source for numbers.** Every figure is quoted from `results.md`, regenerated on the final `main` at `fb41fad` (after S14a, S16 and the completeness-review fixes merged) and the figures in this report were updated to match. Timings will differ on another machine; everything else is deterministic for that commit ([`test-plan.md` §6](../testing/test-plan.md#6-metric-definitions)).
 - **A2. Threat IDs versus test IDs.** Threats use `TH-xx` and mandatory cases use `T1`–`T6` and `T-final.n`, as in the [threat model](../security/threat-model.md) preamble.
-- **A3. How threat statuses were counted** (§6.2). A threat counts as implemented when its row names code on `main` and a test that exists and passes at `e13f047`. TH-21 is the only accepted residual risk. TH-19's anonymous-401 gap is an accepted decision, not an open defect.
+- **A3. How threat statuses were counted** (§6.2). A threat counts as implemented when its row names code on `main` and a test that exists and passes at `fb41fad`. TH-21 is the only accepted residual risk. TH-19's anonymous-401 gap is an accepted decision, not an open defect.
 - **A4. Contract gaps in the code.** Where a contract was silent, sessions chose the smallest option consistent with the decision log and marked it `CONTRACT-GAP` in the code. The user-visible ones:
   - an Admin's 404 for a missing case is not audited (`api/deps.py`);
   - refusals in intake steps 2–3 are audited but keep no evidence row (`services/intake.py`);

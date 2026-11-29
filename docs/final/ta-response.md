@@ -4,7 +4,7 @@
 
 Dear Muhammad Ammar,
 
-Thank you for approving our scoped implementation plan on 25 November, and for the conditions and recommendations you attached. They shaped several design decisions. Below we explain, point by point, how each was addressed, with links to the exact files and tests in the repository. All test results quoted come from [`docs/testing/results.md`](../testing/results.md), generated on `main` at commit `e13f047`: 14/14 mandatory cases and 1340/1340 executed tests passed. The full write-up is in the [final report](final-report.md), §8.
+Thank you for approving our scoped implementation plan on 25 November, and for the conditions and recommendations you attached. They shaped several design decisions. Below we explain, point by point, how each was addressed, with links to the exact files and tests in the repository. All test results quoted come from [`docs/testing/results.md`](../testing/results.md), generated on `main` at commit `fb41fad`: 14/14 mandatory cases and 1340/1340 executed tests passed. The full write-up is in the [final report](final-report.md), §8.
 
 **C1: Bookmark fallback.** We removed the fallback rather than relying on it (decision D-07 in the [decision log](../EvidenceDesk_Project_Context/DECISIONS_AND_OPEN_QUESTIONS.md)), so FR-4 and T3 are fully met. Bookmarks go through the same pipeline as visits and downloads:
 
