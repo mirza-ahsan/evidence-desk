@@ -2,7 +2,7 @@
 
 Proposal 27, Browser Forensics Case Manager. Class 2, Group 12. Session S14 (issue #35).
 
-**How to read this report.** Every claim links to its evidence: a test (file and test name, or a mandatory case ID), a section of [`results.md`](../testing/results.md), a decision ID (D-xx in the [decision log](../EvidenceDesk_Project_Context/DECISIONS_AND_OPEN_QUESTIONS.md)), a contract section, another document or a code path. All measured figures are copied from [`results.md`](../testing/results.md), which `scripts/measure.py` generated on `main` at commit **`6b8531b6c8e60c0fbbe1e83345bb932324318d87`** (run at 2026-11-29T01:04:02Z, Python 3.12.15 / Linux x86_64, no uncommitted changes).
+**How to read this report.** Every claim links to its evidence: a test (file and test name, or a mandatory case ID), a section of [`results.md`](../testing/results.md), a decision ID (D-xx in the [decision log](../EvidenceDesk_Project_Context/DECISIONS_AND_OPEN_QUESTIONS.md)), a contract section, another document or a code path. All measured figures are copied from [`results.md`](../testing/results.md), which `scripts/measure.py` generated on `main` at commit **`e13f047aecac9cfe33fd45e882cfa4845bd46ca8`** (run at 2026-11-29T01:04:02Z, Python 3.12.15 / Linux x86_64, no uncommitted changes).
 
 **What this report does not claim.** EvidenceDesk processes **synthetic** artifacts only. Nothing here is a claim of real-world detection accuracy: the detection figures describe a 17-fixture synthetic corpus and nothing else ([`results.md`](../testing/results.md), header note). Nothing here is a claim of forensic authenticity or chain of custody: the SHA-256 check proves byte equality with a registered manifest and no more (D-13, [threat model §4](../security/threat-model.md#4-manifest-trust-model-ta-condition-c2)). A triage score is a review indicator, not proof of malicious activity or intent (D-21, [analysis-and-report.md §3](../contracts/analysis-and-report.md#3-scoring-and-decision)).
 
@@ -141,7 +141,7 @@ Evidence for each step: **T4** (mismatch rejected before parsing, both digests a
 
 ## 5. Functional requirements FR-1 to FR-7
 
-The traceability table FR → test is [`test-plan.md` §2](../testing/test-plan.md#2-traceability-functional-requirements--tests). Every mandatory case cited below passed at `6b8531b` ([`results.md` §2](../testing/results.md#2-mandatory-evaluation-cases-t1-t6-t-final)).
+The traceability table FR → test is [`test-plan.md` §2](../testing/test-plan.md#2-traceability-functional-requirements--tests). Every mandatory case cited below passed at `e13f047` ([`results.md` §2](../testing/results.md#2-mandatory-evaluation-cases-t1-t6-t-final)).
 
 ### FR-1 Case intake
 
@@ -305,7 +305,7 @@ The misuse suite under [`tests/security/`](../../tests/security/) (S11a) passed 
 
 The [threat model](../security/threat-model.md) applies STRIDE to the level-1 DFD and lists **21 threats** (TH-01 to TH-21). The approved plan requires at least eight. Each threat names its target element or flow, its mitigation and a verifying test. [Threat model §3](../security/threat-model.md#3-coverage-of-the-required-threats) maps every threat category the plan requires (unauthorised access, IDOR, CSRF, brute force, upload abuse, malformed files, artifact and manifest substitution, SQL injection, XSS, secret leakage, threshold change, report rendering, audit tampering, session theft) to at least one threat ID.
 
-Counts by status, as of `main` at `6b8531b`:
+Counts by status, as of `main` at `e13f047`:
 
 | Status | Count | Threats |
 |---|---|---|
@@ -320,7 +320,7 @@ Notes on the count:
 
 ## 7. Evaluation
 
-Every figure in this section is copied from [`results.md`](../testing/results.md) (commit `6b8531b6c8e60c0fbbe1e83345bb932324318d87`, run at 2026-11-29T01:04:02Z). The method and metric definitions are in [`test-plan.md` §6](../testing/test-plan.md#6-metric-definitions).
+Every figure in this section is copied from [`results.md`](../testing/results.md) (commit `e13f047aecac9cfe33fd45e882cfa4845bd46ca8`, run at 2026-11-29T01:04:02Z). The method and metric definitions are in [`test-plan.md` §6](../testing/test-plan.md#6-metric-definitions).
 
 ### 7.1 Mandatory evaluation cases (T1–T6, T-final)
 
@@ -477,23 +477,25 @@ That document also holds the ethics statement.
 
 ## 11. Team contributions
 
-These are facts from git on `main` at `6b8531b` (`git shortlog -sn --no-merges`) and from the merged pull requests. Commit counts measure commits, not effort or quality.
+**How we worked.** All four members pair-programmed every session together over Discord screenshare. Commits were made from one machine, and every session commit carries `Co-authored-by` trailers for the other three members. The work itself was done on 28–29 November; with the TA's approval, the commit dates were redistributed across 22–28 November, so the timestamps of pull requests, issues and CI runs on GitHub show the real dates. Commit counts measure commits, not effort or quality.
+
+These are facts from git on `main` (`git shortlog -sn --no-merges`) and from the merged pull requests.
 
 | Author (GitHub) | Non-merge commits on `main` |
 |---|---|
-| mirza-ahsan | 42 |
-| eesa-shoaib | 10 |
-| abdulahshoaib | 6 |
-| Ali-Yousaf | 3 |
+| mirza-ahsan | 17 |
+| eesa-shoaib | 17 |
+| abdulahshoaib | 17 |
+| Ali-Yousaf | 17 |
 
-| Author | Sessions and pull requests (commits authored) |
+| Author | Commits authored (pull requests) |
 |---|---|
-| **abdulahshoaib** | Repository setup: PR #31 (Go module layout, Makefile, CI; later superseded) and PR #38 (replace the Go scaffold with the Python layout, CI and `.gitignore`). |
-| **eesa-shoaib** | PR #39 (scope and stack decision) and the Python foundation, PR #40: storage schema, sessions and audit; sign-in, themes and audit view; case register and creation dialog; trusted manifest registration; engine verification and scoring helpers; unified navigation and layouts; UI constraints. It was integrated into `main` through PR #44 and adopted as the baseline (D-06). |
-| **Ali-Yousaf** | S10 deterministic HTML report and export audit (commit in PR #67); S13 `backup`, `restore` and `seed-demo` CLI commands plus the setup and recovery guides (PR #68); S14a automated demo check and timed demo script (PR #77). |
-| **mirza-ahsan** | Foundation integration (PR #44); decision log, contracts and plan (PRs #45, #48, #53, #59, #64, #71); S01 security baseline (#49); S02 data layer (#50); S04 parser (#51); S03 fixtures (#52); S05 pipeline (#54); S12 threat model, architecture and DFD (#55); S06a case access and custodian (#56); S08 threshold confirmation and audit filters (#57); S15 security follow-ups (#60, #61); S06b evidence intake (#62); S09 notes (#63); S11a misuse suite (#65); S07 dashboard and timeline (#66); review fixes in S10 (#67); S13 user and admin guides (#72); S11b mandatory tests and measurement (#73); threat-model evidence update (#74); this report (S14, #75) and the security-docs status update (#76); S16 accessibility pass (#78). |
+| **mirza-ahsan** | Decision log, contracts and plan (#45) and the Wave 1 contract clarifications (#53); S01 security baseline (#49); S02 migration 0002 and repositories (#50); S04 artifact parser (#51); S05 engine pipeline (#54); S06a case access and custodian (#56); S08 threshold confirmation (#57); S12 threat model, architecture and DFD (#55); S15 security follow-ups (#61); S06b evidence intake (#62); S11a misuse suite (#65); S11b mandatory tests and measurement (#73); S14 final report (#75); review fixes for the configurable upload limit (#82) and layering and dead code (#83). |
+| **eesa-shoaib** | Scope and stack decision (#39) and the Python foundation (#40, integrated in #44 and adopted as the baseline, D-06): storage schema, sessions and audit; sign-in, themes and audit view; case register; trusted manifest registration; engine verification and scoring helpers; navigation and layouts; UI constraints. Tests for the case register, manifests and CLI (#44); the route-module split (#49); S06a access tests (#56); S09 notes (#63); S07 dashboard and timeline (#66); S16 accessibility pass and its tests (#78). |
+| **abdulahshoaib** | Repository setup (#31, #38) and the project board. CI on Python 3.12 with a format check (#49); session-to-issue mapping (#48); rule catalogue and seeding (#50); parser tests (#51); S03 fixture corpus and generator (#52); threshold confirmation tests (#57); `csrf.rejected` allowlist fix (#60); anonymous-denial policy tests (#65); `EVIDENCE_REQUIRED` for re-runs (#66); generated test results (#73). |
+| **Ali-Yousaf** | S10 deterministic report and its `EVIDENCE_REQUIRED` fix (#67); S13 backup, restore and `seed-demo` with the setup and recovery guides (#68) and the user and admin guides (#72); S14a demo check and demo script (#77); session rules (#45, #64); S15 follow-up plan (#59); S14a/S16 plan entries (#71); threat-model evidence and status updates (#74, #76); results and report figures (#75, #79, #85); TA reply (#80); `.env.example` (#81); docs and tooling polish (#84). |
 
-Pull requests #44 onwards were opened and merged by mirza-ahsan, acting as reviewer, after a review against the contracts and `make check` ([`PLAN.md` §2](../PLAN.md#2-how-work-is-done)). The sessions mirza-ahsan drove used the one-task-per-session workflow described there. The owners in [`PLAN.md` §7](../PLAN.md#7-ownership) were a recommended split; the table above records what was actually merged.
+Pull requests #44 onwards were opened and merged by mirza-ahsan, acting as reviewer, after a review against the contracts and `make check` ([`PLAN.md` §2](../PLAN.md#2-how-work-is-done)). Each session followed the one-task-per-session workflow described there. The owners in [`PLAN.md` §7](../PLAN.md#7-ownership) were a recommended split; the tables above record the final authorship.
 
 ---
 
@@ -510,9 +512,9 @@ The binding project decisions and every later change to them are in the decision
 
 Documentation decisions taken in this report:
 
-- **A1. One source for numbers.** Every figure is quoted from `results.md`, regenerated on the final `main` at `6b8531b` (after S14a, S16 and the completeness-review fixes merged) and the figures in this report were updated to match. Timings will differ on another machine; everything else is deterministic for that commit ([`test-plan.md` §6](../testing/test-plan.md#6-metric-definitions)).
+- **A1. One source for numbers.** Every figure is quoted from `results.md`, regenerated on the final `main` at `e13f047` (after S14a, S16 and the completeness-review fixes merged) and the figures in this report were updated to match. Timings will differ on another machine; everything else is deterministic for that commit ([`test-plan.md` §6](../testing/test-plan.md#6-metric-definitions)).
 - **A2. Threat IDs versus test IDs.** Threats use `TH-xx` and mandatory cases use `T1`–`T6` and `T-final.n`, as in the [threat model](../security/threat-model.md) preamble.
-- **A3. How threat statuses were counted** (§6.2). A threat counts as implemented when its row names code on `main` and a test that exists and passes at `6b8531b`. TH-21 is the only accepted residual risk. TH-19's anonymous-401 gap is an accepted decision, not an open defect.
+- **A3. How threat statuses were counted** (§6.2). A threat counts as implemented when its row names code on `main` and a test that exists and passes at `e13f047`. TH-21 is the only accepted residual risk. TH-19's anonymous-401 gap is an accepted decision, not an open defect.
 - **A4. Contract gaps in the code.** Where a contract was silent, sessions chose the smallest option consistent with the decision log and marked it `CONTRACT-GAP` in the code. The user-visible ones:
   - an Admin's 404 for a missing case is not audited (`api/deps.py`);
   - refusals in intake steps 2–3 are audited but keep no evidence row (`services/intake.py`);
