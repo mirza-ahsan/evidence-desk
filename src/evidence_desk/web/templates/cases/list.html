@@ -9,8 +9,11 @@
 {% endblock %}
 {% macro case_link(case) -%}
   <a class="case-link" href="{{ url_for('case_detail', case_number=case.case_number).path }}"
-     title="{{ case.title }}">
-    <span>{{ case.title }}</span>
+     title="{{ case.title }} {{ case.case_number }}">
+    <span class="case-link-text">
+      <span class="case-link-title">{{ case.title }}</span>
+      <span class="case-link-number">{{ case.case_number }}</span>
+    </span>
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor"
          stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="m6 4 4 4-4 4"/>
@@ -60,22 +63,18 @@
         <table class="case-table case-table-all" aria-label="All cases">
           <thead>
             <tr>
-              <th scope="col">Case number</th>
-              <th scope="col">Title</th>
+              <th scope="col">Case</th>
               <th scope="col">Owner</th>
               <th scope="col">Status</th>
-              <th scope="col">Created</th>
               <th scope="col">Manifests</th>
             </tr>
           </thead>
           <tbody>
             {% for case in cases %}
               <tr>
-                <td class="mono" title="{{ case.case_number }}">{{ case.case_number }}</td>
                 <td>{{ case_link(case) }}</td>
                 <td title="{{ case.owner_username or '' }}">{{ case.owner_username or "Unknown" }}</td>
                 <td>{{ case_status(case.status) }}</td>
-                <td><time datetime="{{ case.created_at }}">{{ case.created_at[:10] }}</time></td>
                 <td>{{ case.manifest_count }}</td>
               </tr>
             {% endfor %}
@@ -89,9 +88,8 @@
             <tr>
               <th scope="col">Case</th>
               <th scope="col">Status</th>
-              <th scope="col">Created</th>
-              <th scope="col">Manifests</th>
               <th scope="col">Decision</th>
+              <th scope="col">Manifests</th>
             </tr>
           </thead>
           <tbody>
@@ -99,9 +97,8 @@
               <tr>
                 <td>{{ case_link(case) }}</td>
                 <td>{{ case_status(case.status) }}</td>
-                <td><time datetime="{{ case.created_at }}">{{ case.created_at[:10] }}</time></td>
-                <td>{{ case.manifest_count }}</td>
                 <td>{% if case.decision %}{{ analysis_decision(case.decision) }}{% else %}—{% endif %}</td>
+                <td>{{ case.manifest_count }}</td>
               </tr>
             {% endfor %}
           </tbody>
