@@ -91,7 +91,8 @@ _OPTIONAL_TEXT_FIELDS: Final[dict[EventType, tuple[tuple[str, int], ...]]] = {
     "bookmark": (("title", 500), ("folder", 500)),
 }
 
-# CONTRACT-GAP: §1.5 says "ISO-8601 string" without naming a profile. We accept
+# Ratified in artifact-and-manifest.md §5.
+# §1.5 says "ISO-8601 string" without naming a profile. We accept
 # the extended form shown in the contract examples (date, "T", HH:MM:SS,
 # optional fraction, optional Z/z or ±HH:MM). Other ISO-8601 spellings (basic
 # format, week dates, date only, missing seconds, space separator) are
@@ -225,7 +226,8 @@ def _parse_int(literal: str) -> int | _OversizedInt:
 def _text(value: Any, max_chars: int) -> str | None:
     """Return the trimmed string, or None if it is not valid text within the limit.
 
-    CONTRACT-GAP: §1.2 does not cover strings that hold unpaired UTF-16
+    Ratified in artifact-and-manifest.md §5.
+    §1.2 does not cover strings that hold unpaired UTF-16
     surrogates (possible through ``\\ud800``-style JSON escapes). They cannot be
     encoded as UTF-8 for fingerprinting or storage, so they count as the wrong type.
     """
@@ -242,7 +244,8 @@ def _text(value: Any, max_chars: int) -> str | None:
 
 
 def _profile_label(value: Any) -> str | None:
-    # CONTRACT-GAP: §1.1 does not say whether an explicit null counts as absent
+    # Ratified in artifact-and-manifest.md §5.
+    # §1.1 does not say whether an explicit null counts as absent
     # or whether the label is trimmed. We treat null as absent and trim it like
     # event text fields (§1.2).
     if value is None:
@@ -256,7 +259,8 @@ def _profile_label(value: Any) -> str | None:
 
 
 def _source_timezone(value: Any) -> tuple[str | None, ZoneInfo | None]:
-    # CONTRACT-GAP: an explicit null is treated as absent. The name is not
+    # Ratified in artifact-and-manifest.md §5.
+    # an explicit null is treated as absent. The name is not
     # trimmed: it must be exactly a name that zoneinfo accepts.
     if value is None:
         return None, None
@@ -275,7 +279,8 @@ def _parse_record(
     record: dict[str, Any],
     zone: ZoneInfo | None,
 ) -> tuple[TimelineEvent, list[FieldWarning]]:
-    # CONTRACT-GAP: §1.4 does not order the checks when a record breaks several
+    # Ratified in artifact-and-manifest.md §5.
+    # §1.4 does not order the checks when a record breaks several
     # rules. We report the first failure in the §1.4 list order (type, then
     # timestamp, then URL).
     event_type = _event_type(record.get("type"))
@@ -285,7 +290,8 @@ def _parse_record(
     warnings: list[FieldWarning] = []
 
     def optional_text(name: str, max_chars: int) -> str | None:
-        # CONTRACT-GAP: an explicit null is treated as missing, not as a wrong type.
+        # Ratified in artifact-and-manifest.md §5.
+        # an explicit null is treated as missing, not as a wrong type.
         value = record.get(name)
         if value is None:
             return None
@@ -302,7 +308,8 @@ def _parse_record(
         raw_size = record.get("bytes")
         if raw_size is not None:
             # bool is a subclass of int, so it must be excluded explicitly.
-            # CONTRACT-GAP: §1.2 sets no upper bound; values above SQLite's
+            # Ratified in artifact-and-manifest.md §5.
+            # §1.2 sets no upper bound; values above SQLite's
             # signed 64-bit INTEGER range are treated as invalid.
             if (
                 isinstance(raw_size, int)
@@ -316,7 +323,8 @@ def _parse_record(
     filename = texts.get("filename")
     folder = texts.get("folder")
     event = TimelineEvent(
-        # CONTRACT-GAP: the engine has no DB IDs yet. Until persistence assigns
+        # Ratified in artifact-and-manifest.md §5.
+        # the engine has no DB IDs yet. Until persistence assigns
         # them, an event's ID is its 0-based record index as a string.
         id=str(index),
         event_type=event_type,
@@ -340,7 +348,8 @@ def _parse_record(
 
 
 def _event_type(value: Any) -> EventType:
-    # CONTRACT-GAP: absent or null is MISSING_TYPE; anything else not in the
+    # Ratified in artifact-and-manifest.md §5.
+    # absent or null is MISSING_TYPE; anything else not in the
     # alias table (including a non-string or a blank string) is UNKNOWN_EVENT_TYPE.
     if value is None:
         raise _Quarantine(MISSING_TYPE, "type")
@@ -352,7 +361,8 @@ def _event_type(value: Any) -> EventType:
 
 
 def _url(value: Any) -> str:
-    # CONTRACT-GAP: absent or null is MISSING_URL; a non-string, a blank string
+    # Ratified in artifact-and-manifest.md §5.
+    # absent or null is MISSING_URL; a non-string, a blank string
     # or one over 2,048 characters is INVALID_URL.
     if value is None:
         raise _Quarantine(MISSING_URL, "url")

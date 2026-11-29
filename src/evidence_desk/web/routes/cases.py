@@ -28,6 +28,7 @@ from evidence_desk.api.deps import (
 )
 from evidence_desk.core.config import Settings
 from evidence_desk.core.errors import AppError
+from evidence_desk.core.rate_limit import RateLimits
 from evidence_desk.db.database import Database
 from evidence_desk.engine.artifact import format_byte_limit
 from evidence_desk.services.analysis import analysis_panel, rerun_analysis
@@ -46,7 +47,6 @@ from evidence_desk.services.intake import IntakeService, UploadedArtifact, evide
 from evidence_desk.services.manifests import MAX_MANIFEST_BYTES, register_manifest
 from evidence_desk.services.notes import MAX_NOTE_LENGTH, add_note, case_notes
 from evidence_desk.services.timeline import TIMELINE_QUERY_LIMIT, TIMELINE_TYPES, load_timeline
-from evidence_desk.web.rate_limit import RateLimits
 from evidence_desk.web.templating import render
 
 router = APIRouter(include_in_schema=False)

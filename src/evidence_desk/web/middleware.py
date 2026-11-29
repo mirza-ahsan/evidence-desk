@@ -11,6 +11,7 @@ from starlette.requests import Request
 from starlette.responses import Response
 
 from evidence_desk.core.security import generate_csrf_token
+from evidence_desk.core.security_headers import apply_security_headers
 from evidence_desk.web.templating import render
 
 RequestHandler = Callable[[Request], Awaitable[Response]]
@@ -37,20 +38,6 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response = await call_next(request)
         apply_security_headers(response)
         return response
-
-
-def apply_security_headers(response: Response) -> None:
-    """Also used by the exception handler, which runs outside this middleware."""
-    response.headers.setdefault("X-Content-Type-Options", "nosniff")
-    response.headers.setdefault("X-Frame-Options", "DENY")
-    response.headers.setdefault("Referrer-Policy", "no-referrer")
-    response.headers.setdefault("Permissions-Policy", "camera=(), geolocation=(), microphone=()")
-    response.headers.setdefault(
-        "Content-Security-Policy",
-        "default-src 'self'; base-uri 'self'; form-action 'self'; "
-        "frame-ancestors 'none'; img-src 'self' data:; "
-        "script-src 'self'; style-src 'self'; connect-src 'self'",
-    )
 
 
 class EvidenceUploadLimitMiddleware(BaseHTTPMiddleware):
