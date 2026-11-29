@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "page-header.html" import page_header %}
+{% block title %}Account · {{ app_name }}{% endblock %}
+{% block content %}
+  <div class="workbench">
+    {{ page_header("Account settings") }}
+
+    {% if username_saved %}<p class="notice" role="status">Username updated.</p>{% endif %}
+    <section class="case-section case-panel" aria-labelledby="username-heading">
+      <h2 id="username-heading">Username</h2>
+      <form method="post" action="{{ url_for('account_username_submit').path }}" class="stacked-form account-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label for="username">Username</label>
+        <input id="username" name="username" autocomplete="username" maxlength="64"
+               value="{{ username_value | default(current_user.username) }}" required
+               {% if username_error %}aria-describedby="username-form-error"{% endif %}>
+        <label for="username-password">Current password</label>
+        <input id="username-password" name="current_password" type="password"
+               autocomplete="current-password" required
+               {% if username_error %}aria-describedby="username-form-error"{% endif %}>
+        {% if username_error %}<p class="alert field-error" role="alert" id="username-form-error">{{ username_error }}</p>{% endif %}
+        <button type="submit" class="button">Save username</button>
+      </form>
+    </section>
+
+    <section class="case-section case-panel" aria-labelledby="password-heading">
+      <h2 id="password-heading">Password</h2>
+      <p class="muted">Changing your password signs out all sessions.</p>
+      <form method="post" action="{{ url_for('account_password_submit').path }}" class="stacked-form account-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label for="current-password">Current password</label>
+        <input id="current-password" name="current_password" type="password"
+               autocomplete="current-password" required
+               {% if password_error %}aria-describedby="password-form-error"{% endif %}>
+        <label for="new-password">New password</label>
+        <input id="new-password" name="new_password" type="password"
+               autocomplete="new-password" minlength="12" required
+               {% if password_error %}aria-describedby="password-form-error"{% endif %}>
+        <label for="new-password-confirm">Confirm new password</label>
+        <input id="new-password-confirm" name="confirm_password" type="password"
+               autocomplete="new-password" minlength="12" required
+               {% if password_error %}aria-describedby="password-form-error"{% endif %}>
+        {% if password_error %}<p class="alert field-error" role="alert" id="password-form-error">{{ password_error }}</p>{% endif %}
+        <button type="submit" class="button">Change password</button>
+      </form>
+    </section>
+  </div>
+{% endblock %}

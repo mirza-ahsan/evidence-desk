@@ -1,0 +1,15 @@
+{% extends "section-layout.html" %}
+{% block section_navigation %}
+  <nav class="section-nav" aria-label="Admin sections">
+    {% for endpoint, label in [
+      ("admin_users", "Users"),
+      ("admin_audit", "Audit log"),
+      ("admin_settings", "Analysis settings")
+    ] %}
+      {% set path = url_for(endpoint).path %}
+      <a href="{{ path }}"
+         {% if request.url.path == path or request.url.path.startswith(path ~ '/') %}aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+{% endblock %}
+{% block section_content %}{% block admin_content %}{% endblock %}{% endblock %}

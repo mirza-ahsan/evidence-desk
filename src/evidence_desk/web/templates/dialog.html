@@ -1,0 +1,12 @@
+{% macro action_dialog(id, title, reopen=false) -%}
+  <dialog id="{{ id }}" class="audit-dialog" aria-labelledby="{{ id }}-title"
+          {% if reopen %}data-open-on-load{% endif %}>
+    <div class="dialog-heading">
+      <h2 id="{{ id }}-title">{{ title }}</h2>
+      <form method="dialog">
+        <button type="submit" class="button button-quiet">Close</button>
+      </form>
+    </div>
+    {{ caller() }}
+  </dialog>
+{%- endmacro %}

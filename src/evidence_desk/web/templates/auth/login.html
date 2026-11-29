@@ -8,6 +8,8 @@
       <div class="alert" role="alert" id="login-error">{{ error }}</div>
     {% endif %}
 
+    {% if notice %}<p class="notice" role="status">{{ notice }}</p>{% endif %}
+
     <form method="post" action="/login" class="stacked-form">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 

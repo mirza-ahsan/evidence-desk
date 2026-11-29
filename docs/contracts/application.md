@@ -24,6 +24,16 @@ Legend: **O** = Analyst who owns the case, **A** = Admin, **U** = any signed-in 
 | GET `/admin/settings` | A | Show the current threshold and a form to propose a new value | S08 |
 | POST `/admin/settings/threshold/review` | A | Validate the proposed value and render the confirmation page with a signed token | S08 |
 | POST `/admin/settings/threshold/confirm` | A | Fields: `token`, `decision=confirm\|cancel`. On confirm, apply and audit. | S08 |
+| GET `/admin/users` | A | List accounts with role, status and creation date; create-account form. | — |
+| POST `/admin/users` | A | Fields: `username`, `role`, `password`, `confirm_password`. Create an account; audit `user.create` with the Admin as actor. | — |
+| POST `/admin/users/{user_id}/disable` | A | Disable an account, revoke its sessions, audit `user.disable`. An Admin cannot disable their own account (`400 VALIDATION_FAILED`). | — |
+| POST `/admin/users/{user_id}/enable` | A | Re-enable an account, audit `user.enable`. | — |
+| POST `/admin/users/{user_id}/password` | A | Fields: `password`, `confirm_password`. Reset another account's password, revoke its sessions, audit `user.password_reset`. | — |
+| POST `/admin/users/{user_id}/promote` | A | Requires confirmation. Promote an active analyst to Admin, revoke their sessions, and audit `user.promote`. | — |
+| GET `/account` | U | Account settings with username and password forms. | — |
+| POST `/account/username` | U | Fields: `username`, `current_password`. Verify the current password, update the username, and audit `user.username_change`. | — |
+| GET `/account/password` | U | Redirect to Account settings. | — |
+| POST `/account/password` | U | Fields: `current_password`, `new_password`, `confirm_password`. Verify the current password, revoke every session, audit `user.password_change`. | — |
 
 Object-level rules:
 
