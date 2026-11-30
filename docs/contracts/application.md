@@ -60,7 +60,7 @@ Each code has a fixed HTTP status. The HTML page shows a generic message; JSON r
 | 401 | `AUTH_REQUIRED` |
 | 403 | `FORBIDDEN`, `CSRF_FAILED` |
 | 404 | `NOT_FOUND` |
-| 409 | `EVIDENCE_ALREADY_VERIFIED`, `MANIFEST_CONFLICT`, `CONFIRMATION_EXPIRED`, `STALE_CONFIRMATION` |
+| 409 | `CONFLICT`, `EVIDENCE_ALREADY_VERIFIED`, `MANIFEST_CONFLICT`, `CONFIRMATION_EXPIRED`, `STALE_CONFIRMATION` |
 | 413 | `FILE_TOO_LARGE` |
 | 415 | `UNSUPPORTED_FILE_TYPE` |
 | 422 | `EMPTY_FILE`, `NOT_UTF8`, `INVALID_JSON`, `INVALID_STRUCTURE`, `UNSUPPORTED_SCHEMA`, `TOO_MANY_EVENTS`, `HASH_MISMATCH`, `MANIFEST_REQUIRED`, `INVALID_MANIFEST`, `INVALID_MANIFEST_FILENAME`, `INVALID_THRESHOLD`, `INVALID_NOTE`, `INVALID_CASE_TITLE`, `EVIDENCE_REQUIRED` |
@@ -127,4 +127,4 @@ These record behaviour the code already had, so the code comments that previousl
 | Timeline paging | `page` is 1-based. A page past the end shows the last page with a visible notice. Invalid filter values are ignored with a visible notice. |
 | Framework HTTP errors (JSON) | `405` returns `METHOD_NOT_ALLOWED`; any other status raised by the framework returns `HTTP_ERROR`. The body keys are still exactly `code`, `message` and `request_id`. |
 | Health alias | `GET /api/health` is an alias of `GET /healthz` (public, no data beyond readiness). |
-| CLI-only codes | The management CLI reports `CONFLICT` (duplicate username), `MANIFEST_UNREADABLE`, `BACKUP_INVALID`, `BACKUP_CORRUPT`, `BACKUP_FAILED` and `TARGET_EXISTS`. They are printed messages with exit code 1, never HTTP responses. |
+| CLI-only codes | The management CLI reports `MANIFEST_UNREADABLE`, `BACKUP_INVALID`, `BACKUP_CORRUPT`, `BACKUP_FAILED` and `TARGET_EXISTS` as printed messages with exit code 1 (never HTTP responses). `CONFLICT` is also used over HTTP (409), for example when a username change targets a name that is already taken. |

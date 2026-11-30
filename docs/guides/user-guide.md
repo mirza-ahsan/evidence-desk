@@ -11,14 +11,34 @@ The labels in **bold** are the exact text shown in the app. Every step was check
 ## 1. Signing in
 
 1. Open <http://127.0.0.1:8000>. The landing page says **Browser forensics case manager**. Click **Sign in**.
-2. Enter your **Username** and **Password**, then click **Sign in**. The demo Analyst account is `analyst`. Its password is the one you typed or that `seed-demo --generate-passwords` printed.
-3. After you sign in, the **Cases** page opens. The header shows **Cases** (Admins also see **Settings** and **Audit**) and a sign-out icon at the top right, labelled **Sign out**.
+2. The sign-in page is titled **Sign in** and says **Use your EvidenceDesk account.** Enter your **Username** and **Password**, then click **Sign in**. The demo Analyst account is `analyst`. Its password is the one you typed or that `seed-demo --generate-passwords` printed.
+3. After you sign in, the **Cases** page opens. The header shows **Cases** and **Account** (Admins also see **Users**, **Settings** and **Audit**) and a sign-out icon at the top right, labelled **Sign out**.
 
 Good to know:
 
 - A wrong username or password shows **Invalid username or password.** The message is the same for an unknown user and for a wrong password.
 - After **5 failed attempts in 5 minutes** for the same username from the same computer, sign-in is blocked for the rest of that window: **Too many attempts. Please wait and try again.** (`RATE_LIMITED`). A successful sign-in resets the count, and so does an app restart.
-- A session lasts **8 hours**. When it ends, the next page shows **Authentication required**. Click **Return home**, then **Sign in** again. A sign-out, a secret-key rotation or a restore also ends sessions (see [`recovery.md`](recovery.md#3-rotating-the-secret-key)).
+- A session lasts **8 hours**. When it ends, the next page shows **Authentication required**. Click **Return home**, then **Sign in** again. A sign-out, a password change, a secret-key rotation or a restore also ends sessions (see [`recovery.md`](recovery.md#3-rotating-the-secret-key)).
+
+---
+
+## 1a. Account settings
+
+Open **Account** in the header to reach **Account settings**.
+
+### Change password
+
+1. Under **Password**, enter **Current password**, **New password** and **Confirm new password** (at least 12 characters).
+2. Click **Change password**.
+
+A successful change signs out every session and sends you to the sign-in page with **Your password was changed. Sign in again.** A wrong current password or a mismatched confirmation stays on the page with an error; the password is unchanged.
+
+### Change username
+
+1. Under **Username**, enter the new **Username** and your **Current password**.
+2. Click **Save username**.
+
+Success shows **Username updated.** A wrong password is refused. A name that is already taken is refused with a conflict error.
 
 ---
 
