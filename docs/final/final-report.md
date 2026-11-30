@@ -303,14 +303,15 @@ The misuse suite under [`tests/security/`](../../tests/security/) (S11a) passed 
 
 ### 6.2 Threat model summary
 
-The [threat model](../security/threat-model.md) applies STRIDE to the level-1 DFD and lists **21 threats** (TH-01 to TH-21). The approved plan requires at least eight. Each threat names its target element or flow, its mitigation and a verifying test. [Threat model §3](../security/threat-model.md#3-coverage-of-the-required-threats) maps every threat category the plan requires (unauthorised access, IDOR, CSRF, brute force, upload abuse, malformed files, artifact and manifest substitution, SQL injection, XSS, secret leakage, threshold change, report rendering, audit tampering, session theft) to at least one threat ID.
+The [threat model](../security/threat-model.md) applies STRIDE to the level-1 DFD and lists **28 threats** (TH-01 to TH-28). The approved plan requires at least eight. Each threat names its target element or flow, its mitigation and a verifying test. [Threat model §3](../security/threat-model.md#3-coverage-of-the-required-threats) maps every threat category the plan requires (unauthorised access, IDOR, CSRF, brute force, upload abuse, malformed files, artifact and manifest substitution, SQL injection, XSS, secret leakage, threshold change, report rendering, audit tampering, session theft) to at least one threat ID, and adds the account-management threats TH-22 to TH-28.
 
 Counts by status, as of `main` at `fb41fad`:
 
 | Status | Count | Threats |
 |---|---|---|
 | Implemented, with a verifying test | 20 | TH-01 to TH-20 |
-| Accepted residual risk (not testable in the app) | 1 | TH-21: local operator or filesystem compromise (zone TB3 is trusted by design) |
+| Implemented without a dedicated test | 6 | TH-22 to TH-27: account management (role and CSRF covered by the route matrix; behaviour tests pending in `tests/test_account_management.py`) |
+| Accepted residual risk (not testable in the app, or no further control planned) | 2 | TH-21: local operator or filesystem compromise (zone TB3 is trusted by design); TH-28: username enumeration through account settings |
 | Planned or open | 0 | none |
 
 Notes on the count:
