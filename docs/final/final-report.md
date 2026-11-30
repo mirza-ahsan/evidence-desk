@@ -481,23 +481,23 @@ That document also holds the ethics statement.
 
 **How we worked.** All four members pair-programmed every session together over Discord screenshare. Commits were made from one machine; each session commit is authored by one member of the pairing group. The work itself was done on 28–29 November; with the TA's approval, the commit dates were redistributed across 22–28 November, so the timestamps of pull requests, issues and CI runs on GitHub show the real dates. Commit counts measure commits, not effort or quality.
 
-These are facts from git on `main` (`git shortlog -sn --no-merges`) and from the merged pull requests.
+These are facts from git on `main` (`git shortlog -sn --no-merges HEAD`, taken at commit `5d0e01b`) and from the merged pull requests.
 
 | Author (GitHub) | Non-merge commits on `main` |
 |---|---|
-| mirza-ahsan | 17 |
-| eesa-shoaib | 17 |
-| abdulahshoaib | 17 |
-| Ali-Yousaf | 17 |
+| eesa-shoaib | 31 |
+| mirza-ahsan | 20 |
+| Ali-Yousaf | 18 |
+| abdulahshoaib | 18 |
 
 | Author | Commits authored (pull requests) |
 |---|---|
-| **mirza-ahsan** | Decision log, contracts and plan (#45) and the Wave 1 contract clarifications (#53); S01 security baseline (#49); S02 migration 0002 and repositories (#50); S04 artifact parser (#51); S05 engine pipeline (#54); S06a case access and custodian (#56); S08 threshold confirmation (#57); S12 threat model, architecture and DFD (#55); S15 security follow-ups (#61); S06b evidence intake (#62); S11a misuse suite (#65); S11b mandatory tests and measurement (#73); S14 final report (#75); review fixes for the configurable upload limit (#82) and layering and dead code (#83). |
-| **eesa-shoaib** | Scope and stack decision (#39) and the Python foundation (#40, integrated in #44 and adopted as the baseline, D-06): storage schema, sessions and audit; sign-in, themes and audit view; case register; trusted manifest registration; engine verification and scoring helpers; navigation and layouts; UI constraints. Tests for the case register, manifests and CLI (#44); the route-module split (#49); S06a access tests (#56); S09 notes (#63); S07 dashboard and timeline (#66); S16 accessibility pass and its tests (#78). |
-| **abdulahshoaib** | Repository setup (#31, #38) and the project board. CI on Python 3.12 with a format check (#49); session-to-issue mapping (#48); rule catalogue and seeding (#50); parser tests (#51); S03 fixture corpus and generator (#52); threshold confirmation tests (#57); `csrf.rejected` allowlist fix (#60); anonymous-denial policy tests (#65); `EVIDENCE_REQUIRED` for re-runs (#66); generated test results (#73). |
-| **Ali-Yousaf** | S10 deterministic report and its `EVIDENCE_REQUIRED` fix (#67); S13 backup, restore and `seed-demo` with the setup and recovery guides (#68) and the user and admin guides (#72); S14a demo check and demo script (#77); session rules (#45, #64); S15 follow-up plan (#59); S14a/S16 plan entries (#71); threat-model evidence and status updates (#74, #76); results and report figures (#75, #79, #85); TA reply (#80); `.env.example` (#81); docs and tooling polish (#84). |
+| **mirza-ahsan** | Decision log, contracts and plan (#45) and the Wave 1 contract clarifications (#53); S01 security baseline (#49); S02 migration 0002 and repositories (#50); S04 artifact parser (#51); S05 engine pipeline (#54); S06a case access and custodian (#56); S08 threshold confirmation (#57); S12 threat model, architecture and DFD (#55); S15 security follow-ups (#61); S06b evidence intake (#62); S11a misuse suite (#65); S11b mandatory tests and measurement (#73); S14 final report (#75); review fixes for the configurable upload limit (#82) and layering and dead code (#83); threat-model test citations and the account routes in `application.md` §1 (#91). |
+| **eesa-shoaib** | Scope and stack decision (#39) and the Python foundation (#40, integrated in #44 and adopted as the baseline, D-06): storage schema, sessions and audit; sign-in, themes and audit view; case register; trusted manifest registration; engine verification and scoring helpers; navigation and layouts; UI constraints. Tests for the case register, manifests and CLI (#44); the route-module split (#49); S06a access tests (#56); S09 notes (#63); S07 dashboard and timeline (#66); S16 accessibility pass and its tests (#78); case list redesign, sign-in screen and account management (#88); account-management tests, guides and the D-04 change record (#89). |
+| **abdulahshoaib** | Repository setup (#31, #38) and the project board. CI on Python 3.12 with a format check (#49); session-to-issue mapping (#48); rule catalogue and seeding (#50); parser tests (#51); S03 fixture corpus and generator (#52); threshold confirmation tests (#57); `csrf.rejected` allowlist fix (#60); anonymous-denial policy tests (#65); `EVIDENCE_REQUIRED` for re-runs (#66); generated test results (#73); threat model TH-22 to TH-28 for the account features (#90). |
+| **Ali-Yousaf** | S10 deterministic report and its `EVIDENCE_REQUIRED` fix (#67); S13 backup, restore and `seed-demo` with the setup and recovery guides (#68) and the user and admin guides (#72); S14a demo check and demo script (#77); session rules (#45, #64); S15 follow-up plan (#59); S14a/S16 plan entries (#71); threat-model evidence and status updates (#74, #76); results and report figures (#75, #79, #85); TA reply (#80); `.env.example` (#81); docs and tooling polish (#84); re-measurement on current main, refreshed report figures and demo script (#92). |
 
-Pull requests #44 onwards were opened and merged by mirza-ahsan, acting as reviewer, after a review against the contracts and `make check` ([`PLAN.md` §2](../PLAN.md#2-how-work-is-done)). Each session followed the one-task-per-session workflow described there. The owners in [`PLAN.md` §7](../PLAN.md#7-ownership) were a recommended split; the tables above record the final authorship.
+mirza-ahsan, acting as reviewer, reviewed the session pull requests against the contracts and with `make check`, and merged them after CI passed ([`PLAN.md` §2](../PLAN.md#2-how-work-is-done)). From #88 on, teammates opened the pull requests for their own work (#88 and #89 by eesa-shoaib, #90 by abdulahshoaib, #92 by Ali-Yousaf; #91 is mirza-ahsan's). eesa-shoaib merged #88 and #89; mirza-ahsan reviewed and merged #90 to #92 after CI passed. Each session followed the one-task-per-session workflow described in `PLAN.md` §2. The owners in [`PLAN.md` §7](../PLAN.md#7-ownership) were a recommended split; the tables above record the final authorship.
 
 ---
 
