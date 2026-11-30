@@ -39,7 +39,7 @@ The four objectives are unchanged from the brief ([approved plan](../reference/E
 | Two roles (Admin, Analyst), no Viewer. | The brief asks for a viewer only "if results are exposed to end users". They are not; reports are downloaded by the owning Analyst. | D-02; brief p. 1 |
 | No charts and no advanced analytics. | Out of scope in the approved plan. | D-04; approved plan p. 2, "Dashboard and evidence view" |
 | No dedicated PDF generator. Browser print is enough. | The approved plan allows browser print for FR-7. | D-04; approved plan p. 1, FR-7 |
-| No user-management UI and no rule-editing UI. Users are created with the CLI and rules change only by adding a new catalogue version. | Keeps scope achievable. Versioned rules keep results reproducible. | D-04, D-19 |
+| No rule-editing UI. Rules change only by adding a new catalogue version. User management was added beyond the approved D-04 scope (web `/admin/users` and `/account`, plus CLI disable/enable/set-password); see the [decision-log change record for 2026-11-30](../EvidenceDesk_Project_Context/DECISIONS_AND_OPEN_QUESTIONS.md#change-record). | Versioned rules keep results reproducible. Account maintenance was needed for demos and grading. | D-04 (amended), D-19 |
 | No case closing. | Stretch goal only. | D-04 |
 | No digital signatures over manifests and no chain of custody. | Out of scope. The trust model states exactly what the hash check proves. | D-13 |
 | No pandas and no Pico.css. | Not needed. Styling is the project's own CSS. | D-05 |
@@ -50,7 +50,7 @@ The four objectives are unchanged from the brief ([approved plan](../reference/E
 
 ## 3. Users and roles
 
-There are two roles, enforced on the server for every route (D-02, D-25). The Admin is the **evidence custodian**: they register manifests, set the threshold and read the audit log, but they cannot touch case contents. The Analyst works only on **their own** cases. The matrix below summarises [`application.md` §1](../contracts/application.md#1-routes-and-access).
+There are two roles, enforced on the server for every route (D-02, D-25). The Admin is the **evidence custodian**: they register manifests, set the threshold, read the audit log and manage accounts (create, disable/enable, password reset, promote), but they cannot touch case contents. The Analyst works only on **their own** cases. Any signed-in user can change their own password and username under **Account**. The matrix below summarises [`application.md` §1](../contracts/application.md#1-routes-and-access).
 
 | Action (route) | Anonymous | Analyst, own case | Analyst, someone else's case | Admin |
 |---|---|---|---|---|
@@ -64,6 +64,8 @@ There are two roles, enforced on the server for every route (D-02, D-25). The Ad
 | Timeline (`GET /cases/{n}/timeline`) | 401 | yes | **404** | **403** |
 | Add a note (`POST /cases/{n}/notes`) | 401 | yes | **404** | **403** |
 | Export the report (`GET /cases/{n}/report`) | 401 | yes | **404** | **403** |
+| Account settings (`/account`, password and username) | 401 | yes | yes | yes |
+| Users (`/admin/users*`) | 401 | **403** | **403** | yes |
 | Audit log, settings, threshold review and confirm (`/admin/…`) | 401 | **403** | **403** | yes |
 
 - A missing case and another Analyst's case return the **same** generic `404 NOT_FOUND` (no existence leak). An Admin on an owner-only route and an Analyst on an Admin route get a generic `403 FORBIDDEN`. All three are audited as `access.denied` with `required_role` `owner`, `admin` or `analyst` ([`application.md` §1](../contracts/application.md#1-routes-and-access) and [§4](../contracts/application.md#4-audit-actions-and-metadata-allowlist-d-30)).

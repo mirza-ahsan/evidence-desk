@@ -32,23 +32,40 @@ An Analyst who opens an Admin page gets the same generic 403, audited as `access
 
 ---
 
-## 2. Creating users (CLI)
+## 2. Managing users
 
-There is no user-management page. Accounts are created at the command line on the machine that runs the app:
+Accounts are managed from the **Users** page (`/admin/users`) and from the management CLI. There is still no way to delete an account; disable it instead. User management was added beyond the original D-04 scope (see the decision-log change record for 2026-11-30).
+
+### Web page
+
+1. Sign in as Admin. Open **Users** from the Admin navigation (alongside **Settings** and **Audit**).
+2. **Create.** Use the create form: **Username**, **Role** (`admin` or `analyst`), **Password** and **Confirm password**. Passwords must be **at least 12 characters**. Success shows **User created.**
+3. **Disable / Enable.** **Disable** marks the account inactive and signs out every live session for that user (**User disabled. Their sessions were signed out.**). You cannot disable your own account. **Enable** restores sign-in (**User enabled.**).
+4. **Reset password.** For another account, set a new password and confirmation. Their sessions are signed out (**Password reset. Their sessions were signed out.**). To change your own password, use **Account** → **Account settings**.
+5. **Promote.** Confirm promotion of an **active Analyst** to Admin. Their sessions are signed out (**User promoted to Admin. Their sessions were signed out.**). Already-Admin or inactive accounts cannot be promoted.
+
+**Known limitation.** If you promote an Analyst who already owns cases, those cases stay under their user id, but as an Admin they can no longer open the evidence, timeline, notes or report of those cases—only the header and manifests.
+
+Every successful action is audited (`user.create`, `user.disable`, `user.enable`, `user.password_reset`, `user.promote`). Passwords are never written to the audit log.
+
+### CLI
+
+On the machine that runs the app:
 
 ```bash
 uv run evidence-desk create-user --username <name> --role analyst
 uv run evidence-desk create-user --username <name> --role admin
+uv run evidence-desk disable-user --username <name>
+uv run evidence-desk enable-user --username <name>
+uv run evidence-desk set-password --username <name>
 ```
 
 - If `--username` is left out, you are prompted for it. `--role` defaults to `analyst`.
-- The password is prompted twice with hidden input. It must be **at least 12 characters**, and it is stored only as an Argon2id hash.
-- Errors: **Passwords do not match.**, **Password must be at least 12 characters.**, **A user with that username already exists.**
-- Each new account is audited as `user.create` with actor `cli` and metadata `created_role`.
+- Passwords are prompted twice with hidden input (at least 12 characters) and stored only as an Argon2id hash.
+- CLI creates, disables, enables and resets are audited with actor `cli` (create includes metadata `created_role`).
+- Common errors: **Passwords do not match.**, **Password must be at least 12 characters.**, **A user with that username already exists.**, **User not found.**
 
 `uv run evidence-desk seed-demo` creates the demo users `admin`, `analyst` and `analyst2` plus two demo cases with their manifests. `--generate-passwords` prints random passwords once. Running it again changes nothing.
-
-There is no command to reset a password, disable an account or delete one. On a demo instance, start again from a fresh database (`init-db` on an empty `var/`) or restore an earlier backup (see [`recovery.md`](recovery.md)).
 
 **Secrets, rotation and backup** are covered in [`recovery.md`](recovery.md):
 
