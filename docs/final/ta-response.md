@@ -4,7 +4,7 @@
 
 Dear Muhammad Ammar,
 
-Thank you for approving our scoped implementation plan on 25 November, and for the conditions and recommendations you attached. They shaped several design decisions. Below we explain, point by point, how each was addressed, with links to the exact files and tests in the repository. All test results quoted come from [`docs/testing/results.md`](../testing/results.md), generated on `main` at commit `fb41fad`: 14/14 mandatory cases and 1340/1340 executed tests passed. The full write-up is in the [final report](final-report.md), §8.
+Thank you for approving our scoped implementation plan on 25 November, and for the conditions and recommendations you attached. They shaped several design decisions. Below we explain, point by point, how each was addressed, with links to the exact files and tests in the repository. All test results quoted come from [`docs/testing/results.md`](../testing/results.md), generated on `main` at commit `b800bb4`: 14/14 mandatory cases and 1414/1414 executed tests passed. The full write-up is in the [final report](final-report.md), §8.
 
 **C1: Bookmark fallback.** We removed the fallback rather than relying on it (decision D-07 in the [decision log](../EvidenceDesk_Project_Context/DECISIONS_AND_OPEN_QUESTIONS.md)), so FR-4 and T3 are fully met. Bookmarks go through the same pipeline as visits and downloads:
 
@@ -44,7 +44,7 @@ The recovery instructions are in [`docs/guides/recovery.md`](../guides/recovery.
 - what to do if the key is lost or exposed;
 - verified `backup` and `restore` commands (`tests/test_maintenance.py::test_backup_then_restore_round_trip_preserves_data_and_app_starts`).
 
-**R1: Misuse tests early.** Confirmed. The misuse and security suite was written in Week 4 as its own session (S11a, merged as PR #65, before the Week 5 report, guide and mandatory-test sessions). See [`tests/security/`](../../tests/security/): 190 of 190 passed, covering a route × role matrix, CSRF on every POST, upload abuse, redaction and safe errors. Feature sessions also shipped their own negative tests from Week 2 onwards.
+**R1: Misuse tests early.** Confirmed. The misuse and security suite was written in Week 4 as its own session (S11a, merged as PR #65, before the Week 5 report, guide and mandatory-test sessions). See [`tests/security/`](../../tests/security/): 223 of 223 passed, covering a route × role matrix, CSRF on every POST, upload abuse, redaction and safe errors. Feature sessions also shipped their own negative tests from Week 2 onwards.
 
 **R2: Messy fixtures.** Confirmed (D-35). The corpus in [`tests/fixtures/`](../../tests/fixtures/), described in [`artifact-and-manifest.md` §4](../contracts/artifact-and-manifest.md#4-fixture-corpus-d-34-and-d-35), includes:
 

@@ -4,10 +4,10 @@
 
 | Run metadata | Value |
 |---|---|
-| Git commit | `fb41fadb25f41b4bcfcd25a63dd511597426b83f` |
+| Git commit | `b800bb4b085b0d4d2a5b6c3dfac80b1dce5df326` |
 | Uncommitted changes at run time | no |
-| Run at (UTC) | 2026-11-29T01:04:02Z |
-| Python / platform | 3.12.15 / Linux x86_64 |
+| Run at (UTC) | 2026-11-30T16:12:16Z |
+| Python / platform | 3.12.10 / Windows AMD64 |
 
 Everything below is deterministic except the timings and the metadata above. The fixture corpus is small and synthetic: the detection figures describe this corpus only and are **not** an estimate of real-world accuracy. A triage score is a review indicator, not proof of malicious activity or intent.
 
@@ -15,9 +15,9 @@ Everything below is deterministic except the timings and the metadata above. The
 
 | Criterion | Evidence | Status |
 |---|---|---|
-| At least 80% of automated tests pass | 100.00% (1340/1340 executed) | met |
+| At least 80% of automated tests pass | 100.00% (1414/1414 executed) | met |
 | Mandatory cases T1-T6 and T-final pass | 14/14 passed | met |
-| Zero unresolved critical defects (authorization, injection, secret exposure, unsafe file handling) | tests/security: 166 passed, 0 failed/xfailed; 0 known-defect xfails in the whole suite | met (none open) |
+| Zero unresolved critical defects (authorization, injection, secret exposure, unsafe file handling) | tests/security: 223 passed, 0 failed/xfailed; 0 known-defect xfails in the whole suite | met (none open) |
 | Rule coverage reported | 100% of 6 rules | reported |
 | False positives / false negatives reported | FP 0/4, FN 0/4 | reported |
 | Per-fixture decision latency reported | 17 fixtures | reported |
@@ -49,20 +49,22 @@ Command: `uv run pytest --cov` over the whole suite (exit code 0).
 
 | Tests | Passed | Failed | Errors | Skipped | Known-defect xfails | Pass rate |
 |---|---|---|---|---|---|---|
-| 1341 | 1340 | 0 | 0 | 1 | 0 | 100.00% |
+| 1417 | 1414 | 0 | 0 | 3 | 0 | 100.00% |
 
 Pass rate = passed / executed, where executed = all tests minus skipped tests. A known-defect xfail counts as executed and not passed.
 
 | Area | Tests | Passed | Failed | Errors | Skipped | Xfailed |
 |---|---|---|---|---|---|---|
-| tests (top level) | 883 | 883 | 0 | 0 | 0 | 0 |
+| tests (top level) | 902 | 900 | 0 | 0 | 2 | 0 |
 | tests/engine | 278 | 277 | 0 | 0 | 1 | 0 |
 | tests/mandatory | 14 | 14 | 0 | 0 | 0 | 0 |
-| tests/security | 166 | 166 | 0 | 0 | 0 | 0 |
+| tests/security | 223 | 223 | 0 | 0 | 0 | 0 |
 
 Skipped tests (by design):
 
 - tests.engine.test_fixture_corpus::test_fixture_matches_expected_outcome[security-tampered]: hash-level rejection; the pipeline never hashes (S06b)
+- tests.test_init_secret::test_keeping_an_existing_key_still_tightens_permissions: POSIX file modes
+- tests.test_init_secret::test_new_env_file_is_private: POSIX file modes
 
 Known defects (strict xfails):
 
@@ -72,7 +74,7 @@ Known defects (strict xfails):
 
 | Line coverage | Branch coverage | Line+branch (coverage.py total) | Statements | Branches |
 |---|---|---|---|---|
-| 98.33% | 92.43% | 97.41% | 3423 | 634 |
+| 97.99% | 91.59% | 96.98% | 3633 | 678 |
 
 ## 4. Detection metrics over the S03 corpus
 
@@ -135,20 +137,20 @@ Expected values come from `tests/fixtures/expected/outcomes.json`.
 
 | Fixture | Pipeline runs | Pipeline median (ms) | Pipeline p95 (ms) | HTTP runs | HTTP status | HTTP median (ms) | HTTP p95 (ms) |
 |---|---|---|---|---|---|---|---|
-| normal-01-student | 20 | 0.197 | 0.224 | 5 | 303 | 6.139 | 6.246 |
-| normal-02-developer | 20 | 0.215 | 0.252 | 5 | 303 | 5.039 | 5.921 |
-| normal-03-shopper | 20 | 0.202 | 0.230 | 5 | 303 | 5.904 | 7.189 |
-| normal-04-messy-types | 20 | 0.205 | 0.403 | 5 | 303 | 4.984 | 5.063 |
-| adverse-01-credential-tools | 20 | 0.205 | 0.235 | 5 | 303 | 6.896 | 7.052 |
-| adverse-02-anti-forensics | 20 | 0.216 | 0.427 | 5 | 303 | 5.127 | 20.220 |
-| adverse-03-bookmarks | 20 | 0.214 | 0.240 | 5 | 303 | 5.643 | 6.787 |
-| adverse-04-threshold-boundary | 20 | 0.204 | 0.246 | 5 | 303 | 5.273 | 6.466 |
-| edge-timezones | 20 | 0.264 | 0.301 | 5 | 303 | 5.333 | 5.745 |
-| edge-missing-fields | 20 | 0.239 | 0.265 | 5 | 303 | 5.493 | 5.819 |
-| edge-duplicates | 20 | 0.329 | 0.354 | 5 | 303 | 5.071 | 6.417 |
-| edge-naive-no-tz | 20 | 0.136 | 0.186 | 5 | 303 | 5.063 | 5.123 |
-| security-tampered | 0 | n/a | n/a | 5 | 422 | 5.643 | 22.905 |
-| security-malformed | 20 | 0.004 | 0.008 | 5 | 422 | 5.719 | 6.187 |
-| security-wrong-schema | 20 | 0.014 | 0.019 | 5 | 422 | 6.201 | 6.484 |
-| security-not-json | 20 | 0.001 | 0.003 | 5 | 422 | 6.040 | 6.214 |
-| security-empty | 20 | 0.001 | 0.001 | 5 | 422 | 5.160 | 5.954 |
+| normal-01-student | 20 | 0.662 | 1.218 | 5 | 303 | 49.384 | 51.389 |
+| normal-02-developer | 20 | 0.561 | 0.995 | 5 | 303 | 49.940 | 59.609 |
+| normal-03-shopper | 20 | 0.603 | 1.077 | 5 | 303 | 48.689 | 68.040 |
+| normal-04-messy-types | 20 | 0.551 | 0.716 | 5 | 303 | 46.636 | 53.583 |
+| adverse-01-credential-tools | 20 | 0.578 | 0.982 | 5 | 303 | 48.651 | 54.100 |
+| adverse-02-anti-forensics | 20 | 0.575 | 0.954 | 5 | 303 | 48.599 | 69.932 |
+| adverse-03-bookmarks | 20 | 0.575 | 0.814 | 5 | 303 | 48.914 | 51.956 |
+| adverse-04-threshold-boundary | 20 | 0.494 | 0.764 | 5 | 303 | 43.984 | 45.989 |
+| edge-timezones | 20 | 0.566 | 0.815 | 5 | 303 | 46.812 | 49.405 |
+| edge-missing-fields | 20 | 0.574 | 0.843 | 5 | 303 | 48.111 | 49.504 |
+| edge-duplicates | 20 | 0.984 | 1.433 | 5 | 303 | 42.568 | 43.559 |
+| edge-naive-no-tz | 20 | 0.274 | 0.430 | 5 | 303 | 47.540 | 49.635 |
+| security-tampered | 0 | n/a | n/a | 5 | 422 | 52.903 | 92.460 |
+| security-malformed | 20 | 0.011 | 0.021 | 5 | 422 | 59.078 | 64.072 |
+| security-wrong-schema | 20 | 0.035 | 0.044 | 5 | 422 | 57.383 | 62.921 |
+| security-not-json | 20 | 0.005 | 0.007 | 5 | 422 | 56.039 | 59.607 |
+| security-empty | 20 | 0.001 | 0.002 | 5 | 422 | 51.229 | 58.567 |

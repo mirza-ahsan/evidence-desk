@@ -2,7 +2,7 @@
 
 Proposal 27, Browser Forensics Case Manager. Class 2, Group 12. Session S14 (issue #35).
 
-**How to read this report.** Every claim links to its evidence: a test (file and test name, or a mandatory case ID), a section of [`results.md`](../testing/results.md), a decision ID (D-xx in the [decision log](../EvidenceDesk_Project_Context/DECISIONS_AND_OPEN_QUESTIONS.md)), a contract section, another document or a code path. All measured figures are copied from [`results.md`](../testing/results.md), which `scripts/measure.py` generated on `main` at commit **`fb41fadb25f41b4bcfcd25a63dd511597426b83f`** (run at 2026-11-29T01:04:02Z, Python 3.12.15 / Linux x86_64, no uncommitted changes).
+**How to read this report.** Every claim links to its evidence: a test (file and test name, or a mandatory case ID), a section of [`results.md`](../testing/results.md), a decision ID (D-xx in the [decision log](../EvidenceDesk_Project_Context/DECISIONS_AND_OPEN_QUESTIONS.md)), a contract section, another document or a code path. All measured figures are copied from [`results.md`](../testing/results.md), which `scripts/measure.py` generated on `main` at commit **`b800bb4b085b0d4d2a5b6c3dfac80b1dce5df326`** (run at 2026-11-30T16:12:16Z, Python 3.12.10 / Windows AMD64, no uncommitted changes).
 
 **What this report does not claim.** EvidenceDesk processes **synthetic** artifacts only. Nothing here is a claim of real-world detection accuracy: the detection figures describe a 17-fixture synthetic corpus and nothing else ([`results.md`](../testing/results.md), header note). Nothing here is a claim of forensic authenticity or chain of custody: the SHA-256 check proves byte equality with a registered manifest and no more (D-13, [threat model §4](../security/threat-model.md#4-manifest-trust-model-ta-condition-c2)). A triage score is a review indicator, not proof of malicious activity or intent (D-21, [analysis-and-report.md §3](../contracts/analysis-and-report.md#3-scoring-and-decision)).
 
@@ -143,7 +143,7 @@ Evidence for each step: **T4** (mismatch rejected before parsing, both digests a
 
 ## 5. Functional requirements FR-1 to FR-7
 
-The traceability table FR → test is [`test-plan.md` §2](../testing/test-plan.md#2-traceability-functional-requirements--tests). Every mandatory case cited below passed at `fb41fad` ([`results.md` §2](../testing/results.md#2-mandatory-evaluation-cases-t1-t6-t-final)).
+The traceability table FR → test is [`test-plan.md` §2](../testing/test-plan.md#2-traceability-functional-requirements--tests). Every mandatory case cited below passed at `b800bb4` ([`results.md` §2](../testing/results.md#2-mandatory-evaluation-cases-t1-t6-t-final)).
 
 ### FR-1 Case intake
 
@@ -301,13 +301,13 @@ The traceability table FR → test is [`test-plan.md` §2](../testing/test-plan.
 | Required secret key, `.env` at 0600, never printed | D-27 | `core/config.py::Settings.validate_secret_key`, `core/envfile.py::ensure_secret_key`, `cli.py` | `tests/test_config.py::test_missing_secret_is_refused_outside_test`, `::test_default_or_blank_secret_is_refused`, `tests/test_init_secret.py::test_new_env_file_is_private`, `::test_cli_init_creates_env_without_printing_the_key` |
 | Key rotation, backup and restore | D-28, D-29 | `cli.py` (`init --rotate-secret`, `backup`, `restore`), `services/maintenance.py::create_backup`, `::restore_backup` | `tests/test_session_tokens.py::test_changing_the_secret_invalidates_existing_sessions`, `tests/test_maintenance.py::test_backup_then_restore_round_trip_preserves_data_and_app_starts`, `::test_restore_refuses_tampered_files_and_changes_nothing` |
 
-The misuse suite under [`tests/security/`](../../tests/security/) (S11a) passed **190 of 190** ([`results.md` §3](../testing/results.md#3-automated-test-suite)). Its file → threat map is [`test-plan.md` §4](../testing/test-plan.md#4-misuse-suite--threats).
+The misuse suite under [`tests/security/`](../../tests/security/) (S11a) passed **223 of 223** ([`results.md` §3](../testing/results.md#3-automated-test-suite)). Its file → threat map is [`test-plan.md` §4](../testing/test-plan.md#4-misuse-suite--threats).
 
 ### 6.2 Threat model summary
 
 The [threat model](../security/threat-model.md) applies STRIDE to the level-1 DFD and lists **28 threats** (TH-01 to TH-28). The approved plan requires at least eight. Each threat names its target element or flow, its mitigation and a verifying test. [Threat model §3](../security/threat-model.md#3-coverage-of-the-required-threats) maps every threat category the plan requires (unauthorised access, IDOR, CSRF, brute force, upload abuse, malformed files, artifact and manifest substitution, SQL injection, XSS, secret leakage, threshold change, report rendering, audit tampering, session theft) to at least one threat ID, and adds the account-management threats TH-22 to TH-28.
 
-Counts by status, as of `main` at `fb41fad`:
+Counts by status, as of `main` at `b800bb4`:
 
 | Status | Count | Threats |
 |---|---|---|
@@ -322,7 +322,7 @@ Notes on the count:
 
 ## 7. Evaluation
 
-Every figure in this section is copied from [`results.md`](../testing/results.md) (commit `fb41fadb25f41b4bcfcd25a63dd511597426b83f`, run at 2026-11-29T01:04:02Z). The method and metric definitions are in [`test-plan.md` §6](../testing/test-plan.md#6-metric-definitions).
+Every figure in this section is copied from [`results.md`](../testing/results.md) (commit `b800bb4b085b0d4d2a5b6c3dfac80b1dce5df326`, run at 2026-11-30T16:12:16Z). The method and metric definitions are in [`test-plan.md` §6](../testing/test-plan.md#6-metric-definitions).
 
 ### 7.1 Mandatory evaluation cases (T1–T6, T-final)
 
@@ -353,9 +353,9 @@ Copied from [`results.md` §1](../testing/results.md#1-acceptance-criteria):
 
 | Criterion | Evidence | Status |
 |---|---|---|
-| At least 80% of automated tests pass | 100.00% (1340/1340 executed) | met |
+| At least 80% of automated tests pass | 100.00% (1414/1414 executed) | met |
 | Mandatory cases T1-T6 and T-final pass | 14/14 passed | met |
-| Zero unresolved critical defects (authorization, injection, secret exposure, unsafe file handling) | tests/security: 166 passed, 0 failed/xfailed; 0 known-defect xfails in the whole suite | met (none open) |
+| Zero unresolved critical defects (authorization, injection, secret exposure, unsafe file handling) | tests/security: 223 passed, 0 failed/xfailed; 0 known-defect xfails in the whole suite | met (none open) |
 | Rule coverage reported | 100% of 6 rules | reported |
 | False positives / false negatives reported | FP 0/4, FN 0/4 | reported |
 | Per-fixture decision latency reported | 17 fixtures | reported |
@@ -368,18 +368,18 @@ From [`results.md` §3](../testing/results.md#3-automated-test-suite):
 
 | Tests | Passed | Failed | Errors | Skipped | Known-defect xfails | Pass rate |
 |---|---|---|---|---|---|---|
-| 1341 | 1340 | 0 | 0 | 1 | 0 | 100.00% |
+| 1417 | 1414 | 0 | 0 | 3 | 0 | 100.00% |
 
 | Area | Tests | Passed | Skipped |
 |---|---|---|---|
-| tests (top level) | 883 | 883 | 0 |
+| tests (top level) | 902 | 900 | 2 |
 | tests/engine | 278 | 277 | 1 |
 | tests/mandatory | 14 | 14 | 0 |
-| tests/security | 166 | 166 | 0 |
+| tests/security | 223 | 223 | 0 |
 
-The one skip is by design: `tests.engine.test_fixture_corpus::test_fixture_matches_expected_outcome[security-tampered]`. The tampered file is a hash-level rejection, and the engine pipeline never hashes. The same fixture is covered end to end by T4.
+The three skips are by design: `tests.engine.test_fixture_corpus::test_fixture_matches_expected_outcome[security-tampered]` (the tampered file is a hash-level rejection, and the engine pipeline never hashes; the same fixture is covered end to end by T4), plus two POSIX file-mode tests in `tests/test_init_secret.py` (`test_keeping_an_existing_key_still_tightens_permissions` and `test_new_env_file_is_private`), skipped on Windows because POSIX file modes do not apply.
 
-Coverage of `src/evidence_desk`: line **98.33%**, branch **92.43%**, line+branch (coverage.py total, the figure CI gates at 80%) **97.41%**, over 3423 statements and 634 branches.
+Coverage of `src/evidence_desk`: line **97.99%**, branch **91.59%**, line+branch (coverage.py total, the figure CI gates at 80%) **96.98%**, over 3633 statements and 678 branches.
 
 ### 7.4 Rule coverage
 
@@ -419,23 +419,23 @@ Pipeline latency is 20 in-process runs of `run_pipeline` per fixture. HTTP laten
 
 | Fixture | Pipeline runs | Pipeline median (ms) | Pipeline p95 (ms) | HTTP runs | HTTP status | HTTP median (ms) | HTTP p95 (ms) |
 |---|---|---|---|---|---|---|---|
-| normal-01-student | 20 | 0.197 | 0.224 | 5 | 303 | 6.139 | 6.246 |
-| normal-02-developer | 20 | 0.215 | 0.252 | 5 | 303 | 5.039 | 5.921 |
-| normal-03-shopper | 20 | 0.202 | 0.230 | 5 | 303 | 5.904 | 7.189 |
-| normal-04-messy-types | 20 | 0.205 | 0.403 | 5 | 303 | 4.984 | 5.063 |
-| adverse-01-credential-tools | 20 | 0.205 | 0.235 | 5 | 303 | 6.896 | 7.052 |
-| adverse-02-anti-forensics | 20 | 0.216 | 0.427 | 5 | 303 | 5.127 | 20.220 |
-| adverse-03-bookmarks | 20 | 0.214 | 0.240 | 5 | 303 | 5.643 | 6.787 |
-| adverse-04-threshold-boundary | 20 | 0.204 | 0.246 | 5 | 303 | 5.273 | 6.466 |
-| edge-timezones | 20 | 0.264 | 0.301 | 5 | 303 | 5.333 | 5.745 |
-| edge-missing-fields | 20 | 0.239 | 0.265 | 5 | 303 | 5.493 | 5.819 |
-| edge-duplicates | 20 | 0.329 | 0.354 | 5 | 303 | 5.071 | 6.417 |
-| edge-naive-no-tz | 20 | 0.136 | 0.186 | 5 | 303 | 5.063 | 5.123 |
-| security-tampered | 0 | n/a | n/a | 5 | 422 | 5.643 | 22.905 |
-| security-malformed | 20 | 0.004 | 0.008 | 5 | 422 | 5.719 | 6.187 |
-| security-wrong-schema | 20 | 0.014 | 0.019 | 5 | 422 | 6.201 | 6.484 |
-| security-not-json | 20 | 0.001 | 0.003 | 5 | 422 | 6.040 | 6.214 |
-| security-empty | 20 | 0.001 | 0.001 | 5 | 422 | 5.160 | 5.954 |
+| normal-01-student | 20 | 0.662 | 1.218 | 5 | 303 | 49.384 | 51.389 |
+| normal-02-developer | 20 | 0.561 | 0.995 | 5 | 303 | 49.940 | 59.609 |
+| normal-03-shopper | 20 | 0.603 | 1.077 | 5 | 303 | 48.689 | 68.040 |
+| normal-04-messy-types | 20 | 0.551 | 0.716 | 5 | 303 | 46.636 | 53.583 |
+| adverse-01-credential-tools | 20 | 0.578 | 0.982 | 5 | 303 | 48.651 | 54.100 |
+| adverse-02-anti-forensics | 20 | 0.575 | 0.954 | 5 | 303 | 48.599 | 69.932 |
+| adverse-03-bookmarks | 20 | 0.575 | 0.814 | 5 | 303 | 48.914 | 51.956 |
+| adverse-04-threshold-boundary | 20 | 0.494 | 0.764 | 5 | 303 | 43.984 | 45.989 |
+| edge-timezones | 20 | 0.566 | 0.815 | 5 | 303 | 46.812 | 49.405 |
+| edge-missing-fields | 20 | 0.574 | 0.843 | 5 | 303 | 48.111 | 49.504 |
+| edge-duplicates | 20 | 0.984 | 1.433 | 5 | 303 | 42.568 | 43.559 |
+| edge-naive-no-tz | 20 | 0.274 | 0.430 | 5 | 303 | 47.540 | 49.635 |
+| security-tampered | 0 | n/a | n/a | 5 | 422 | 52.903 | 92.460 |
+| security-malformed | 20 | 0.011 | 0.021 | 5 | 422 | 59.078 | 64.072 |
+| security-wrong-schema | 20 | 0.035 | 0.044 | 5 | 422 | 57.383 | 62.921 |
+| security-not-json | 20 | 0.005 | 0.007 | 5 | 422 | 56.039 | 59.607 |
+| security-empty | 20 | 0.001 | 0.002 | 5 | 422 | 51.229 | 58.567 |
 
 `security-tampered` has no pipeline runs because the hash check rejects it before parsing (D-12). Its HTTP p95 is the slowest single run out of five.
 
@@ -449,7 +449,7 @@ The conditions are recorded in [`APPROVAL_CONDITIONS.md`](../reference/APPROVAL_
 | C2 | Threat model explains who creates the manifest, how it is kept separate, and what SHA-256 proves and does not prove, including the same-person case | **Who creates it:** the fixture custodian step `scripts/make_fixtures.py`. **Who registers it:** only the Admin (web form) or the shell operator (CLI, audited as actor `cli`). **Separation:** the manifest is stored before upload, chosen by `manifest_id` within the case, and never taken from the request or the client filename. **Proves:** byte equality with what the custodian hashed. **Does not prove:** origin, authorship or genuineness, or anything at all if one person holds both roles or controls the CLI or DB. | [Threat model §4](../security/threat-model.md#4-manifest-trust-model-ta-condition-c2); D-10 to D-13; [`artifact-and-manifest.md` §2](../contracts/artifact-and-manifest.md#2-trusted-manifest-v1-and-trust-model). Tests: `tests/test_case_access.py::test_analyst_cannot_register_a_manifest_even_on_own_case`, `::test_owner_sees_manifests_read_only_with_trust_statement`, `::test_cli_registration_is_audited_with_actor_cli`, `tests/security/test_upload_abuse.py::test_manifest_from_a_different_case`, T4 |
 | C3 | High-impact actions need explicit confirmation; at minimum the Admin threshold change | **Threshold:** a review page, then a confirm POST with an HMAC-signed token bound to Admin ID, old and new values and a 5-minute expiry. The server rechecks role, CSRF, signature, expiry, user and that the value is not stale. Cancel changes nothing. Both outcomes are audited. **Other high-impact actions are non-destructive by design:** a manifest digest cannot be replaced, results are never rewritten, and notes are append-only. | D-24; [`application.md` §2](../contracts/application.md#2-threshold-confirmation-token-d-24); `services/settings.py`; [admin guide §4](../guides/admin-guide.md#4-changing-the-threshold-d-24-ta-condition-c3). Tests: `tests/test_admin_threshold.py` (69 collected tests, including `::test_forged_signature_is_rejected`, `::test_expired_token_is_rejected`, `::test_replayed_token_is_stale_after_it_was_used`, `::test_client_flag_without_token_is_not_trusted`), T5.1; `tests/test_case_access.py::test_conflicting_manifest_rerenders_with_409_and_is_audited`, `tests/test_repositories.py::test_history_is_newest_first_and_results_are_not_rewritten`, `tests/test_notes.py::test_notes_are_append_only` |
 | C4 | Document how secrets (the session key) are protected; recovery instructions in the setup guide | The key is required outside `test`, created by `evidence-desk init` with 48 random bytes in a 0600 `.env`, never printed, and held as `SecretStr`. It has two jobs: HMAC session storage and confirmation-token signing. Rotation is `init --rotate-secret`, which invalidates sessions and pending confirmations but loses no data. `backup` and `restore` are verified with checksums and `integrity_check`. | [Threat model §5](../security/threat-model.md#5-secrets-ta-condition-c4); D-27 to D-29; [`recovery.md`](../guides/recovery.md), linked from [`setup.md`](../guides/setup.md) and [`readme.md`](../../readme.md). Tests: `tests/test_config.py::test_missing_secret_is_refused_outside_test`, `tests/test_init_secret.py::test_new_env_file_is_private`, `::test_cli_rotate_secret_replaces_key_and_says_sessions_are_invalid`, `tests/test_session_tokens.py::test_changing_the_secret_invalidates_existing_sessions`, `tests/test_maintenance.py::test_backup_then_restore_round_trip_preserves_data_and_app_starts`, `::test_backup_excludes_env_files_and_tmp_directory` |
-| R1 | Write misuse and security tests in Weeks 3–4 | The misuse suite S11a was scheduled in Wave 4 (W4) and merged as PR #65, before the W5 sessions S10 (PR #67), S13 (PR #68) and S11b (PR #73). Feature sessions also shipped their own negative tests (for example S01's `tests/test_access_denied.py` and S08's bypass tests). | D-37; [`PLAN.md` §4](../PLAN.md#4-sessions); [`tests/security/`](../../tests/security/), 190/190 passed ([`results.md` §3](../testing/results.md#3-automated-test-suite)) |
+| R1 | Write misuse and security tests in Weeks 3–4 | The misuse suite S11a was scheduled in Wave 4 (W4) and merged as PR #65, before the W5 sessions S10 (PR #67), S13 (PR #68) and S11b (PR #73). Feature sessions also shipped their own negative tests (for example S01's `tests/test_access_denied.py` and S08's bypass tests). | D-37; [`PLAN.md` §4](../PLAN.md#4-sessions); [`tests/security/`](../../tests/security/), 223/223 passed ([`results.md` §3](../testing/results.md#3-automated-test-suite)) |
 | R2 | Messy fixtures: mixed timezone formats, missing fields, inconsistent event types | `edge-timezones` mixes `Z`, `z`, five offsets, fractions, epoch, naive-with-zone and out-of-range values. `edge-missing-fields` has missing or wrong-typed fields in all three types plus non-object, typeless and unknown-type records. `normal-04-messy-types` uses `History`, `DOWNLOADS` and `Favorite` aliases. `edge-naive-no-tz` and `normal-03-shopper` test the naive-time rule. | D-35; [`artifact-and-manifest.md` §4](../contracts/artifact-and-manifest.md#4-fixture-corpus-d-34-and-d-35); [`tests/fixtures/`](../../tests/fixtures/); T1.1, T1.2, T2; `tests/test_fixture_manifests.py::test_security_fixtures_have_the_intended_defect`, `::test_edge_timezones_lists_a_utc_time_for_every_kept_record` |
 
 ## 9. Limitations
@@ -514,9 +514,9 @@ The binding project decisions and every later change to them are in the decision
 
 Documentation decisions taken in this report:
 
-- **A1. One source for numbers.** Every figure is quoted from `results.md`, regenerated on the final `main` at `fb41fad` (after S14a, S16 and the completeness-review fixes merged) and the figures in this report were updated to match. Timings will differ on another machine; everything else is deterministic for that commit ([`test-plan.md` §6](../testing/test-plan.md#6-metric-definitions)).
+- **A1. One source for numbers.** Every figure is quoted from `results.md`, regenerated on `main` at `b800bb4` (after S14a, S16, the completeness-review fixes, user management and the threat-model updates merged) and the figures in this report were updated to match. Timings will differ on another machine; everything else is deterministic for that commit ([`test-plan.md` §6](../testing/test-plan.md#6-metric-definitions)).
 - **A2. Threat IDs versus test IDs.** Threats use `TH-xx` and mandatory cases use `T1`–`T6` and `T-final.n`, as in the [threat model](../security/threat-model.md) preamble.
-- **A3. How threat statuses were counted** (§6.2). A threat counts as implemented when its row names code on `main` and a test that exists and passes at `fb41fad`. TH-21 is the only accepted residual risk. TH-19's anonymous-401 gap is an accepted decision, not an open defect.
+- **A3. How threat statuses were counted** (§6.2). A threat counts as implemented when its row names code on `main` and a test that exists and passes at `b800bb4`. TH-21 and TH-28 are the accepted residual risks. TH-19's anonymous-401 gap is an accepted decision, not an open defect.
 - **A4. Contract gaps in the code.** Where a contract was silent, sessions chose the smallest option consistent with the decision log and marked it `CONTRACT-GAP` in the code. The user-visible ones:
   - an Admin's 404 for a missing case is not audited (`api/deps.py`);
   - refusals in intake steps 2–3 are audited but keep no evidence row (`services/intake.py`);
