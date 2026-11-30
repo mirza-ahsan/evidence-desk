@@ -311,8 +311,7 @@ Counts by status, as of `main` at `fb41fad`:
 
 | Status | Count | Threats |
 |---|---|---|
-| Implemented, with a verifying test | 20 | TH-01 to TH-20 |
-| Implemented without a dedicated test | 6 | TH-22 to TH-27: account management (role and CSRF covered by the route matrix; behaviour tests pending in `tests/test_account_management.py`) |
+| Implemented, with a verifying test | 26 | TH-01 to TH-20; TH-22 to TH-27 (account management, `tests/test_account_management.py`) |
 | Accepted residual risk (not testable in the app, or no further control planned) | 2 | TH-21: local operator or filesystem compromise (zone TB3 is trusted by design); TH-28: username enumeration through account settings |
 | Planned or open | 0 | none |
 
