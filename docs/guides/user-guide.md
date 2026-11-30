@@ -11,7 +11,7 @@ The labels in **bold** are the exact text shown in the app. Every step was check
 ## 1. Signing in
 
 1. Open <http://127.0.0.1:8000>. The landing page says **Browser forensics case manager**. Click **Sign in**.
-2. The sign-in page is titled **Sign in** and says **Use your EvidenceDesk account.** Enter your **Username** and **Password**, then click **Sign in**. The demo Analyst account is `analyst`. Its password is the one you typed or that `seed-demo --generate-passwords` printed.
+2. On the page titled **Sign in**, enter your **Username** and **Password**, then click **Sign in**. The eye button beside the password field (**Show password** / **Hide password**) reveals what you typed. The demo Analyst account is `analyst`. Its password is the one you typed or that `seed-demo --generate-passwords` printed.
 3. After you sign in, the **Cases** page opens. The header shows **Cases** and **Account** (Admins also see **Users**, **Settings** and **Audit**) and a sign-out icon at the top right, labelled **Sign out**.
 
 Good to know:
