@@ -1,0 +1,52 @@
+\chapter{Limitations}\label{ch:limitations}
+
+Condensed from Part A of \code{docs/final/limitations-and-ethics.md} and \code{threat-model.md} \S6.
+
+\newcommand{\limgroup}[1]{\midrule\multicolumn{3}{@{}l}{\textbf{#1}}\\\midrule}
+{\scriptsize
+\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.0}
+\begin{longtable}{@{}L{3.1cm}L{7.95cm}L{4.4cm}@{}}
+  \caption{Limitations, with reason and evidence.}\label{tab:limitations}\\
+  \toprule
+  \textbf{Limitation} & \textbf{Detail and reason} & \textbf{Evidence} \\
+  \endfirsthead
+  \multicolumn{3}{@{}l}{\small\itshape \Cref{tab:limitations}, continued}\\
+  \toprule
+  \textbf{Limitation} & \textbf{Detail and reason} & \textbf{Evidence} \\
+  \endhead
+  \bottomrule
+  \endfoot
+  \limgroup{What the system accepts}
+  One synthetic JSON format & Only artifact format v1 (\code{"schema_version": "1"}) is accepted; other schemas are rejected whole with \code{UNSUPPORTED_SCHEMA}. No CSV, no SQLite \code{History} database, no other browser's export. This is the approved scope. & D-01; \code{tests/engine/test_artifact.py::test_wrong_format_or_schema_is_unsupported}; T-final.1 \\
+  No live browser acquisition & EvidenceDesk never reads a browser profile, a device or a disk image. An artifact reaches it only as a file someone else prepared, so it can say nothing about how the data was collected. & D-01; approved plan p.~1 and p.~3 \\
+  A narrow timestamp grammar & Only \code{YYYY-MM-DDTHH:MM:SS[.fraction][Z|z|}$\pm$\code{HH:MM]} and integer epoch seconds are accepted. Other ISO-8601 spellings (no seconds, a space separator, \code{+0500}) are quarantined as \code{INVALID_TIMESTAMP}. Naive times without \code{source_timezone} are quarantined as \code{NAIVE_TIMESTAMP}, never guessed. & D-14; \code{tests/engine/test_artifact.py::test_invalid_timestamp_values}; T1.2 \\
+  DST-ambiguous local times use \code{fold=0} & A naive local time in a DST overlap or gap uses Python's default; the original value is kept. & \code{tests/engine/test_artifact.py::test_dst_edge_uses_fold_zero} \\
+  Exact duplicates only & Records with the same type, UTC instant and URL (plus \code{filename} or \code{folder}) are removed. Near-duplicates (a second later, a different query string) are kept; cross-type matches are never merged. & D-15; \code{tests/engine/test_dedupe.py::test_same_url_at_a_different_time_is_not_a_duplicate}; T3 \\
+  One verified artifact per case & A case is one synthetic profile; correlating artifacts is out of scope. & D-17; T-final.4 \\
+  \limgroup{Triage and measurement}
+  Rule-based substring triage & A rule fires when a keyword is a case-insensitive substring of the chosen fields: no context, no word boundaries, no notion of intent. It \textbf{over-matches} (\code{.bat} matches \code{notes.batch.txt}; ``free vpn'' matches an article \emph{comparing} free VPNs, which is why normal-04 scores 2) and \textbf{under-matches} anything not in the keyword list. It is triage, not an AI or malware verdict. & D-20; \code{tests/engine/test_rules.py::test_known_overmatch_limitation_is_substring_based}; \cref{tab:per-fixture} \\
+  A distinct-rule score & The score sums the weights of distinct matched rules, so ten matching events count the same as one; the score says nothing about volume. Every matching event is still listed. & D-20; \code{tests/engine/test_rules.py::test_weight_is_counted_once_per_rule_however_many_events_match} \\
+  A small synthetic corpus; metrics do not generalise & Rule coverage of 100\%, FP 0/4 and FN 0/4 were measured on \textbf{8 labelled fixtures} written together with the rules. They show the implementation meets its own specification, \textbf{not} precision, recall or accuracy on real data. Latency was measured on one machine through an in-process TestClient, so it excludes network and browser time and will vary. & \code{results.md} header note; \code{test-plan.md} \S6 \\
+  \limgroup{Integrity and audit}
+  SHA-256 proves byte equality, not provenance & A match proves the bytes are identical to what the custodian hashed, not who created the data, where it came from, or that it was genuine or complete when hashed. No digital signatures and no chain of custody. & D-13; \cref{sec:trust-model}; T4 \\
+  The same-person caveat & The check only detects changes made after the manifest was created, and shows nothing about authenticity, when one person holds both roles (or the two collude), can run \code{register-manifest}, or can write to the SQLite file or manifest directory. The fixture generator writes each fixture and its manifest side by side. & D-10, D-13; \code{tests/test_case_access.py::test_cli_registration_is_audited_with_actor_cli} \\
+  Audit triggers are not cryptographic & \code{audit_events} is append-only through the application and SQLite triggers. Anyone who can open the database file can drop the triggers, edit rows and recreate them, or replace the file; there is no hash chain or signature. The approved plan accepts this (``Not cryptographically tamper-proof''). & TH-17, TH-21; \code{tests/test_auth.py::test_audit_table_rejects_update_and_delete} \\
+  The correlation ID can come from the client & \code{X-Request-ID} is accepted from the request (truncated to 64 characters). It joins log lines to audit rows but is not evidence by itself. & TH-19; \code{web/middleware.py::RequestContextMiddleware} \\
+  \limgroup{Deployment and operation}
+  The rate limiter is in memory, resets on restart, and is per process & Login (5 per 5\,min per IP and username) and upload (10 per 10\,min per user) limits reset on every restart and are not shared between processes. Locally every client is \code{127.0.0.1}, so the per-IP part adds nothing; there is no global cap across usernames. & D-26; T-final.6 (429 before restart, 303 after) \\
+  Localhost HTTP, no TLS & \code{make run} serves \code{http://127.0.0.1:8000} and the cookie's \code{Secure} flag is off by default. Acceptable only because the traffic never leaves the machine; any shared deployment needs HTTPS and \code{EVIDENCE_DESK_SESSION_COOKIE_SECURE=true}. & D-04; threat model \S6 \\
+  No case closing; accounts cannot be deleted & The schema has a \code{closed} case status, but nothing in the app sets it. Accounts can be created, disabled, enabled, password-reset and promoted (D-04 amendment, 2026-11-30), but not deleted. Case closing and a rule-editing UI are out of scope. & D-04; user guide \S2; admin guide \S2 \\
+  A promoted Analyst loses access to their own cases & Cases owned by an Analyst who is promoted to Admin stay under that user ID, but as an Admin they can only see the header and manifests of those cases. & D-04 amendment (change record 2026-11-30) \\
+  Nothing is encrypted at rest & The secret key protects session storage and signs confirmation tokens. It does not encrypt evidence, notes, results or the audit log. Passwords are Argon2id hashes. & Threat model \S5 \\
+  Single-process assumptions & (a) At startup every file in \code{var/uploads/.tmp/} is deleted as orphaned, so a second process against the same \code{var/} would delete another's in-flight upload. (b) The rate limiter is per process. (c) A second verified upload is caught by the SQLite write lock and the partial unique index, but the design was not tested under multiple workers. & D-18; \code{tests/test_evidence_intake.py::test_orphaned_temp_files_are_removed_at_startup}, \code{::test_concurrent_verified_insert_is_caught_under_the_write_lock} \\
+  \limgroup{Account management (residual risks, TH-22 to TH-28)}
+  Admins are trusted on account management & An Admin can reset another user's password, promote an Analyst, or create another Admin. The audit row and session revocation make the action visible; they do not stop a signed-in Admin from then using the new password or role. & TH-22, TH-23; \code{tests/test_account_management.py} \\
+  Password and username change are not rate limited & \code{RateLimits} has only \code{login} and \code{upload}. \code{POST /account/password} and \code{POST /account/username} verify the current password with Argon2id but never call the limiter, so a stolen session can keep guessing until the cookie expires (8 hours). Username-change failures are not audited. & TH-24; \code{core/rate_limit.py} \\
+  No last-Admin count & Self-disable is refused, but another Admin can disable every other Admin, and the CLI (\code{actor=None}) can disable the last Admin. & TH-27; \code{tests/test_account_management.py::test_admin_cannot_disable_self} \\
+  Username uniqueness is visible after sign-in & \code{POST /account/username} returns \code{409 CONFLICT} for a taken name. The caller already has a session and the current password; login (TH-06) does not leak this. & TH-28 \\
+  \limgroup{Audit gaps accepted by decision}
+  A \code{401 AUTH_REQUIRED} is not audited & Such a request carries no identity, and expired sessions make it routine; auditing it would let anyone flood the log. D-25's ``every denial'' applies to signed-in users. & Change record 2026-11-29; \code{tests/security/test_route_matrix.py::test_anonymous_request_is_refused_without_audit}; T-final.3 \\
+  An Admin's 404 for a missing case is not audited & The Admin may view every case header, so a missing case is not an ownership denial. An Analyst's 404, which may hide someone else's case, \textbf{is} audited. & \code{application.md} \S6; \code{tests/test_case_access.py::test_admin_missing_case_is_a_plain_404} \\
+  Unauthenticated CSRF rejections are audited, so they can flood the log & A cross-site request is an attack signal worth recording even without a session; \code{csrf.rejected} is written with empty actor columns. Accepted for a local tool. & \code{tests/test_csrf_audit.py::test_rejection_without_a_session_is_audited_with_an_empty_actor} \\
+\end{longtable}
+}

@@ -1,0 +1,67 @@
+\chapter{Architecture}\label{ch:architecture}
+
+\section{Five layers}
+
+The approved plan requires five layers (p.~2, ``Required architecture''). \Cref{fig:architecture} shows them and \cref{tab:layers} gives the rule each layer follows. The per-layer description is in \code{docs/security/architecture.md}.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{The five layers and where they live in the code.}\label{tab:layers}
+  \begin{tabularx}{\textwidth}{@{}L{2.3cm}L{5.4cm}Y@{}}
+    \toprule
+    \textbf{Layer} & \textbf{Code} & \textbf{Rule} \\
+    \midrule
+    1. Jinja2 UI & \code{web/templates/}, \code{web/static/}, \code{web/templating.py} & Autoescaped; no security decision lives here (hiding a button is never the access control, D-25). \\
+    2. FastAPI service layer & \code{main.py}, \code{web/routes/}, \code{web/middleware.py}, \code{core/rate_limit.py}, \code{api/deps.py}, \code{services/}, \code{core/} & Routes stay thin; guards in \code{api/deps.py}; business rules and transactions in \code{services/}. \\
+    3. Engine & \code{engine/} (\code{hashing}, \code{manifest}, \code{artifact}, \code{timeline}, \code{rules}, \code{catalogue}, \code{pipeline}) & Pure functions with no DB or HTTP. Enforced by \code{tests/engine/test_artifact.py::test_artifact_module_is_pure_engine_code} and \code{tests/engine/test_pipeline.py::test_pipeline_imports_only_engine_and_stdlib}. \\
+    4. SQLite repository & \code{repositories/}, \code{db/} with migrations \code{0001_initial.sql} and \code{0002_analysis_contracts.sql} & Parameterised SQL only; the audit table is append-only through triggers. \\
+    5. Synthetic fixtures & \code{scripts/make_fixtures.py}, \code{tests/fixtures/} & Generated deterministically (D-34); the generator does not import the app (\code{tests/test_fixture_manifests.py::test_generator_does_not_import_the_application}). \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[p]
+  \centering
+  \resizebox{\textwidth}{!}{\input{figures/architecture}}
+  \caption[Five-layer architecture]{Five-layer architecture (redrawn from \code{docs/security/architecture.md}). Requests flow browser \textrightarrow{} middleware \textrightarrow{} route \textrightarrow{} guard \textrightarrow{} service \textrightarrow{} engine and repositories; responses are rendered by templates. The operator CLI reaches the same services with local shell access instead of a web session (trust boundary TB3).}\label{fig:architecture}
+\end{figure}
+
+Interaction rules (\code{architecture.md}, ``Interaction rules''):
+\begin{itemize}
+  \item Only services open transactions. A service passes its connection to the repositories, so an action and its audit entry commit or roll back together (for example \code{services/cases.py::create_case}).
+  \item The engine never imports \code{db}, \code{repositories}, \code{services} or \code{web}.
+  \item The operator CLI (\code{cli.py}) reaches the same services as the web app, but it runs with local shell access instead of a web session. That is trust boundary TB3.
+\end{itemize}
+
+\section{Level-1 data-flow diagram}
+
+The level-1 DFD (\cref{fig:dfd}; source \code{docs/security/dfd.md}) has the elements the approved plan asks for (p.~2, ``Diagrams''). The element IDs are stable: the threat model refers to them.
+
+\begin{itemize}
+  \item \textbf{Entities:} E1 Admin, E2 Analyst, E3 fixture custodian (the artifact source), E4 operator CLI.
+  \item \textbf{Processes:} P1 authentication/RBAC, P2 intake validation, P3 hash verification, P4 parse/normalise, P5 rules/scoring, P6 report generation.
+  \item \textbf{Stores:} D1 uploaded artifacts, D2 case and event records, D3 rules and configuration, D4 audit log. D2, D3 and D4 are tables in the same SQLite file, kept as separate stores because they hold different data under different rules.
+  \item \textbf{Trust boundaries:} TB1 browser $\leftrightarrow$ server, TB2 server $\leftrightarrow$ storage, TB3 local operator/filesystem.
+  \item \textbf{Flows:} F1--F34. The data each flow carries and the boundary it crosses are listed in the flow table of \code{dfd.md}; for example F14 is the expected digest looked up by \code{manifest_id} within the case, F17 the \code{evidence.upload} audit entry with both digests, and F7/F8 the off-system hand-overs of manifest and artifact along separate paths.
+\end{itemize}
+
+Every threat in the threat model (\cref{app:threats}) names the element or flow it targets.
+
+\begin{figure}[p]
+  \centering
+  \resizebox{\textwidth}{!}{\input{figures/dfd}}
+  \caption[Level-1 data-flow diagram]{Level-1 data-flow diagram (redrawn from \code{docs/security/dfd.md}). Rectangles are external entities, rounded boxes are processes and cylinders are data stores. Each dashed box is a trust zone; a flow that leaves one zone for another crosses a trust boundary. The dotted arrows F7 and F8 are hand-overs outside the system: no software carries them.}\label{fig:dfd}
+\end{figure}
+
+
+\section{Request flow for an upload}
+
+\Cref{fig:upload} is the intake order of \code{docs/contracts/artifact-and-manifest.md} \S3, as implemented in \code{services/intake.py} (\code{IntakeService.upload}) behind \code{POST /cases/{n}/evidence} in \code{web/routes/cases.py}.
+
+\begin{figure}[p]
+  \centering
+  \resizebox{\textwidth}{!}{\input{figures/upload-sequence}}
+  \caption[Request flow for an evidence upload]{Request flow for an evidence upload (redrawn from the sequence diagram in \code{final-report.md} \S4.3). The hash is checked before the parser runs; on a mismatch nothing is parsed or kept.}\label{fig:upload}
+\end{figure}
+
+Evidence for each step (all mandatory cases are in \cref{tab:mandatory}): \textbf{T4} (mismatch rejected before parsing, both digests audited, no file kept), \textbf{T-final.1} (malformed files rejected whole), \textbf{T-final.2} (2\,MiB + 1 byte and 5,001 events refused), \textbf{T-final.3} (no session, other Analyst, no CSRF), \textbf{T-final.4} (repeat upload 409; rejection does not use up the case), \textbf{T-final.5} (injected failure rolls everything back). Also \code{tests/test_evidence_intake.py::test_tampered_artifact_is_rejected_before_parsing}, \code{::test_failure_before_commit_leaves_no_rows_and_no_file}, \code{::test_temp_file_is_removed_after_every_outcome}, and \code{tests/security/test_upload_abuse.py::test_multipart_guard_rejects_before_receiving_body}.

@@ -1,0 +1,72 @@
+% Five-layer architecture, redrawn from docs/security/architecture.md (Mermaid).
+\begin{tikzpicture}[
+    x=1cm, y=1cm,
+    font=\scriptsize,
+    mod/.style={draw, fill=white, rounded corners=2pt, align=flush center, inner sep=3pt, minimum height=0.8cm},
+    store/.style={mod, fill=edstore},
+    ext/.style={draw, fill=edfill, thick, align=flush center, inner sep=3pt, minimum height=0.75cm},
+    band/.style={draw=edgrey, fill=edfill!45, rounded corners=4pt},
+    bandlabel/.style={font=\scriptsize\bfseries, align=flush left, anchor=west, text width=2.2cm},
+    arr/.style={-{Stealth[length=1.8mm]}, semithick},
+    lab/.style={font=\tiny, fill=white, inner sep=1pt, align=flush center},
+  ]
+  % ---------------- bands ----------------
+  \foreach \t/\b in {-1.2/-2.8, -3.4/-7.4, -8.0/-9.6, -10.2/-13.2, -13.8/-15.6}
+    \filldraw[band] (0,\t) rectangle (16,\b);
+  \node[bandlabel] at (0.15,-2.0)  {Layer 1\\Jinja2 UI};
+  \node[bandlabel] at (0.15,-5.4)  {Layer 2\\FastAPI\\service layer};
+  \node[bandlabel] at (0.15,-8.8)  {Layer 3\\Engine (pure\\functions)};
+  \node[bandlabel] at (0.15,-11.7) {Layer 4\\SQLite\\repository};
+  \node[bandlabel] at (0.15,-14.7) {Layer 5\\Synthetic\\fixtures};
+
+  % ---------------- external actors ----------------
+  \node[ext, minimum width=3.2cm] (browser) at (4.4,0) {Browser (Admin or Analyst)};
+  \node[ext, minimum width=3.6cm] (operator) at (14.0,0) {Operator shell\\(\texttt{evidence-desk} CLI)};
+
+  % ---------------- Layer 1 ----------------
+  \node[mod] (templates) at (5.9,-2.0) {\texttt{web/templates/}\\\{auth, account, admin, cases\}\\autoescaped Jinja2};
+  \node[mod] (static) at (10.3,-2.0) {\texttt{web/static/}\\app.css, theme.js,\\audit.js, case-form.js};
+
+  % ---------------- Layer 2 ----------------
+  \node[mod] (middleware) at (4.0,-4.3) {\texttt{web/middleware.py}\\request ID, security\\headers, CSRF cookie};
+  \node[mod] (routes) at (7.4,-4.3) {\texttt{web/routes/}\\\texttt{api/routes/}\\thin HTTP handlers};
+  \node[mod] (deps) at (11.0,-4.3) {\texttt{api/deps.py}\\require\_user, require\_admin,\\require\_csrf, deny\_access};
+  \node[mod] (limiter) at (14.35,-4.3) {\texttt{core/}\\\texttt{rate\_limit.py}\\in-memory\\sliding window};
+  \node[mod] (core) at (4.0,-6.4) {\texttt{core/}\\config, security, errors,\\time, logging};
+  \node[mod] (services) at (9.0,-6.4) {\texttt{services/}\\auth, cases, manifests, rules, intake,\\analysis, timeline, notes, settings, report};
+
+  % ---------------- Layer 3 ----------------
+  \node[mod] (engine) at (10.8,-8.8) {\texttt{engine/}\\hashing, manifest, artifact, timeline,\\rules, catalogue, pipeline};
+
+  % ---------------- Layer 4 ----------------
+  \node[mod] (repos) at (4.6,-10.95) {\texttt{repositories/}\\parameterised SQL only};
+  \node[mod] (db) at (4.6,-12.45) {\texttt{db/database.py}\\+ \texttt{db/migrations/*.sql}};
+  \node[store] (sqlite) at (9.2,-12.45) {\texttt{var/evidence-desk.sqlite3}};
+  \node[store] (uploads) at (14.3,-10.95) {\texttt{var/uploads/}};
+
+  % ---------------- Layer 5 ----------------
+  \node[mod] (generator) at (4.4,-14.7) {\texttt{scripts/}\\\texttt{make\_fixtures.py}};
+  \node[store] (fixtures) at (9.4,-14.7) {\texttt{tests/fixtures/}\\normal, adverse, edge, security,\\manifests, expected/outcomes.json};
+  \node[mod] (tests) at (13.4,-14.7) {\texttt{tests/}};
+
+  % ---------------- edges ----------------
+  \draw[arr] (3.3,-0.38) -- node[lab, pos=0.12]{HTTP form posts\\and page requests} (3.3,-3.75);
+  \draw[arr] (5.5,-1.42) -- node[lab, right=2pt]{HTML pages} (5.5,-0.38);
+  \draw[arr] (static.north) |- node[lab, pos=0.75, above]{same-origin CSS and JS} (browser.east);
+  \draw[arr] (middleware) -- (routes);
+  \draw[arr] (routes) -- (deps);
+  \draw[arr] (deps) -- (limiter);
+  \draw[arr] (6.7,-3.82) -- node[lab, right=2pt]{render()} (6.7,-2.58);
+  \draw[arr] (7.4,-4.78) -- (7.4,-5.88);
+  \draw[arr] (services.west) -- (core.east);
+  \draw[arr] (15.75,-0.38) -- node[lab, pos=0.26, left=2pt, text width=3.0cm]{init, init-db, create-user,\\disable-user, enable-user,\\set-password, register-manifest} (15.75,-6.25) -- (services.east |- 0,-6.25);
+  \draw[arr] (10.3,-6.92) -- node[lab, right=2pt]{bytes in, values out} (10.3,-8.28);
+  \draw[arr] (7.0,-6.92) -- node[lab, pos=0.35, left=2pt]{one connection per unit of work} (7.0,-10.95) -- (repos.east);
+  \draw[arr] (services.east |- 0,-6.6) -- (14.3,-6.6) -- node[lab, pos=0.55, right=2pt]{intake writes\\files} (uploads.north);
+  \draw[arr] (repos) -- (db);
+  \draw[arr] (db) -- (sqlite);
+  \draw[arr] (generator) -- node[lab, above=2pt, text width=1.8cm]{deterministic bytes,\\SHA-256 manifests} (fixtures);
+  \draw[arr] (fixtures) -- node[lab, above=2pt, text width=1.4cm]{inputs and\\expected outcomes} (tests);
+  \draw[arr] (13.0,-14.38) -- node[lab, pos=0.6, left=2pt]{unit tests} (13.0,-9.32);
+  \draw[arr] (tests.east) -- (15.95,-14.7) -- (15.95,-5.35) -- node[lab, pos=0.4, above]{TestClient} (8.2,-5.35) -- (8.2,-4.78);
+\end{tikzpicture}

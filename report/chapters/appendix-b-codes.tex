@@ -1,0 +1,66 @@
+\chapter{Error codes and audit actions}\label{app:codes}
+
+From \code{docs/contracts/application.md} \S3 and \S4. Each code has a fixed HTTP status. The HTML page shows a generic message; JSON returns exactly the keys \code{code}, \code{message} and \code{request_id}. Any unhandled exception becomes \code{500 INTERNAL_ERROR}, with a generic message and no detail.
+
+\begin{table}[htbp]
+  \centering\scriptsize
+  \caption{Error codes by HTTP status (\texttt{application.md} \S3).}\label{tab:error-codes}
+  \begin{tabularx}{\textwidth}{@{}lY@{}}
+    \toprule
+    \textbf{Status} & \textbf{Codes} \\
+    \midrule
+    400 & \code{VALIDATION_FAILED} (exists) \\
+    401 & \code{AUTH_REQUIRED} \\
+    403 & \code{FORBIDDEN}, \code{CSRF_FAILED} \\
+    404 & \code{NOT_FOUND} \\
+    409 & \code{CONFLICT}, \code{EVIDENCE_ALREADY_VERIFIED}, \code{MANIFEST_CONFLICT}, \code{CONFIRMATION_EXPIRED}, \code{STALE_CONFIRMATION} \\
+    413 & \code{FILE_TOO_LARGE} \\
+    415 & \code{UNSUPPORTED_FILE_TYPE} \\
+    422 & \code{EMPTY_FILE}, \code{NOT_UTF8}, \code{INVALID_JSON}, \code{INVALID_STRUCTURE}, \code{UNSUPPORTED_SCHEMA}, \code{TOO_MANY_EVENTS}, \code{HASH_MISMATCH}, \code{MANIFEST_REQUIRED}, \code{INVALID_MANIFEST}, \code{INVALID_MANIFEST_FILENAME}, \code{INVALID_THRESHOLD}, \code{INVALID_NOTE}, \code{INVALID_CASE_TITLE}, \code{EVIDENCE_REQUIRED} \\
+    429 & \code{RATE_LIMITED} \\
+    500 & \code{INTERNAL_ERROR} (no detail; the log carries the request ID) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Also (\code{application.md} \S6): JSON framework errors return \code{METHOD_NOT_ALLOWED} (405) or \code{HTTP_ERROR}; the CLI reports \code{MANIFEST_UNREADABLE}, \code{BACKUP_INVALID}, \code{BACKUP_CORRUPT}, \code{BACKUP_FAILED} and \code{TARGET_EXISTS} as printed messages with exit code 1.
+
+\textbf{Audit actions.} The common columns are \code{occurred_at}, \code{actor_user_id}, \code{actor_username}, \code{role}, \code{action}, \code{target} (case number or path), \code{result} (\code{success} / \code{failure} / \code{denied}), \code{reason} (an error code), \code{correlation_id} and \code{metadata_json}. \code{AuditRepository.append} drops any metadata key not listed for the action (\code{tests/test_audit_allowlist.py}).
+
+{\scriptsize
+\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.0}
+\begin{longtable}{@{}L{3.4cm}L{2.2cm}L{9.6cm}@{}}
+  \caption{Audit actions and metadata allowlist (\texttt{application.md} \S4).}\label{tab:audit-actions}\\
+  \toprule
+  \textbf{Action} & \textbf{Result values} & \textbf{Allowed metadata keys} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{3}{@{}l}{\small\itshape \Cref{tab:audit-actions}, continued}\\
+  \toprule
+  \textbf{Action} & \textbf{Result values} & \textbf{Allowed metadata keys} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \code{auth.login} & success / failure & --- (never the password; username only in \code{actor_username}) \\
+  \code{auth.logout} & success & --- \\
+  \code{auth.rate_limited} & denied & \code{scope} (\code{login} or \code{upload}) \\
+  \code{csrf.rejected} & denied & \code{method}, \code{path} (actor columns filled only if a valid session exists) \\
+  \code{access.denied} & denied & \code{method}, \code{path}, \code{required_role} (\code{admin}, \code{analyst} or \code{owner}; \code{owner} is used for object-ownership 404s) \\
+  \code{user.create} & success & \code{created_role} \\
+  \code{user.disable} & success & --- \\
+  \code{user.enable} & success & --- \\
+  \code{user.password_reset} & success & --- \\
+  \code{user.password_change} & success / failure & --- \\
+  \code{user.username_change} & success & \code{new_username} \\
+  \code{user.promote} & success & \code{previous_role}, \code{new_role} \\
+  \code{case.create} & success & --- \\
+  \code{manifest.register} & success / failure & \code{artifact_filename}, \code{expected_sha256}, \code{schema_version} \\
+  \code{evidence.upload} & success / failure & \code{size_bytes}, \code{actual_sha256}, \code{expected_sha256}, \code{manifest_id}, \code{event_count}, \code{duplicate_count}, \code{quarantined_count} \\
+  \code{analysis.run} & success & \code{analysis_result_id}, \code{score}, \code{threshold}, \code{decision}, \code{matched_rules} (codes) \\
+  \code{config.threshold.change} & success / failure & \code{old_value}, \code{new_value} (on failure only when the token signature was valid) \\
+  \code{config.threshold.cancel} & success & \code{old_value}, \code{proposed_value} \\
+  \code{note.create} & success & \code{note_id}, \code{length} (never the body) \\
+  \code{report.export} & success & \code{report_id}, \code{content_hash} \\
+\end{longtable}
+}

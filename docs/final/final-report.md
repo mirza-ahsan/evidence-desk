@@ -462,7 +462,7 @@ The full list, each item with its reason and evidence, is in **[`limitations-and
 - audit triggers are not cryptographic;
 - the rate limiter is in memory and per process;
 - localhost HTTP with no TLS;
-- no case closing, password reset or account disabling;
+- no case closing and no account deletion (accounts can only be disabled); a promoted Analyst loses access to their own cases' evidence;
 - some denials are not audited, by decision: anonymous 401s and an Admin's 404 for a missing case;
 - single-process assumptions.
 
