@@ -1,0 +1,179 @@
+\chapter{Security design}\label{ch:security}
+
+\section{Assets, entry points and trust boundaries}
+
+\textbf{What is protected.} The data stores of the DFD (\cref{fig:dfd}) and the secrets of the threat model (\code{threat-model.md} \S5):
+\begin{itemize}
+  \item \textbf{D1 uploaded artifacts} (\code{var/uploads/}): never served over HTTP; written only by intake.
+  \item \textbf{D2 case and event records}: users, sessions, cases, manifests, evidence, events, skipped records, results, notes and reports.
+  \item \textbf{D3 rules and configuration}: the rule catalogue, the score threshold, and the secret key \code{EVIDENCE_DESK_SECRET_KEY}.
+  \item \textbf{D4 audit log}: append-only.
+  \item \textbf{Credentials and tokens}: user passwords (stored only as Argon2id hashes~\cite{rfc9106}), session tokens (the database stores only HMAC-SHA256(secret, token)~\cite{rfc2104}) and the CSRF token.
+\end{itemize}
+
+\textbf{Where untrusted input enters.} Everything that crosses \textbf{TB1} from the browser is untrusted: form fields, uploaded files, cookies and headers such as \code{X-Request-ID}. The server authenticates, authorises, checks CSRF and validates every request there. \textbf{TB2} separates the server from storage: the server writes only through parameterised SQL and the \code{var/uploads/} paths it generates itself. \textbf{TB3} is the local operator and filesystem zone (E3, E4): whoever has a shell on the host can run the CLI, read \code{.env}, copy or edit the SQLite file and write \code{var/uploads/}. The app cannot enforce anything against this person; it records CLI actions with the actor \code{cli} and keeps \code{.env} at 0600 (\code{dfd.md}, ``Trust boundaries'').
+
+\textbf{Attacker model} (\code{threat-model.md} \S1). The design is against a \textbf{signed-in user acting beyond their role} (an Analyst reaching another Analyst's case or an Admin function; an Admin reaching owner-only actions), a \textbf{hostile web page} open in the same browser (CSRF, XSS), and a \textbf{hostile artifact file} (malformed, oversized or tampered). A person with a shell on the host (E4, TB3) is \textbf{trusted}. EvidenceDesk runs on one laptop, bound to \code{127.0.0.1:8000}, as a single process.
+
+\section{STRIDE threat summary}
+
+The threat model (\code{docs/security/threat-model.md}) applies STRIDE~\cite{shostack2014} to the level-1 DFD and lists \textbf{28 threats} (TH-01 to TH-28). The approved plan requires at least eight. Each threat names its target element or flow, its mitigation and a verifying test. The full table is \cref{app:threats}; \cref{tab:threat-summary} condenses it. Threat model \S3 maps every threat category the plan requires (unauthorised access, IDOR, CSRF, brute force, upload abuse, malformed files, artifact and manifest substitution, SQL injection, XSS, secret leakage, threshold change, report rendering, audit tampering, session theft) to at least one threat ID, and adds the account-management threats TH-22 to TH-28.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Threat counts by status.}\label{tab:threat-counts}
+  \begin{tabularx}{\textwidth}{@{}L{5.6cm}cY@{}}
+    \toprule
+    \textbf{Status} & \textbf{Count} & \textbf{Threats} \\
+    \midrule
+    Implemented, with a verifying test & 26 & TH-01 to TH-20; TH-22 to TH-27 (account management, \code{tests/test_account_management.py}) \\
+    Accepted residual risk (not testable in the app, or no further control planned) & 2 & TH-21: local operator or filesystem compromise (zone TB3 is trusted by design); TH-28: username enumeration through account settings \\
+    Planned or open & 0 & none \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{TH-19 (repudiation)} is counted as implemented. Its remaining gap, that anonymous 401s are not audited, was \textbf{accepted by decision} in the change record of 2026-11-29. It is tested as the intended behaviour by \code{tests/security/test_route_matrix.py::test_anonymous_request_is_refused_without_audit}.
+  \item A threat counts as implemented when its row names code on \code{main} and a test that exists and passes. Several implemented rows also record a residual (TH-22 to TH-24, TH-27); they are listed in \cref{ch:limitations}.
+\end{itemize}
+
+\begin{table}[htbp]
+  \centering\footnotesize
+  \caption[Condensed STRIDE threat table]{Condensed STRIDE threat table (full mitigations and tests in \cref{app:threats}).}\label{tab:threat-summary}
+  \begin{tabularx}{\textwidth}{@{}l l L{2.7cm} Y L{3.3cm}@{}}
+    \toprule
+    \textbf{ID} & \textbf{STRIDE} & \textbf{Target} & \textbf{Threat} & \textbf{Status} \\
+    \midrule
+    TH-01 & E & P1; F1 & Privilege escalation, Analyst to Admin & implemented \\
+    TH-02 & E & P1; F2, F9 & Unauthorised access, Admin to owner-only actions & implemented \\
+    TH-03 & I, E & P1; F1, F4 & IDOR & implemented \\
+    TH-04 & T, E & P1; F1, F2 & CSRF and UI redress & implemented \\
+    TH-05 & S & P1; F1, F2 & Login brute force and password guessing & implemented \\
+    TH-06 & I & P1; F1, F4 & Username enumeration by timing & implemented (S15) \\
+    TH-07 & D & P2; F9, F12, D1 & Upload abuse & implemented \\
+    TH-08 & D, T & P4; F18 & Malformed or oversized file content & implemented \\
+    TH-09 & T & P3; F12, F15, F18, D1 & Artifact substitution & implemented \\
+    TH-10 & T, S & P2, D2; F9--F11, F14 & Manifest substitution & implemented \\
+    TH-11 & T, I & D2--D4; F4, F11, F19, F25 & SQL injection & implemented \\
+    TH-12 & T, I & P6; F33, F34 & Stored XSS & implemented \\
+    TH-13 & I, T & P6; F29, F31, F33 & Unsafe report rendering & implemented (S10) \\
+    TH-14 & E, T & P5, D3; F22--F24 & Unauthorised threshold change & implemented (S08) \\
+    TH-15 & I & D3, D4; F5, F6, F27 & Secret leakage & implemented \\
+    TH-16 & I & P1--P6; F1, F2 & Information disclosure through errors & implemented \\
+    TH-17 & T, R & D4; F6, F13, F17, F26, F32 & Audit-log tampering & implemented (not cryptographic) \\
+    TH-18 & S & P1, D2; F1, F2, F4 & Session theft or replay & implemented \\
+    TH-19 & R & D4; F1, F2, F6 & Repudiation & implemented; anonymous 401s not audited by decision \\
+    TH-20 & T, E & P2, D1; F9, F12, F20 & Path traversal through file names & implemented \\
+    TH-21 & T, E & TB3; E4, F10, F27, D1--D4 & Local operator or filesystem compromise & accepted residual risk \\
+    TH-22 & E, S & P1; F2, F3, F4, F6 & Admin password reset as account takeover & implemented; residual: Admins are trusted \\
+    TH-23 & E & P1; F2, F4, F6 & Privilege escalation through promote & implemented; residual: one Admin can create another \\
+    TH-24 & S & P1; F1, F2 & Password-change guessing oracle & implemented; residual: not rate limited \\
+    TH-25 & R, T & P1, D4; F1, F6 & Username change used to confuse the audit trail & implemented \\
+    TH-26 & S, E & P1; F2, F4 & Disabled account keeps working through a live session & implemented \\
+    TH-27 & D & P1; F2, F3 & Admin lock-out & implemented; residual: no last-Admin count \\
+    TH-28 & I & P1; F1, F4 & Username enumeration through account settings & accepted residual risk \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Controls: decision, code and test}\label{sec:controls}
+
+\Cref{tab:controls} links each control to the decision that requires it, the code that implements it and the tests that verify it. For orientation, the rows fall under the OWASP ASVS~4.0.3 chapters on authentication (V2), session management (V3), access control (V4), validation (V5), error handling and logging (V7) and files and resources (V12)~\cite{asvs403}; the project did not carry out a formal ASVS verification. The misuse suite under \code{tests/security/} (session S11a) passed \textbf{223 of 223} (\cref{tab:suite}); its file-to-threat map is \code{test-plan.md} \S4.
+
+{\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}L{3.0cm}L{1.15cm}L{4.6cm}L{6.5cm}@{}}
+  \caption{Control \textrightarrow{} decision \textrightarrow{} code \textrightarrow{} test.}\label{tab:controls}\\
+  \toprule
+  \textbf{Control} & \textbf{Decision} & \textbf{Code path} & \textbf{Verifying tests} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{4}{@{}l}{\small\itshape \Cref{tab:controls}, continued}\\
+  \toprule
+  \textbf{Control} & \textbf{Decision} & \textbf{Code path} & \textbf{Verifying tests} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  Password hashing (Argon2id, at least 12 characters) & D-05 & \code{core/security.py::hash_password}, \code{services/auth.py} & \code{tests/test_auth.py::test_password_hash_round_trip}, \code{tests/security/test_redaction.py::test_session_keeps_sensitive_values_out_of_audit_and_logs} \\
+  Sessions: random 256-bit token, stored as HMAC-SHA256(secret, token), \code{HttpOnly}, \code{SameSite=Lax}, 8\,h, revoked on logout & D-28 & \code{core/security.py::generate_token}, \code{::hash_token}, \code{services/auth.py}, \code{core/config.py} (\code{session_ttl_seconds}) & \code{tests/test_auth.py::test_session_cookie_is_hardened}, \code{::test_logout_revokes_session}, \code{tests/test_session_tokens.py::test_stored_session_hash_is_hmac_of_cookie_token} \\
+  CSRF double-submit token on every POST, audited as \code{csrf.rejected} & D-24, D-30 & \code{api/deps.py::require_csrf}, \code{web/middleware.py::CsrfCookieMiddleware} & \code{tests/security/test_route_matrix.py::test_each_post_rejects_missing_csrf}, \code{tests/test_csrf_audit.py}, T-final.3 \\
+  Server-side RBAC and object ownership, generic 403/404, every denial of a signed-in user audited & D-25 & \code{api/deps.py::require_admin}, \code{::require_analyst}, \code{::load_case_for_owner}, \code{::deny_access}; \code{repositories/cases.py::find_case} & \code{tests/security/test_route_matrix.py::test_route_role_matrix}, \code{tests/test_access_denied.py::test_missing_and_foreign_cases_get_the_same_404_and_both_are_audited}, T5.1, T5.2 \\
+  Two-step, HMAC-signed threshold confirmation & D-24 & \code{services/settings.py::issue_confirmation_token}, \code{::verify_confirmation_signature}, \code{ThresholdService.confirm} & \code{tests/test_admin_threshold.py} (forged, tampered, expired, other Admin's, stale, replayed, client flag only), T5.1 \\
+  Rate limiting: login 5 per 5\,min per (IP, username); upload 10 per 10\,min per user; 429 and audited & D-26 & \code{core/rate_limit.py::SlidingWindowLimiter}, \code{::RateLimits} & \code{tests/test_rate_limit.py::test_sixth_attempt_is_blocked_without_checking_the_password}, \code{tests/security/test_upload_abuse.py::test_eleventh_upload_is_rate_limited}, T-final.6 (reset on restart) \\
+  Constant-cost login for unknown users & TH-06 (S15) & \code{services/auth.py} (dummy Argon2 hash) & \code{tests/test_login_enumeration.py::test_unknown_and_known_users_get_the_same_response} \\
+  Hash before parse & D-12 & \code{services/intake.py::IntakeService.upload}, \code{services/intake.py::IntakeService._spool} (SHA-256 computed while streaming the upload) & T4, \code{tests/test_evidence_intake.py::test_tampered_artifact_is_rejected_before_parsing} \\
+  Manifest kept separate from the artifact & D-10, D-11 & \code{services/manifests.py::register_manifest}; manifest lookup by \code{manifest_id} within the case in \code{services/intake.py} & \code{tests/test_case_access.py::test_analyst_cannot_register_a_manifest_even_on_own_case}, \code{::test_conflicting_manifest_rerenders_with_409_and_is_audited}, \code{tests/security/test_upload_abuse.py::test_manifest_from_a_different_case} \\
+  Safe file handling: streaming size cap, \code{.json} only, server-generated names, temp-file cleanup & D-18 & \code{services/intake.py} (\code{tmp_dir}, \code{remove_orphaned_temp_files}), \code{web/middleware.py::EvidenceUploadLimitMiddleware} & \code{tests/security/test_upload_abuse.py::test_path_like_artifact_filename_uses_safe_storage_name}, \code{tests/test_evidence_intake.py::test_orphaned_temp_files_are_removed_at_startup}, T-final.2 \\
+  Input validation of the artifact (reject whole or quarantine) & D-09 & \code{engine/artifact.py::parse_artifact} & \code{tests/engine/test_artifact.py::test_deep_nesting_is_rejected_not_crashing}, \code{::test_huge_epoch_literal_does_not_crash}, T2, T-final.1 \\
+  Parameterised SQL only & D-05, \code{CLAUDE.md} & \code{repositories/} (\code{?} placeholders, LIKE wildcards escaped) & \code{tests/test_admin_audit_view.py::test_injection_like_actor_is_just_a_search_string}, \code{::test_actor_filter_treats_like_wildcards_literally}, \code{tests/test_case_dashboard.py::test_timeline_search_wildcards_and_xss_render_as_literal_text} \\
+  Output escaping and browser headers (CSP, \code{X-Frame-Options: DENY}, \code{nosniff}) & D-32, D-33 & Jinja autoescape; \code{core/security_headers.py::apply_security_headers} & \code{tests/test_shell.py::test_security_headers_are_present}, \code{tests/test_notes.py::test_html_and_script_payload_is_rendered_escaped}, \code{tests/test_report.py::test_th13_hostile_payloads_are_escaped_and_no_scripts_or_external_refs} \\
+  Append-only audit log (no update or delete method; SQLite triggers) & approved plan p.~2 & \code{repositories/audit.py::AuditRepository}; triggers in \code{db/migrations/0001_initial.sql} & \code{tests/test_auth.py::test_audit_table_rejects_update_and_delete} \\
+  Audit metadata allowlist (secret redaction) & D-30 & \code{repositories/audit.py::filter_metadata} & \code{tests/test_audit_allowlist.py::test_allowlist_matches_the_contract_table}, \code{::test_secrets_passed_as_metadata_are_never_stored}, \code{tests/security/test_redaction.py} \\
+  Safe errors: stable codes, \texttt{\{code, message, request\_id\}}, generic 500 & D-31 & \code{core/errors.py::register_exception_handlers} & \code{tests/security/test_safe_errors.py::test_json_errors_are_stable}, \code{::test_unhandled_database_error_is_safe_and_has_security_headers}, \code{tests/test_safe_errors.py::test_debug_traceback_page_is_off}, T-final.5 \\
+  Required secret key, \code{.env} at 0600, never printed & D-27 & \code{core/config.py::Settings.validate_secret_key}, \code{core/envfile.py::ensure_secret_key}, \code{cli.py} & \code{tests/test_config.py::test_missing_secret_is_refused_outside_test}, \code{::test_default_or_blank_secret_is_refused}, \code{tests/test_init_secret.py::test_new_env_file_is_private}, \code{::test_cli_init_creates_env_without_printing_the_key} \\
+  Key rotation, backup and restore & D-28, D-29 & \code{cli.py} (\code{init --rotate-secret}, \code{backup}, \code{restore}), \code{services/maintenance.py::create_backup}, \code{::restore_backup} & \code{tests/test_session_tokens.py::test_changing_the_secret_invalidates_existing_sessions}, \code{tests/test_maintenance.py::test_backup_then_restore_round_trip_preserves_data_and_app_starts}, \code{::test_restore_refuses_tampered_files_and_changes_nothing} \\
+\end{longtable}
+}
+
+\section{Manifest trust model (TA condition C2)}\label{sec:trust-model}
+
+This section follows \code{threat-model.md} \S4, \code{artifact-and-manifest.md} \S2 and decisions D-10 to D-13.
+
+\textbf{Who creates it.} The fixture custodian E3, the trusted preparation step \code{scripts/make_fixtures.py}, writes each synthetic artifact and computes its SHA-256 at the same moment. It writes the digest into \code{tests/fixtures/manifests/<id>.manifest.json} (\code{schema_version}, \code{artifact_filename}, \code{expected_sha256}, \code{metadata.prepared_by = "fixture-generator"}). The generator does not import the application, so the app cannot influence the digest (\code{tests/test_fixture_manifests.py::test_generator_does_not_import_the_application}).
+
+\textbf{Who registers it.} The \textbf{Admin}, acting as evidence custodian, through the Admin-only manifest form on the case page (flows F9 to F11). An operator with shell access can use \code{evidence-desk register-manifest --case <n> <path>} instead (F10); the CLI records its audit actor as \code{cli}. \textbf{Analysts cannot register manifests.} A registered digest cannot be replaced: a different digest for the same case and filename is refused with \code{MANIFEST_CONFLICT} (409).
+
+\textbf{How it is kept separate from the artifact.}
+\begin{enumerate}
+  \item The manifest reaches the custodian (F7) and the artifact reaches the Analyst (F8) along different paths.
+  \item The manifest is stored in the \code{manifests} table (D2) \textbf{before} the artifact is uploaded.
+  \item When uploading, the Analyst \textbf{chooses} one of the case's registered manifests by \code{manifest_id}. The server looks it up within that case only (F14).
+  \item The expected digest \textbf{never} comes from the upload request, and the client filename is \textbf{never} used to find a manifest (D-11).
+  \item The bytes are hashed before anything parses them (D-12, P3). On a mismatch the file is neither kept nor parsed.
+\end{enumerate}
+The digest itself is not secret. The owning Analyst can see it on the case page. Knowing a SHA-256 value does not help anyone produce different bytes with the same value.
+
+\textbf{What a match proves.} The uploaded bytes are identical to the bytes the custodian hashed when the manifest was made. Any later change, even one byte (\code{security-tampered} differs from \code{adverse-01} by exactly one byte), is detected and rejected with \code{HASH_MISMATCH}.
+
+\textbf{What a match does not prove.} Who created the data, or where it came from; that the data was genuine or complete when it was hashed (a manifest made for fabricated data matches that fabricated data perfectly); anything about the period before the manifest was made.
+
+\textbf{The same-person caveat.} The check is only as independent as the people and access behind it. It proves \textbf{nothing about authenticity}, and only detects changes made \textbf{after} the manifest was created, when:
+\begin{itemize}
+  \item one person holds both the Admin and the Analyst account, or the two people collude;
+  \item someone can run the operator CLI (E4), so they can register a manifest for any bytes;
+  \item someone can write to the SQLite file (D2) or the manifest directory, so they can change a stored digest;
+  \item in this project, the generator writes the fixture and its manifest side by side in \code{tests/fixtures/}, so anyone who can change the repository can regenerate both together. \code{tests/test_fixture_manifests.py::test_manifest_digest_matches_fixture_bytes} then proves that the two are consistent, not that either is original.
+\end{itemize}
+Digital signatures over manifests, a separate manifest store with its own access control, and a full chain of custody are out of scope (D-13). Without them, the UI and the report keep the wording above (\code{analysis-and-report.md} \S6, item 2; \code{tests/test_case_access.py::test_owner_sees_manifests_read_only_with_trust_statement}).
+
+\section{Secrets and key rotation (TA condition C4)}\label{sec:secrets}
+
+\begin{table}[htbp]
+  \centering\footnotesize
+  \caption[Secrets and their protection]{Secrets and their protection (\code{threat-model.md} \S5).}\label{tab:secrets}
+  \begin{tabularx}{\textwidth}{@{}L{3.1cm}L{4.0cm}Y@{}}
+    \toprule
+    \textbf{Secret} & \textbf{Where it lives} & \textbf{Protection} \\
+    \midrule
+    \code{EVIDENCE_DESK_SECRET_KEY} & The process environment, or \code{.env} in the working directory. The environment value overrides \code{.env}, and \code{evidence-desk init} warns when both are set. & Created by \code{evidence-desk init} with 48 random bytes (\code{secrets.token_urlsafe}), in a new file with mode 0600 (best effort on Windows), never printed. \code{.env} is in \code{.gitignore}. Held as \code{SecretStr}. Outside \code{test}, startup \textbf{refuses} a missing, empty or default key (\code{core/config.py::Settings.validate_secret_key}, D-27). \\
+    User passwords & Only as Argon2id hashes in \code{users.password_hash} (D2). & Never stored or logged in plaintext. The CLI reads them with \code{getpass}, never from arguments. Never written to audit metadata (D-30). \\
+    Session tokens & Only in the browser's \code{ed_session} cookie. The DB stores HMAC-SHA256(secret, token). & \code{HttpOnly}, \code{SameSite=Lax}, 8 hours, revoked on logout (TH-18). \\
+    CSRF token & The \code{ed_csrf} cookie and page forms. & Not secret from the user; it only has to stay unknown to other sites. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\textbf{The key's two jobs (D-28).} (1) \emph{Session token storage}: \code{core/security.py::hash_token} stores each session as HMAC-SHA256(secret, token)~\cite{rfc2104}, so a stolen database copy alone cannot be matched against cookies. (2) \emph{Threshold confirmation tokens}: the token for the Admin's threshold change is \code{base64url(payload).hex(HMAC-SHA256(secret, payload))}, bound to the user ID, the old and new values and a 5-minute expiry (D-24, \code{application.md} \S2). The key does \textbf{not} encrypt anything. Passwords use Argon2id without a pepper.
+
+\textbf{Rotation and its consequences (D-29).} If the key is lost or exposed, stop the app, run \code{evidence-desk init --rotate-secret} and restart. The command replaces the key in \code{.env} atomically, keeps other lines and never prints the new key. After rotation every session is invalid (\code{tests/test_session_tokens.py::test_changing_the_secret_invalidates_existing_sessions}), every pending threshold confirmation is invalid, and \textbf{no data is lost}. An exposed key alone does not grant access, because forging a confirmation token still requires an Admin session and a CSRF token; it still has to be rotated. Backup, restore and the recovery check are in \code{docs/guides/recovery.md} (\cref{sec:backup}).
+
+\section{Audit logging and the metadata allowlist}\label{sec:audit}
+
+\begin{itemize}
+  \item \textbf{What is logged.} Sign-ins, sign-outs and rate-limit blocks; CSRF rejections; every access denial of a signed-in user; account management; case creation; manifest registration; every upload attempt with both digests; analysis runs; threshold changes and cancels; note creation; report export. The full action list with result values and allowed metadata is \cref{tab:audit-actions} (\code{application.md} \S4).
+  \item \textbf{Append-only.} \code{repositories/audit.py::AuditRepository} has no update or delete method, and the triggers \code{audit_events_no_update} and \code{audit_events_no_delete} in \code{0001_initial.sql} abort any \code{UPDATE} or \code{DELETE} (\code{tests/test_auth.py::test_audit_table_rejects_update_and_delete}). Each action is written in the same transaction as the change it records. This is \textbf{not cryptographic}: someone with the database file can drop the triggers (\cref{ch:limitations}).
+  \item \textbf{Allowlist.} \code{repositories/audit.py::filter_metadata} drops every metadata key not listed for that action, so passwords, tokens, session IDs, cookies, artifact contents and note bodies are never written, even if code tries to pass them (D-30; \code{tests/test_audit_allowlist.py::test_secrets_passed_as_metadata_are_never_stored}). \code{access.denied} records the URL path only, never the query string (\code{tests/test_access_denied.py::test_query_string_is_never_audited}). Request logging records method, path, status and duration only (\code{tests/security/test_redaction.py::test_session_keeps_sensitive_values_out_of_audit_and_logs}).
+  \item \textbf{Correlation.} Each row carries the request ID as \code{correlation_id}, which also appears in the server log. It can come from the client's \code{X-Request-ID} header (truncated to 64 characters), so it joins log lines to audit rows but is not evidence by itself (TH-19).
+\end{itemize}

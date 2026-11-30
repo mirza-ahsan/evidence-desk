@@ -1,0 +1,134 @@
+% EvidenceDesk final report.
+% Build: cd report && overleaf-pdf main.tex   (latexmk -pdf, pdflatex + BibTeX)
+
+% ---------------------------------------------------------------------------
+% Roll numbers: fill these in before submission.
+\newcommand{\rollMirza}{TBD}
+\newcommand{\rollEesa}{TBD}
+\newcommand{\rollAbdullah}{TBD}
+\newcommand{\rollAli}{TBD}
+% ---------------------------------------------------------------------------
+
+\documentclass[11pt,a4paper]{report}
+
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amssymb}
+\usepackage[table]{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes,shapes.geometric,fit,backgrounds,calc}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\small, columns=fullflexible, keepspaces=true, frame=single,
+  framerule=0.4pt, rulecolor=\color{edgrey}, backgroundcolor=\color{edfill!40},
+  xleftmargin=4pt, xrightmargin=4pt, aboveskip=6pt, belowskip=6pt, breaklines=true,
+  upquote=true}
+\PassOptionsToPackage{obeyspaces,spaces}{url}
+\usepackage{xurl}
+\usepackage[hidelinks,pdfusetitle,bookmarksnumbered]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+% Code, paths, test names and identifiers: verbatim-safe, breakable.
+\DeclareUrlCommand\code{\urlstyle{tt}}
+% Break long identifiers after these characters too.
+\makeatletter
+\g@addto@macro\UrlBreaks{\do\_\do\:\do\.\do\/\do\-}
+\makeatother
+
+\hypersetup{
+  pdftitle={EvidenceDesk: Browser Forensics Case Manager. Final Report},
+  pdfauthor={Class 2, Group 12},
+}
+
+% Compact chapter headings: \include already starts every chapter on a new page.
+\titleformat{\chapter}[hang]{\normalfont\LARGE\bfseries}{\thechapter}{0.8em}{}
+\titlespacing*{\chapter}{0pt}{0pt}{12pt}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{10pt plus 2pt minus 2pt}{4pt}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{8pt plus 2pt minus 2pt}{3pt}
+
+\setlist{itemsep=1pt,topsep=3pt,parsep=0pt}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.15}
+\setcounter{tocdepth}{0}
+
+% Table helpers.
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\pass}{\textbf{PASS}}
+\newcommand{\disclaimer}{The triage score is an explainable review indicator based on keyword rules. It is not proof of malicious activity or user intent.}
+
+\definecolor{edblue}{HTML}{1F4E79}
+\definecolor{edgrey}{HTML}{6B6B6B}
+\definecolor{edfill}{HTML}{EEF3F8}
+\definecolor{edstore}{HTML}{F6F1E6}
+
+\begin{document}
+
+% ------------------------------- Title page --------------------------------
+\begin{titlepage}
+  \centering
+  \vspace*{2.5cm}
+  {\Huge\bfseries EvidenceDesk:\\[4pt] Browser Forensics Case Manager\par}
+  \vspace{1cm}
+  {\Large Final Report\par}
+  \vspace{0.3cm}
+  {\large Information Security, Proposal 27\\ Class 2, Group 12\par}
+  \vspace{1.5cm}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    \textbf{Name} & \textbf{Roll number} & \textbf{GitHub} \\
+    \midrule
+    Mirza Ahsan Baig & \rollMirza    & \code{mirza-ahsan} \\
+    Eesa Shoaib      & \rollEesa     & \code{eesa-shoaib} \\
+    Abdullah Shoaib  & \rollAbdullah & \code{abdulahshoaib} \\
+    Ali Yousaf       & \rollAli      & \code{Ali-Yousaf} \\
+    \bottomrule
+  \end{tabular}
+  \par\vspace{1.5cm}
+  {\large Repository: \url{https://github.com/mirza-ahsan/evidence-desk}\par}
+  \vfill
+  {\large 30 November 2026\par}
+\end{titlepage}
+
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+\include{chapters/01-introduction}
+\include{chapters/02-scope}
+\include{chapters/03-roles}
+\include{chapters/04-architecture}
+\include{chapters/05-implementation}
+\include{chapters/06-security}
+\include{chapters/07-evaluation}
+\include{chapters/08-ta-conditions}
+\include{chapters/09-limitations}
+\include{chapters/10-ethics}
+\include{chapters/11-setup}
+\include{chapters/12-team}
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{References}
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\include{chapters/appendix-a-threats}
+\include{chapters/appendix-b-codes}
+\include{chapters/appendix-c-traceability}
+
+\end{document}

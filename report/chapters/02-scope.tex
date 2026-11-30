@@ -1,0 +1,65 @@
+\chapter{Scope and approved requirements}\label{ch:scope}
+
+\section{The approved plan}
+
+The scope of record is the \emph{EvidenceDesk Scoped Implementation Plan} (\code{docs/reference/EvidenceDesk_Scoped_Implementation_Plan_APPROVED.pdf}). Course staff approved it on 2026-11-25. They agreed that it keeps all four objectives and all seven functional requirements, and they attached conditions C1--C4 and recommendations R1--R2 (\code{docs/reference/APPROVAL_CONDITIONS.md}; \cref{sec:ta-brief}). The decision log ranks the documents: the approved PDF first, then the approval conditions, then the decision log, then the contracts.
+
+\section{Functional requirements}
+
+\Cref{tab:frs} gives the seven functional requirements as scoped in the approved plan (p.~1), with the mandatory cases the plan names as their proof. \Cref{ch:implementation} describes how each is built, and \cref{app:traceability} maps every FR to its tests.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Functional requirements (approved plan, p.~1).}\label{tab:frs}
+  \begin{tabularx}{\textwidth}{@{}L{2.9cm}YL{2.5cm}@{}}
+    \toprule
+    \textbf{FR} & \textbf{Scoped implementation} & \textbf{Proof} \\
+    \midrule
+    FR-1 Case intake & Authenticated upload of one synthetic JSON artifact plus trusted manifest; validate type, size, schema and fields; generate IDs server-side. & T-final, T5 \\
+    FR-2 Hash verification & Calculate SHA-256 and compare with the expected hash in the trusted manifest; reject mismatches and record evidence. & T4 \\
+    FR-3 Parsing & Parse history, downloads and bookmarks from the supported synthetic format; preserve event type and source fields. & T2, T3 \\
+    FR-4 Unified timeline & Normalize timestamps to UTC, sort chronologically and deduplicate exact duplicates using a documented event identity/fingerprint. & T1--T3 \\
+    FR-5 Keyword filters & Use predefined weighted rules with name, version, keywords and weight. Admin edits the global threshold. Store matched rules, score, threshold and reasons. & Normal/adverse fixtures \\
+    FR-6 Notes & Attach validated, length-limited plain-text analyst notes to a case; audit note activity. & Unit test \\
+    FR-7 Report generation & Generate deterministic, exportable HTML containing decision, explanation and evidence. Browser print may be used for PDF output. & T6 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{What was cut, and why}
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Reductions from the brief.}\label{tab:cuts}
+  \begin{tabularx}{\textwidth}{@{}L{4.6cm}YL{3.0cm}@{}}
+    \toprule
+    \textbf{Reduction} & \textbf{Why} & \textbf{Evidence} \\
+    \midrule
+    One synthetic JSON format. No CSV, no other browser formats, no acquisition from live browser databases. & Required by the approved plan. CSV appeared only in an earlier draft. & D-01; approved plan p.~1; \code{artifact-and-manifest.md} \S1 \\
+    Two roles (Admin, Analyst), no Viewer. & The brief asks for a viewer only ``if results are exposed to end users''. They are not; reports are downloaded by the owning Analyst. & D-02; brief p.~1 \\
+    No charts and no advanced analytics. & Out of scope in the approved plan. & D-04; approved plan p.~2 \\
+    No dedicated PDF generator. & The approved plan allows browser print for FR-7. & D-04; approved plan p.~1, FR-7 \\
+    No rule-editing UI. Rules change only by adding a new catalogue version. & Versioned rules keep results reproducible. & D-04, D-19 \\
+    No case closing. & Stretch goal only. & D-04 \\
+    No digital signatures over manifests and no chain of custody. & Out of scope. The trust model states exactly what the hash check proves. & D-13 \\
+    No pandas and no Pico.css. & Not needed. Styling is the project's own CSS. & D-05 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\textbf{Added beyond scope: user management (D-04 amendment).} D-04 originally put a user-management UI out of scope. The decision-log change record of 2026-11-30 amends D-04: Admins can create, disable, enable and password-reset accounts and promote an active Analyst to Admin at \code{/admin/users}, and any signed-in user can change their own password and username at \code{/account}. The CLI gained \code{disable-user}, \code{enable-user} and \code{set-password}. The reason recorded is that account maintenance was needed for demos and grading. Its threats are TH-22 to TH-28 (\cref{app:threats}). A known limitation is recorded with it: cases owned by an Analyst who is promoted to Admin stay under that user ID, but as an Admin they can no longer open the evidence, timeline, notes or report of those cases.
+
+\textbf{What was not cut.} The approved plan says never to cut hash verification, server-side RBAC, input validation, rate limiting, audit logging, core parsing or tests (approved plan p.~3, ``If behind schedule''). All of them are implemented (\cref{ch:implementation,ch:security}). The plan's bookmark fallback (``retain parsing/storage and document the limitation'') was \textbf{removed} instead of used, so bookmarks go through the whole pipeline (D-07, TA condition C1, \cref{ch:ta}).
+
+\textbf{Out of scope}, as listed by the approved plan (p.~1, ``Scope boundary''): production hosting, paid services, native mobile, real-world attack deployment, unapproved targets, AI detection, multi-browser support, React/SPA, interactive charts and advanced forensic correlation. The project also adds the exclusions in D-04 and D-13 above.
+
+\section{TA conditions in brief}\label{sec:ta-brief}
+
+\begin{description}[style=nextline,leftmargin=1.2cm,labelindent=0pt]
+  \item[C1] \textbf{Bookmark fallback.} Remove the fallback, or state that FR-4/T3 would then be only partly met.
+  \item[C2] \textbf{Trusted manifest.} The threat model must explain who creates the manifest, how it is kept separate from the artifact, and what the SHA-256 check does and does not prove, including the case where one user uploads both.
+  \item[C3] \textbf{Confirmation for high-impact actions.} At minimum the Admin threshold change must require explicit confirmation.
+  \item[C4] \textbf{Secrets and recovery.} Describe how secrets such as the session key are protected, and include recovery instructions in the setup guide.
+\end{description}
+
+The recommendations were R1 (write misuse and security tests in Weeks 3--4) and R2 (messy fixtures: mixed timezone formats, missing fields, inconsistent event types). \Cref{ch:ta} shows how each was met.

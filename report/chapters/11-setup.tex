@@ -1,0 +1,117 @@
+\chapter{Setup and user guide}\label{ch:setup}
+
+This is a condensed, usable version of the guides in the repository. The full versions are \code{docs/guides/setup.md} (Windows, macOS and Linux), \code{docs/guides/user-guide.md} (Analyst), \code{docs/guides/admin-guide.md} (Admin) and \code{docs/guides/recovery.md} (secrets, rotation, backup and restore). \textbf{Synthetic data only:} never upload real browsing history or personal data.
+
+\section{Install and initialise}
+
+\textbf{Prerequisites.} Python 3.12+ (the repository pins 3.12; \code{uv sync} installs it if needed), \code{uv} and Git. \code{make} is optional: Windows users can run the \code{uv run ...} commands directly.
+
+\textbf{Clone and install.}
+\begin{lstlisting}
+git clone https://github.com/mirza-ahsan/evidence-desk.git
+cd evidence-desk
+uv sync --all-extras
+\end{lstlisting}
+On Windows, clone with \code{git clone -c core.autocrlf=false ...}: converting fixture JSON files to CRLF changes their SHA-256 digests and causes \code{HASH_MISMATCH} against the committed manifests.
+
+\textbf{Initialise secrets, database and demo data} (from the repository root):
+\begin{lstlisting}
+uv run evidence-desk init        # .env with a random secret key (0600, never printed)
+uv run evidence-desk init-db     # var/evidence-desk.sqlite3, var/uploads/, migrations
+uv run evidence-desk seed-demo   # demo users, cases and manifests (prompts for passwords)
+\end{lstlisting}
+\code{seed-demo --generate-passwords} prints random passwords once instead of prompting (passwords are at least 12 characters). \code{seed-demo} is idempotent. On a fresh database it creates the users \code{admin} (Admin), \code{analyst} and \code{analyst2} (Analysts), and two cases owned by \code{analyst} with trusted manifests registered under actor \code{cli}: ``Normal profile --- student research'' (\code{normal-01-student}) and ``Adverse profile --- threshold boundary'' (\code{adverse-04-threshold-boundary}). It reads the manifests from \code{tests/fixtures/manifests/}, so run it from a clone. Further accounts and manifests:
+\begin{lstlisting}
+uv run evidence-desk create-user --username <name> --role <admin|analyst>
+uv run evidence-desk register-manifest --case <CASE_NUMBER> <PATH_TO_MANIFEST_JSON>
+\end{lstlisting}
+
+\textbf{Run.} \code{make run} (macOS/Linux; \code{make run PORT=8016} if port 8000 is busy), or on Windows:
+\begin{lstlisting}
+uv run uvicorn evidence_desk.main:app --reload --host 127.0.0.1 --port 8000
+\end{lstlisting}
+Open \url{http://127.0.0.1:8000}. The app binds to loopback over local HTTP. Startup seeds the rule catalogue and clears orphaned temporary upload files. \url{http://127.0.0.1:8000/healthz} confirms liveness and database readiness.
+
+\textbf{Quality checks.} \code{make check} (Ruff, strict mypy, pytest with coverage $\geq$ 80\%) and \code{uv run ruff format --check .}; \code{uv run python scripts/measure.py} regenerates \code{results.md}, and \code{uv run python scripts/make_fixtures.py} regenerates the fixture corpus byte for byte.
+
+\section{Analyst workflow}
+
+\begin{enumerate}
+  \item \textbf{Sign in} at \url{http://127.0.0.1:8000} as \code{analyst}. Five failed attempts in five minutes for the same username block sign-in for the rest of the window (\code{RATE_LIMITED}). A session lasts 8 hours. \textbf{Account} lets you change your own password or username (current password required).
+  \item \textbf{Create a case}: \textbf{Cases} \textrightarrow{} \textbf{New case}, a title of 1 to 200 printable characters. Note the \textbf{Case number} (\code{ED-} plus 32 hex characters) and send it to the Admin with the artifact's fixture ID.
+  \item \textbf{Wait for the manifest.} Until the Admin registers one, the case says \emph{An Admin must register a trusted manifest before evidence can be uploaded.} You cannot supply the digest your own file is checked against (C2).
+  \item \textbf{Upload}: choose the \textbf{Trusted manifest}, the \textbf{Artifact (.json, at most 2\,MiB)}, then \textbf{Upload and verify}. The server hashes the bytes before it reads them. \emph{Verified}: the case moves to \textbf{Reviewing} and the upload form disappears (one artifact per case). \emph{Rejected}: nothing is stored or parsed, the case stays open, and the code is shown (\cref{tab:troubleshooting}).
+  \item \textbf{Read the analysis}: triage score, the threshold the result used, decision (\textbf{Flagged} if score $\geq$ threshold), recommended action, the disclaimer, and each matched rule with the events it matched.
+  \item \textbf{Timeline}: \textbf{View timeline} lists all kept events of the three types in UTC order with the original time, 100 per page, with type, text, date-range and matched-only filters. \textbf{Skipped records} and \textbf{Field warnings} list everything not on the timeline.
+  \item \textbf{Re-run} after an Admin threshold change: \textbf{Re-run analysis} adds a new result; \textbf{Results history} keeps every earlier one.
+  \item \textbf{Notes}: plain text, up to 2,000 characters, append-only.
+  \item \textbf{Export the report}: \textbf{Export report (HTML)} downloads \code{<case number>-report.html}, a self-contained page with no scripts. Browser print saves it as PDF. Two exports without changes in between have the same SHA-256 (\code{sha256sum}, \code{shasum -a 256} or \code{Get-FileHash}).
+\end{enumerate}
+
+\section{Admin workflow}
+
+\begin{enumerate}
+  \item \textbf{Register a manifest}: open the case, use \textbf{Register a manifest (.json, at most 64\,KiB)}, then \textbf{Register manifest}. Re-registering the identical manifest changes nothing; a different digest for the same case and \code{artifact_filename} is refused with \code{MANIFEST_CONFLICT} (409) and never overwrites. For the tampered demo, register \code{adverse-01-credential-tools.manifest.json} and upload \code{security-tampered.json} against it.
+  \item \textbf{Change the threshold} (default 5, range 1--50): \textbf{Settings} \textrightarrow{} \textbf{Proposed threshold} \textrightarrow{} \textbf{Review change} \textrightarrow{} \textbf{Confirm change} or \textbf{Cancel} within 5 minutes. Existing results are not changed; Analysts re-run to apply the new value.
+  \item \textbf{Read the audit log}: \textbf{Audit}, newest first, 50 per page, filters by action, result and actor. Useful filters: \code{access.denied}; \code{evidence.upload} with result \textbf{Failure} (tampered uploads show both digests); \code{config.threshold.change}; \code{report.export} (equal \code{content_hash}).
+  \item \textbf{Manage users} on \textbf{Users} (\code{/admin/users}): create, disable (signs out the user's sessions; you cannot disable yourself), enable, reset another user's password, promote an active Analyst. The CLI equivalents are \code{create-user}, \code{disable-user}, \code{enable-user} and \code{set-password}. Accounts cannot be deleted.
+\end{enumerate}
+The Admin deliberately cannot create cases, upload evidence, or see evidence, analysis, timelines, notes or reports (403, audited).
+
+\section{The six-step demonstration}\label{sec:demo}
+
+After \code{init}, \code{init-db} and \code{seed-demo}, with the app running (setup guide \S6; script and automated check in \code{docs/final/demo-script.md} and \code{scripts/demo_check.py}):
+
+\begin{table}[htbp]
+  \centering\footnotesize
+  \caption{Demo steps and expected results (setup guide \S6).}\label{tab:demo}
+  \begin{tabularx}{\textwidth}{@{}l L{5.4cm} Y@{}}
+    \toprule
+    \textbf{\#} & \textbf{Action} & \textbf{Expected result} \\
+    \midrule
+    1 & As \code{analyst}, upload \code{normal-01-student.json} to the seeded normal case. & Verified; timeline has 7 visits, 3 downloads, 3 bookmarks; score 0 at threshold 5; \textbf{clear}. \\
+    2 & Create a new case; as \code{admin} register \code{adverse-01-credential-tools.manifest.json}; as \code{analyst} upload \code{adverse-01-credential-tools.json}. & Verified; R-CRED (+5) and R-EXEC (+3) with their events; score 8 at threshold 5; \textbf{flagged}, with the disclaimer. \\
+    3 & Upload \code{security-tampered.json} against adverse-01's manifest (before step 2's upload, or in a new case). & \code{HASH_MISMATCH} (422); bytes neither stored nor parsed; the audit row records both digests. \\
+    4 & As \code{analyst}, open \code{/admin/audit}. & Generic 403 with no internal detail; \code{access.denied} with \code{required_role=admin} in the audit log. \\
+    5 & Upload \code{adverse-04-threshold-boundary.json}; as \code{admin} confirm threshold 6; as \code{analyst} re-run. & First result: score 5 at threshold 5, \textbf{flagged}; new result: score 5 at threshold 6, \textbf{clear}; the old result is kept; \code{config.threshold.change} (5 \textrightarrow{} 6) and both \code{analysis.run} rows are in the audit log. \\
+    6 & Export the report twice and hash both files. & Identical SHA-256; two \code{report.export} rows with the same \code{content_hash}. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Key rotation, backup and restore}\label{sec:backup}
+
+\begin{lstlisting}
+uv run evidence-desk init --rotate-secret           # stop the app first; restart after
+uv run evidence-desk backup backups                 # -> backups/<YYYYMMDDTHHMMSSZ>/
+uv run evidence-desk restore backups/<TIMESTAMP>    # empty target only
+uv run evidence-desk restore backups/<TIMESTAMP> --force   # moves current data aside first
+\end{lstlisting}
+Rotation signs everyone out and voids pending threshold confirmations; no data is lost. A backup holds an online SQLite snapshot, the verified uploads (not \code{.tmp/}) and a \code{manifest.json} with the size and SHA-256 of every file. It \textbf{never} includes \code{.env} or the secret key; back that up separately or run \code{init} on the new machine. Before changing anything, \code{restore} checks the backup manifest, every file's size and digest, that there are no extra files, and \code{PRAGMA integrity_check}; if any check fails it exits with code 1 and changes nothing. With \code{--force} the existing data is moved to \code{var/pre-restore-<timestamp>/}. After a restore, sign in as an Analyst and as the Admin, open a case, and check the audit log (\code{recovery.md} \S6).
+
+\section{Troubleshooting}
+
+\begin{table}[htbp]
+  \centering\footnotesize
+  \caption{Common error codes and what to do (user guide \S12, admin guide \S7).}\label{tab:troubleshooting}
+  \begin{tabularx}{\textwidth}{@{}L{4.3cm}Y@{}}
+    \toprule
+    \textbf{Code (status)} & \textbf{What to do} \\
+    \midrule
+    \code{AUTH_REQUIRED} (401) & The session ended (8 hours, sign-out, key rotation or restore). Sign in again. \\
+    \code{FORBIDDEN} (403) & The action belongs to the other role. This is by design and is audited. \\
+    \code{CSRF_FAILED} (403) & The page was stale. Reload it and submit again. \\
+    \code{NOT_FOUND} (404) & Wrong case number, or another Analyst's case; both look the same on purpose. \\
+    \code{HASH_MISMATCH} (422) & Check the manifest choice and that the file is unmodified. On Windows, check line endings (clone with \code{core.autocrlf=false}). \\
+    \code{EMPTY_FILE}, \code{NOT_UTF8}, \code{INVALID_JSON}, \code{INVALID_STRUCTURE}, \code{UNSUPPORTED_SCHEMA}, \code{TOO_MANY_EVENTS} (422) & The file itself is unusable. Get a correct artifact and manifest from the custodian. \\
+    \code{FILE_TOO_LARGE} (413), \code{UNSUPPORTED_FILE_TYPE} (415) & Only \code{.json} files up to 2\,MiB are accepted. \\
+    \code{EVIDENCE_ALREADY_VERIFIED} (409) & One artifact per case. Create a new case. \\
+    \code{MANIFEST_REQUIRED}, \code{EVIDENCE_REQUIRED} (422) & Ask the Admin to register a manifest; upload and verify evidence before re-running or exporting. \\
+    \code{MANIFEST_CONFLICT} (409) & A different digest exists for that case and filename; it is never overwritten. Use a new case. \\
+    \code{CONFIRMATION_EXPIRED}, \code{STALE_CONFIRMATION} (409) & Review the threshold change again from \textbf{Settings}. \\
+    \code{RATE_LIMITED} (429) & Wait up to 5 minutes (sign-in) or 10 minutes (upload). A restart also resets the limiter. \\
+    \code{INTERNAL_ERROR} (500) & Nothing is shown on purpose. The server log holds the request ID, which matches the audit correlation ID. \\
+    Port 8000 busy & \code{make run PORT=8016}, then open that port. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}

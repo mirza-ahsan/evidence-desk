@@ -1,0 +1,35 @@
+\chapter{Introduction}\label{ch:intro}
+
+\section{How to read this report}
+
+Every claim in this report points to its evidence: a test (file and test name, written \code{file::test}, or a mandatory case ID such as T4), a section of the generated results file \code{docs/testing/results.md}, a decision ID (D-xx in the project decision log), a contract section, another document or a code path. Code paths are relative to \code{src/evidence_desk/} unless they start with \code{tests/}, \code{scripts/} or \code{docs/}. Measured figures come from \code{results.md}; their commit is stated in \cref{ch:evaluation}. The Markdown source of this report is \code{docs/final/final-report.md}.
+
+\textbf{What this report does not claim.} EvidenceDesk processes \textbf{synthetic} artifacts only. The detection figures describe a 17-fixture synthetic corpus and are not a claim of real-world accuracy (\code{results.md}, header note). Nothing here is a claim of forensic authenticity or chain of custody: the SHA-256 check~\cite{fips180-4} proves byte equality with a registered manifest and no more (D-13, \cref{sec:trust-model}). A triage score is a review indicator, not proof of malicious activity or intent (D-21).
+
+\section{Problem and purpose}
+
+The brief states the problem: security teams often hold raw data but lack ``a small, understandable system that turns it into a defensible decision''. The system must accept controlled input, analyse it with an explicit security method, show an explainable result and keep enough evidence for a reviewer to reproduce the decision (brief, p.~1). NIST SP~800-86 divides the forensic process into collection, examination, analysis and reporting~\cite{sp800-86}. EvidenceDesk covers the last three for an artifact that has already been collected; it does no collection itself (D-01).
+
+EvidenceDesk is a local, server-rendered web app for one documented synthetic browser-artifact format (approved plan, p.~1; D-01). The workflow (\code{docs/PLAN.md} \S1):
+
+\begin{enumerate}
+  \item An Analyst creates a case.
+  \item The Admin, acting as evidence custodian, registers the trusted manifest for that case (D-10).
+  \item The Analyst uploads the JSON artifact and chooses one of the case's manifests (D-11).
+  \item The server hashes the raw bytes and compares them with the manifest before parsing anything (D-12). It then parses visits, downloads and bookmarks into one UTC timeline with exact duplicates removed (D-14 to D-16).
+  \item The server scores the timeline with versioned keyword rules against the threshold the Admin sets (D-19 to D-23).
+  \item The Analyst adds notes and exports a deterministic HTML report (D-32, D-33).
+\end{enumerate}
+
+Every security-relevant action goes into an append-only audit log (\code{docs/contracts/application.md} \S4; \cref{app:codes}).
+
+\section{Objectives}
+
+The four objectives are unchanged from the brief (approved plan, p.~1):
+
+\begin{enumerate}
+  \item \textbf{A complete input-to-result workflow} for the browser-forensics problem (\cref{ch:implementation}).
+  \item \textbf{Explainable results}: every warning, score, verification result and recommended action is explained (\cref{ch:implementation}, FR-5 and FR-7).
+  \item \textbf{Protection according to a threat model} of stored data, credentials, sessions, uploads and logs (\cref{ch:security}).
+  \item \textbf{Measurement} with repeatable positive, negative, edge-case and misuse tests (\cref{ch:evaluation}).
+\end{enumerate}

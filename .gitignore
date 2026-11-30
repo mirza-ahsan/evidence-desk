@@ -38,3 +38,17 @@ build/
 .idea/
 .DS_Store
 Thumbs.db
+
+# LaTeX report: auxiliary files (report/main.pdf is the deliverable and is tracked)
+report/build/
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.bbl
+*.blg
+*.synctex.gz
+*.lof
+*.lot

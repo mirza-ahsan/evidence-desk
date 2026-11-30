@@ -1,0 +1,100 @@
+% Level-1 DFD, redrawn from docs/security/dfd.md (Mermaid).
+% Element IDs E1-E4, P1-P6, D1-D4, F1-F34 and TB1-TB3 are the stable IDs the threat model uses.
+\begin{tikzpicture}[
+    x=1cm, y=1cm,
+    font=\scriptsize,
+    entity/.style={draw, thick, fill=edfill, align=flush center, text width=2.3cm, minimum height=0.8cm, inner sep=2pt},
+    process/.style={draw, thick, fill=white, rounded corners=9pt, align=flush center, text width=2.7cm, minimum height=1.0cm, inner sep=2pt},
+    store/.style={draw, thick, fill=edstore, cylinder, shape border rotate=90, aspect=0.18, align=flush center, text width=2.3cm, minimum width=2.8cm, inner sep=2pt},
+    zone/.style={draw=edgrey, dashed, thick, rounded corners=5pt},
+    zlabel/.style={font=\scriptsize\itshape, text=edgrey, align=flush center},
+    f/.style={-{Stealth[length=1.6mm]}, semithick},
+    ff/.style={{Stealth[length=1.6mm]}-{Stealth[length=1.6mm]}, semithick},
+    off/.style={-{Stealth[length=1.6mm]}, semithick, dotted},
+    fl/.style={font=\tiny\bfseries, fill=white, inner sep=0.6pt},
+  ]
+  % ---------------- zones ----------------
+  \draw[zone] (0.25,3.1) rectangle (3.0,-1.45);
+  \node[zlabel] at (1.62,2.3) {Browser zone\\(untrusted): TB1\\separates it from\\the server};
+  \draw[zone] (0.25,-7.85) rectangle (3.0,-12.25);
+  \draw[zone] (4.45,2.95) rectangle (9.1,-13.55);
+  \node[zlabel] at (6.78,2.1) {EvidenceDesk server process};
+  \draw[zone] (12.4,0.35) rectangle (16.0,-14.0);
+
+  % ---------------- external entities ----------------
+  \node[entity] (E1) at (1.62,1.0) {E1 Admin\\(evidence custodian)};
+  \node[entity] (E2) at (1.62,-0.65) {E2 Analyst};
+  \node[entity] (E3) at (1.62,-8.75) {E3 Fixture custodian\\{\tiny(\texttt{scripts/}\\\texttt{make\_fixtures.py})}};
+  \node[zlabel] at (1.62,-10.1) {Local operator\\and filesystem\\zone: TB3};
+  \node[entity] (E4) at (1.62,-11.5) {E4 Operator CLI\\(\texttt{evidence-desk})};
+
+  % ---------------- processes ----------------
+  \node[process, minimum height=2.4cm] (P1) at (7.0,0) {P1\\Authentication / RBAC};
+  \node[process] (P2) at (7.0,-3.0) {P2\\Intake validation};
+  \node[process] (P3) at (7.0,-5.4) {P3\\Hash verification};
+  \node[process] (P4) at (7.0,-7.8) {P4\\Parse / normalize};
+  \node[process] (P5) at (7.0,-10.2) {P5\\Rules / scoring};
+  \node[process] (P6) at (7.0,-12.6) {P6\\Report generation};
+
+  % ---------------- data stores ----------------
+  \node[store, minimum height=3.4cm] (D2) at (14.1,-2.4) {D2 Case and event records};
+  \node[zlabel] at (14.2,-4.85) {Storage zone:\\TB2 separates it\\from the server};
+  \node[store, minimum height=1.5cm] (D1) at (14.1,-6.4) {D1 Uploaded artifacts\\\texttt{var/uploads/}};
+  \node[store, minimum height=2.8cm] (D4) at (14.1,-9.5) {D4 Audit log};
+  \node[store, minimum height=1.5cm] (D3) at (14.1,-12.9) {D3 Rules and configuration};
+
+  % x of the process east/west faces and the store west faces
+  \def\pe{8.5}\def\pw{5.5}\def\sw{12.7}
+
+  % ---------------- browser and operator flows ----------------
+  \draw[ff] ([yshift=0.1cm]E1.east) -- node[fl, pos=0.55]{F2} (\pw,0.95);
+  \draw[ff] ([yshift=0.15cm]E2.east) -- node[fl, pos=0.55]{F1} (\pw,0.35);
+  \draw[f] ([yshift=0.2cm]E4.east) -- (4.15,-11.3) -- node[fl, pos=0.5]{F3} (4.15,-0.15) -- (\pw,-0.15);
+  \draw[f] ([yshift=-0.2cm]E4.east) -- (3.85,-11.7) -- node[fl, pos=0.62]{F10} (3.85,-3.0) -- (\pw,-3.0);
+  \draw[f] (\pw,-12.45) -- (3.3,-12.45) -- node[fl, pos=0.4]{F33} (3.3,-0.85) -- ([yshift=-0.2cm]E2.east);
+  \draw[f] (\pw,-12.75) -- (3.58,-12.75) -- node[fl, pos=0.3]{F34} (3.58,0.75) -- ([yshift=-0.25cm]E1.east);
+  \draw[f] (E4.south) -- (1.62,-14.25) -- node[fl, pos=0.5]{F27} (14.1,-14.25) -- (D3.south);
+  \draw[off] (E3.north) -- node[fl, pos=0.5]{F8} (E2.south);
+  \draw[off] (E3.west) -- (0.05,-8.75) -- node[fl, pos=0.5]{F7} (0.05,1.0) -- (E1.west);
+
+  % ---------------- P1 fan-out ----------------
+  \draw[f] (P1.south) -- node[fl, right=1pt]{F9} (P2.north);
+  \draw[f] (\pw,-0.6) -- (4.8,-0.6) -- node[fl, pos=0.85]{F28} (4.8,-12.95) -- (\pw,-12.95);
+  \draw[f] (\pw,-0.95) -- (5.1,-0.95) -- node[fl, pos=0.83]{F22} (5.1,-10.45) -- (\pw,-10.45);
+  \draw[f] (D3.east) -- (15.75,-12.9) -- node[fl, pos=0.5]{F5} (15.75,0.9) -- (\pe,0.9);
+
+  % ---------------- pipeline ----------------
+  \draw[f] (P3.south) -- node[fl, right=1pt]{F18} (P4.north);
+  \draw[f] (P4.south) -- node[fl, right=1pt]{F21} (P5.north);
+
+  % ---------------- P1 <-> stores ----------------
+  \draw[ff] (\pe,0.15) -- node[fl, pos=0.5]{F4} (\sw,-1.0);
+  \draw[f] (\pe,-0.55) -- node[fl, pos=0.12]{F6} (\sw,-8.4);
+
+  % ---------------- P2 -> stores ----------------
+  \draw[f] (\pe,-2.75) -- node[fl, pos=0.5]{F11} (\sw,-1.45);
+  \draw[f] (\pe,-3.0) -- node[fl, pos=0.62]{F12} (\sw,-5.95);
+  \draw[f] (\pe,-3.25) -- node[fl, pos=0.3]{F13} (\sw,-8.7);
+
+  % ---------------- P3 <-> stores ----------------
+  \draw[f] (\sw,-1.95) -- node[fl, pos=0.3]{F14} (\pe,-5.05);
+  \draw[f] (\pe,-5.25) -- node[fl, pos=0.6]{F16} (\sw,-2.25);
+  \draw[f] (\sw,-6.4) -- node[fl, pos=0.55]{F15} (\pe,-5.5);
+  \draw[f] (\pe,-5.75) -- node[fl, pos=0.45]{F17} (\sw,-9.0);
+
+  % ---------------- P4 -> stores ----------------
+  \draw[f] (\pe,-7.6) -- node[fl, pos=0.42]{F19} (\sw,-2.75);
+  \draw[f] (\pe,-7.9) -- node[fl, pos=0.6]{F20} (\sw,-6.85);
+
+  % ---------------- P5 <-> stores ----------------
+  \draw[f] (\pe,-9.9) -- node[fl, pos=0.3]{F25} (\sw,-3.2);
+  \draw[f] (\pe,-10.1) -- node[fl, pos=0.6]{F26} (\sw,-9.4);
+  \draw[f] (\sw,-12.55) -- node[fl, pos=0.35]{F23} (\pe,-10.35);
+  \draw[f] (\pe,-10.55) -- node[fl, pos=0.7]{F24} (\sw,-12.8);
+
+  % ---------------- P6 <-> stores ----------------
+  \draw[f] (\sw,-3.5) -- node[fl, pos=0.12]{F29} (\pe,-12.3);
+  \draw[f] (\pe,-12.5) -- node[fl, pos=0.5]{F31} (\sw,-3.75);
+  \draw[f] (\sw,-9.85) -- node[fl, pos=0.3]{F30} (\pe,-12.7);
+  \draw[f] (\pe,-12.9) -- node[fl, pos=0.25]{F32} (\sw,-10.15);
+\end{tikzpicture}

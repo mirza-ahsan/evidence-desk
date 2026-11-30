@@ -4,6 +4,8 @@ This page maps every deliverable required by the brief ([`Assignment_Brief_Propo
 
 **Start with the [final report](final-report.md).**
 
+The submitted final report is the PDF [`report/main.pdf`](../../report/main.pdf), built from the LaTeX sources in [`report/`](../../report/); this Markdown report stays as its source.
+
 | # | Deliverable | Files |
 |---|---|---|
 | 1 | **Source and setup guide** | Source: [`src/evidence_desk/`](../../src/evidence_desk/), [`scripts/`](../../scripts/), [`tests/`](../../tests/). Quick start: [`readme.md`](../../readme.md). Full setup for Windows, macOS and Linux: [`docs/guides/setup.md`](../guides/setup.md). Secrets, rotation, backup and restore: [`docs/guides/recovery.md`](../guides/recovery.md). |

@@ -1,0 +1,29 @@
+\chapter{FR to test traceability}\label{app:traceability}
+
+From \code{docs/testing/test-plan.md} \S2. The mandatory-case files and fixtures are in \code{test-plan.md} \S3, and the misuse-suite file-to-threat map in \S4. Every mandatory case passed (\cref{tab:mandatory}); the suite passed 1414 of 1414 executed tests (\cref{tab:suite}).
+
+{\footnotesize
+\begin{longtable}{@{}L{0.9cm}L{4.2cm}L{3.0cm}L{6.6cm}@{}}
+  \caption{Functional requirements \textrightarrow{} tests (\texttt{test-plan.md} \S2).}\label{tab:trace}\\
+  \toprule
+  \textbf{FR} & \textbf{Requirement} & \textbf{Mandatory cases} & \textbf{Other tests} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{4}{@{}l}{\small\itshape \Cref{tab:trace}, continued}\\
+  \toprule
+  \textbf{FR} & \textbf{Requirement} & \textbf{Mandatory cases} & \textbf{Other tests} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  FR-1 & Case intake: authenticated upload with a trusted manifest; type, size, schema and field validation; server-side IDs & T-final.1, T-final.2, T-final.3, T-final.4, T5.2 & \code{tests/test_evidence_intake.py}, \code{tests/test_cases_and_manifests.py}, \code{tests/test_case_access.py}, \code{tests/security/test_upload_abuse.py}, \code{tests/test_fixture_manifests.py} \\
+  FR-2 & SHA-256 check against the separate trusted manifest; reject and record a mismatch & T4, T-final.4 & \code{tests/test_evidence_intake.py::test_tampered_artifact_is_rejected_before_parsing}, \code{tests/test_fixture_manifests.py}, \code{tests/security/test_upload_abuse.py::test_manifest_from_a_different_case} \\
+  FR-3 & Parse visits, downloads and bookmarks; keep type and source fields & T2, T3 & \code{tests/engine/test_artifact.py}, \code{tests/engine/test_fixture_corpus.py} \\
+  FR-4 & One UTC timeline with all three types, sorted, exact duplicates removed & T1.1, T1.2, T2, T3 & \code{tests/engine/test_dedupe.py}, \code{tests/engine/test_pipeline.py}, \code{tests/engine/test_fixture_corpus.py}, \code{tests/test_case_dashboard.py} \\
+  FR-5 & Versioned weighted rules, threshold with confirmation, stored score and reasons & T5.1 (threshold cannot be changed by an Analyst), T6 (flagged result in the report) & \code{tests/engine/test_rules.py}, \code{tests/engine/test_fixture_corpus.py}, \code{tests/test_rules_catalogue.py}, \code{tests/test_admin_threshold.py} (confirmation: cancel, confirm, audit, expiry, stale, bypass), \code{tests/test_case_dashboard.py} \\
+  FR-6 & Validated, length-limited, audited notes & T5.2 (Admin cannot add a note), T-final.6 (note survives a restart) & \code{tests/test_notes.py} \\
+  FR-7 & Deterministic HTML report & T6, T-final.6 (same hash after a restart) & \code{tests/test_report.py} \\
+\end{longtable}
+}
+
+The ``Confirmation'' demonstration (cancel, confirm, audit, no bypass) is covered by \code{tests/test_admin_threshold.py} and by T5.1, which replays the Admin's real signed token as an Analyst.

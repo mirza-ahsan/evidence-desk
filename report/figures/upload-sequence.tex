@@ -1,0 +1,74 @@
+% Upload request flow, redrawn from the Mermaid sequence diagram in docs/final/final-report.md section 4.3.
+\begin{tikzpicture}[
+    x=1cm, y=1cm,
+    font=\scriptsize,
+    head/.style={draw, thick, fill=edfill, align=flush center, text width=2.0cm, minimum height=1.0cm, inner sep=2pt},
+    life/.style={draw=edgrey, dashed},
+    msg/.style={-{Stealth[length=1.6mm]}, semithick},
+    ret/.style={-{Stealth[length=1.6mm]}, semithick, densely dashed},
+    ml/.style={fill=white, inner sep=1pt, align=flush left},
+    note/.style={draw, fill=yellow!12, align=flush center, inner sep=2pt},
+  ]
+  % lifeline x positions
+  \def\xA{0.95}\def\xM{3.2}\def\xG{5.45}\def\xS{7.85}\def\xE{10.25}\def\xD{12.65}\def\xF{15.0}
+  \def\yend{-17.1}
+
+  \node[head] (hA) at (\xA,0) {Analyst\\(browser)};
+  \node[head] (hM) at (\xM,0) {Middleware\\{\tiny\texttt{web/}}\\{\tiny\texttt{middleware.py}}};
+  \node[head] (hG) at (\xG,0) {Guards\\{\tiny\texttt{api/deps.py}}};
+  \node[head] (hS) at (\xS,0) {IntakeService\\{\tiny\texttt{services/}}\\{\tiny\texttt{intake.py}}};
+  \node[head] (hE) at (\xE,0) {Engine\\hashing, pipeline};
+  \node[head] (hD) at (\xD,0) {SQLite\\{\tiny\texttt{repositories/}}};
+  \node[head] (hF) at (\xF,0) {{\tiny\texttt{var/uploads/}}};
+  \foreach \n/\x in {hA/\xA,hM/\xM,hG/\xG,hS/\xS,hE/\xE,hD/\xD,hF/\xF}
+    \draw[life] (\n.south) -- (\x,\yend);
+
+  % self-message helper: #1 = x, #2 = y, #3 = label (#4 = label width)
+  \newcommand{\selfmsg}[4]{%
+    \draw[msg] (#1,#2) -- ++(0.35,0) -- ++(0,-0.3) -- ++(-0.35,0);
+    \node[ml, anchor=west, text width=#4] at ($(#1,#2)+(0.42,-0.15)$) {#3};}
+
+  % 1-4
+  \draw[msg] (\xA,-1.15) -- (\xM,-1.15);
+  \node[ml, anchor=south west] at (\xA+0.1,-1.12) {\textbf{1}\enspace\texttt{POST /cases/\{n\}/evidence} (artifact, \texttt{manifest\_id}, CSRF token)};
+  \selfmsg{\xM}{-1.75}{\textbf{2}\enspace request ID, security headers, multipart size guard}{7cm}
+  \draw[msg] (\xM,-2.7) -- node[ml, above]{\textbf{3}\enspace forward} (\xG,-2.7);
+  \selfmsg{\xG}{-3.3}{\textbf{4}\enspace session $\rightarrow$ Analyst role $\rightarrow$ case owner (404 if not) $\rightarrow$ CSRF $\rightarrow$ upload rate limit}{8.9cm}
+  \node[note, text width=5.6cm] at (\xG,-4.25) {every failure: generic 401/403/404/429,\\audited (401 excepted)};
+
+  % 5-10
+  \draw[msg] (\xG,-5.1) -- node[ml, above]{\textbf{5}\enspace \texttt{upload(case, manifest\_id, stream)}} (\xS,-5.1);
+  \draw[msg] (\xS,-6.0) -- (\xD,-6.0);
+  \node[ml, anchor=south west, text width=6.9cm] at (\xS+0.1,-5.97) {\textbf{6}\enspace case has no verified evidence? (else 409) \textperiodcentered{} manifest belongs to case? (else 422)};
+  \selfmsg{\xS}{-6.45}{\textbf{7}\enspace name ends in \texttt{.json}? (else 415)}{5cm}
+  \draw[msg] (\xS,-7.5) -- (\xF,-7.5);
+  \node[ml, anchor=south west] at (\xS+0.1,-7.47) {\textbf{8}\enspace stream into \texttt{.tmp/}, stop at 2\,MiB (413), 0 bytes $\rightarrow$ 422};
+  \draw[msg] (\xS,-8.2) -- (\xE,-8.2);
+  \node[ml, anchor=south west] at (\xS+0.1,-8.17) {\textbf{9}\enspace SHA-256 of the raw bytes};
+  \selfmsg{\xS}{-8.65}{\textbf{10}\enspace constant-time compare with the manifest digest}{6cm}
+
+  % alt frame
+  \draw[thick] (\xA-0.75,-9.4) rectangle (\xF+0.85,-16.9);
+  \node[draw, thick, fill=white, anchor=north west, inner sep=2pt] at (\xA-0.75,-9.4) {\textbf{alt}};
+  \node[anchor=north west, inner sep=2pt, font=\scriptsize\itshape] at (\xA-0.05,-9.4) {[digest mismatch]};
+  \draw[thick, dashed] (\xA-0.75,-12.3) -- (\xF+0.85,-12.3);
+  \node[anchor=north west, inner sep=2pt, font=\scriptsize\itshape] at (\xA-0.7,-12.3) {[digest matches]};
+
+  % 11-13 (mismatch)
+  \draw[msg] (\xS,-10.35) -- (\xD,-10.35);
+  \node[ml, anchor=south west, text width=6.9cm] at (\xS+0.1,-10.32) {\textbf{11}\enspace rejected evidence row + \texttt{evidence.upload} audit (both digests)};
+  \draw[msg] (\xS,-11.05) -- (\xF,-11.05);
+  \node[ml, anchor=south west] at (\xS+0.1,-11.02) {\textbf{12}\enspace delete temp file};
+  \draw[ret] (\xS,-11.8) -- node[ml, above]{\textbf{13}\enspace 422 \texttt{HASH\_MISMATCH} (the parser never runs)} (\xA,-11.8);
+
+  % 14-18 (match)
+  \draw[msg] (\xS,-13.3) -- (\xE,-13.3);
+  \node[ml, anchor=south west] at (\xS+0.1,-13.27) {\textbf{14}\enspace \texttt{run\_pipeline(bytes, active rules, threshold)}};
+  \draw[ret] (\xE,-14.25) -- (\xS,-14.25);
+  \node[ml, anchor=south west, text width=6.9cm] at (\xS+0.1,-14.22) {\textbf{15}\enspace events, skipped, warnings, analysis (or \texttt{ArtifactRejected} $\rightarrow$ stored rejection, 422)};
+  \draw[msg] (\xS,-15.45) -- (\xD,-15.45);
+  \node[ml, anchor=south west, text width=6.9cm] at (\xS+0.1,-15.42) {\textbf{16}\enspace ONE transaction: evidence (verified), artifacts, events, skipped records, warnings, analysis + rule matches, case $\rightarrow$ reviewing, audit rows};
+  \draw[msg] (\xS,-16.05) -- (\xF,-16.05);
+  \node[ml, anchor=south west] at (\xS+0.1,-16.02) {\textbf{17}\enspace after commit, move temp file to \texttt{<uuid4>.json}};
+  \draw[ret] (\xS,-16.6) -- node[ml, above]{\textbf{18}\enspace 303 redirect to the case page} (\xA,-16.6);
+\end{tikzpicture}

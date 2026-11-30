@@ -1,0 +1,35 @@
+\chapter{Users and roles}\label{ch:roles}
+
+There are two roles, enforced on the server for every route (D-02, D-25). The \textbf{Admin} is the \emph{evidence custodian}: they register manifests, set the threshold, read the audit log and manage accounts (create, disable/enable, password reset, promote), but they cannot touch case contents. The \textbf{Analyst} works only on \emph{their own} cases. Any signed-in user can change their own password and username under \textbf{Account}. \Cref{tab:route-matrix} summarises \code{docs/contracts/application.md} \S1.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Role and route matrix. Bold codes are denials; all denials of a signed-in user are audited.}\label{tab:route-matrix}
+  \begin{tabularx}{\textwidth}{@{}YL{1.25cm}L{1.9cm}L{1.9cm}L{2.2cm}@{}}
+    \toprule
+    \textbf{Action (route)} & \textbf{Anon.} & \textbf{Analyst, own case} & \textbf{Analyst, other's case} & \textbf{Admin} \\
+    \midrule
+    Landing page (\code{GET /}), health (\code{GET /healthz}) & yes & yes & yes & yes \\
+    Case list (\code{GET /cases}) & 401 & own cases only & (not listed) & all cases, header columns only \\
+    Create a case (\code{GET /cases/new}, \code{POST /cases}) & 401 & yes & n/a & \textbf{403} \\
+    Open a case (\code{GET /cases/{n}}) & 401 & full view & \textbf{404} & header and manifests only \\
+    Register a manifest (\code{POST /cases/{n}/manifests}) & 401 & \textbf{403} & \textbf{403} & yes \\
+    Upload evidence (\code{POST /cases/{n}/evidence}) & 401 & yes & \textbf{404} & \textbf{403} \\
+    Re-run analysis (\code{POST /cases/{n}/analysis}) & 401 & yes & \textbf{404} & \textbf{403} \\
+    Timeline (\code{GET /cases/{n}/timeline}) & 401 & yes & \textbf{404} & \textbf{403} \\
+    Add a note (\code{POST /cases/{n}/notes}) & 401 & yes & \textbf{404} & \textbf{403} \\
+    Export the report (\code{GET /cases/{n}/report}) & 401 & yes & \textbf{404} & \textbf{403} \\
+    Account settings (\code{/account}, password and username) & 401 & yes & yes & yes \\
+    Users (\code{/admin/users*}) & 401 & \textbf{403} & \textbf{403} & yes \\
+    Audit log, settings, threshold review and confirm (\code{/admin/...}) & 401 & \textbf{403} & \textbf{403} & yes \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{itemize}
+  \item A missing case and another Analyst's case return the \textbf{same} generic \code{404 NOT_FOUND} (no existence leak). An Admin on an owner-only route and an Analyst on an Admin route get a generic \code{403 FORBIDDEN}. All three are audited as \code{access.denied} with \code{required_role} \code{owner}, \code{admin} or \code{analyst} (\code{application.md} \S1 and \S4).
+  \item An anonymous request to a session-required route gets \code{401 AUTH_REQUIRED} and is \textbf{not} audited, by decision (change record, 2026-11-29; see \cref{ch:limitations}).
+  \item Every POST also requires the CSRF double-submit token (\code{api/deps.py::require_csrf}).
+\end{itemize}
+
+\textbf{Evidence.} \code{tests/security/test_route_matrix.py::test_route_role_matrix} checks every installed route against anonymous, owner, other-Analyst and Admin, with one audit row per denial. \code{::test_matrix_accounts_for_installed_routes} fails if a route is added without a matrix row. Mandatory cases \textbf{T5.1} (Analyst denied every Admin route) and \textbf{T5.2} (Admin denied every owner route) pass (\cref{tab:mandatory}).

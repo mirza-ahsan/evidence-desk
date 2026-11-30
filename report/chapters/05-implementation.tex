@@ -1,0 +1,106 @@
+\chapter{Implementation}\label{ch:implementation}
+
+This chapter gives, for each functional requirement, what was built, how it works, and the tests that are its evidence. The FR-to-test traceability table is in \cref{app:traceability}. Every mandatory case cited below passed (\cref{tab:mandatory}).
+
+\section{FR-1 Case intake}\label{sec:fr1}
+
+\textbf{Built.} Analyst-only case creation with server-generated case numbers \code{ED-<uuid4 hex>} (\code{services/cases.py::create_case}), and the evidence upload route with the full intake order of \cref{fig:upload} (\code{services/intake.py}).
+
+\textbf{How it works.}
+\begin{itemize}
+  \item The server validates the artifact's type (\code{.json}), size (2\,MiB, enforced while streaming), encoding (UTF-8, BOM allowed), structure, schema and event count (5,000) (D-18; \code{artifact-and-manifest.md} \S1.1).
+  \item Multipart requests that declare more than the limit plus 64\,KiB are refused before the body is read (\code{web/middleware.py::EvidenceUploadLimitMiddleware}).
+  \item Accepted files are stored under a server-generated name \code{var/uploads/<uuid4>.json}, outside \code{static/}. The client filename is for display only.
+  \item One verified artifact per case (D-17), backed by the partial unique index \code{ux_evidence_one_verified}.
+\end{itemize}
+
+\textbf{Evidence.} Mandatory cases T-final.1, T-final.2, T-final.3, T-final.4 and T5.2; \code{tests/test_evidence_intake.py}: \code{::test_normal_01_end_to_end_matches_outcomes}, \code{::test_oversized_upload_is_refused_without_a_row_or_file}, \code{::test_too_many_events_is_a_stored_rejection}, \code{::test_non_json_filename_is_refused} and \code{::test_second_upload_after_verified_is_409}; \code{tests/security/test_upload_abuse.py}: \code{::test_one_byte_over_artifact_limit} and \code{::test_path_like_artifact_filename_uses_safe_storage_name}; \code{tests/test_migrations.py::test_partial_unique_index_rejects_second_verified_evidence}.
+
+\section{FR-2 Hash verification}\label{sec:fr2}
+
+\textbf{Built.} SHA-256~\cite{fips180-4} over the raw uploaded bytes, compared with the digest of the manifest the Analyst chose: \code{services/intake.py::IntakeService._spool} computes the SHA-256 while streaming the upload, and \code{core/security.py::constant_time_equal} compares it, called from \code{IntakeService.upload}.
+
+\textbf{How it works.}
+\begin{itemize}
+  \item The expected digest comes only from a \code{manifests} row registered by the Admin or the operator CLI and looked up \textbf{within the case} by \code{manifest_id}. It never comes from the request or the client filename (D-10, D-11).
+  \item A registered digest cannot be replaced (\code{MANIFEST_CONFLICT}, 409).
+  \item On a mismatch the server returns \code{HASH_MISMATCH} (422) and stores a rejected evidence row. It writes an \code{evidence.upload} audit row carrying \code{actual_sha256} and \code{expected_sha256}, deletes the file and never calls the parser (D-12).
+  \item What a match proves and does not prove is stated in the manifest trust model (\cref{sec:trust-model}), on the case page and in the report.
+\end{itemize}
+
+\textbf{Evidence.} \textbf{T4}: 422; actual \code{d5e8aa94...}, expected \code{727aa631...}; no events and no file kept; \textbf{T-final.4}: a genuine file is accepted after a rejection; \code{tests/test_evidence_intake.py::test_tampered_artifact_is_rejected_before_parsing} and \code{tests/security/test_upload_abuse.py::test_manifest_from_a_different_case}; \code{tests/test_fixture_manifests.py::test_manifest_digest_matches_fixture_bytes} and \code{::test_tampered_fixture_differs_from_adverse_01_by_exactly_one_byte}.
+
+\section{FR-3 Parsing history, downloads and bookmarks}\label{sec:fr3}
+
+\textbf{Built.} The artifact format v1 parser \code{engine/artifact.py::parse_artifact} (\code{artifact-and-manifest.md} \S1).
+
+\textbf{How it works.}
+\begin{itemize}
+  \item It reads \code{visit}, \code{download} and \code{bookmark} records, and matches type aliases such as \code{History}, \code{DOWNLOADS} and \code{Favorite} case-insensitively (D-08).
+  \item Each record is validated on its own. A broken record is \textbf{quarantined} with a reason code and its index, and the rest of the file is still processed. A broken file is rejected whole (D-09).
+  \item An optional field with the wrong type is set to null and recorded as an \code{INVALID_OPTIONAL_FIELD} warning.
+  \item Source fields are preserved: \code{record_id}, the original timestamp (\code{raw_time}), and the download's \code{mime_type}, \code{bytes} and \code{state} (in \code{source_fields_json}).
+  \item Unknown fields are dropped and never stored (data minimisation).
+\end{itemize}
+
+\textbf{Evidence.} \textbf{T2}: broken records in all three types are quarantined with the exact \code{outcomes.json} codes, and bad optional fields become warnings; \textbf{T3}: all three types are parsed and deduplicated; \code{tests/engine/test_artifact.py}: \code{::test_contract_example_parses_all_three_types}, \code{::test_event_type_aliases}, \code{::test_every_type_quarantines_missing_required_fields}, \code{::test_unknown_fields_are_dropped_and_never_stored} and \code{::test_skipped_record_never_stores_raw_content}.
+
+\section{FR-4 Unified timeline}\label{sec:fr4}
+
+\textbf{Built.} UTC normalisation, deduplication and ordering in \code{engine/timeline.py} (\code{compute_fingerprint}, \code{deduplicate}, \code{sort_events}), and the timeline page \code{GET /cases/{n}/timeline} (\code{services/timeline.py::load_timeline}), which has filters and 100-row pages.
+
+\textbf{How it works.}
+\begin{itemize}
+  \item \textbf{Timestamps (D-14).} ISO-8601 with \code{Z} or an offset, or epoch seconds, is converted to UTC. A time with no zone uses the file's \code{source_timezone}, or else the record is quarantined as \code{NAIVE_TIMESTAMP} (never guessed). The original value is always kept.
+  \item \textbf{Duplicates (D-15).} The fingerprint is SHA-256 over \code{[type, utc, url]}, plus \code{filename} for downloads and \code{folder} for bookmarks (\code{artifact-and-manifest.md} \S1.6). Events of different types never collide.
+  \item \textbf{Order (D-16).} Events are sorted by UTC time, then type, then URL, then record index.
+\end{itemize}
+
+\textbf{Evidence.} \textbf{T1.1}: 16 UTC values checked across \code{Z}, \code{z}, five offsets, fractions, epoch and naive-with-zone, in ascending order; \textbf{T1.2}: naive records are quarantined; \textbf{T2}; \textbf{T3}: 14 duplicate pairs; for each type the same instant written as \code{Z}, an offset and epoch is merged; cross-type records with the same URL and instant are all kept; \code{tests/engine/test_dedupe.py}: \code{::test_same_instant_as_z_offset_and_epoch_is_a_duplicate}, \code{::test_same_url_and_time_across_types_is_not_a_duplicate}, \code{::test_bookmark_fingerprint_includes_folder} and \code{::test_timeline_order_is_time_type_url_record_index}; \code{tests/test_case_dashboard.py}: \code{::test_timeline_filters} and \code{::test_timeline_paginates_with_filters_and_d16_tie_breaks}.
+
+\section{FR-5 Keyword filters (rules, score, threshold)}\label{sec:fr5}
+
+\textbf{Built.}
+\begin{itemize}
+  \item The versioned catalogue \code{engine/rules_catalogue.json} has six rules with code, name, version, weight, event types, fields and keywords. It is seeded at startup, and existing rows are never updated (D-19).
+  \item Matching is in \code{engine/rules.py::evaluate_rules}.
+  \item The Admin's two-step threshold change is in \code{services/settings.py::ThresholdService}.
+  \item Re-running the analysis is in \code{services/analysis.py::rerun_analysis}.
+\end{itemize}
+
+\textbf{How it works.}
+\begin{itemize}
+  \item Matching is a case-insensitive substring test over each rule's chosen fields. The score is the sum of the weights of the \textbf{distinct} rules that matched. A case is \code{flagged} when score $\geq$ threshold (default 5, valid 1--50) (D-20, D-21; \code{analysis-and-report.md} \S2--3).
+  \item Every result stores the score, the threshold, the decision, the evaluated rule codes and versions, and for each match its name, version, weight, keywords and matched event IDs (D-22).
+  \item A re-run creates a new result with the current threshold and never rewrites old ones (D-23).
+  \item The UI and the report show the reasons, the recommended action and the disclaimer: \emph{``\disclaimer''}
+\end{itemize}
+
+\textbf{Evidence.} \code{results.md} \S4: rule coverage 100\% of 6 rules, FP 0/4, FN 0/4, and every fixture as expected (\cref{sec:rule-coverage,sec:confusion}); \textbf{T5.1}: an Analyst cannot change the threshold, even replaying the Admin's real token; \code{tests/test_admin_threshold.py}: \code{::test_confirm_applies_change_and_audits_old_and_new_values}, \code{::test_cancel_changes_nothing_and_is_audited}, \code{::test_expired_token_is_rejected}, \code{::test_stale_value_between_review_and_confirm_is_rejected} and \code{::test_client_flag_without_token_is_not_trusted}; \code{tests/test_case_dashboard.py::test_rerun_uses_confirmed_threshold_and_keeps_old_result}; \code{tests/engine/test_fixture_corpus.py}: \code{::test_threshold_boundary_alternate_threshold} (adverse-04 is flagged at 5 and clear at 6) and \code{::test_every_catalogue_rule_fires_across_normal_and_adverse_fixtures}; \code{tests/engine/test_rules.py}: \code{::test_score_is_sum_of_distinct_matched_rule_weights}, \code{::test_reason_text_follows_the_contract} and \code{::test_known_overmatch_limitation_is_substring_based}.
+
+\section{FR-6 Notes}\label{sec:fr6}
+
+\textbf{Built.} Case notes in \code{services/notes.py} (\code{validate_note_body}, \code{add_note}) and \code{POST /cases/{n}/notes} (D-32).
+
+\textbf{How it works.}
+\begin{itemize}
+  \item A note is plain text of 1--2,000 characters after trimming. Control characters other than newline and tab are rejected (\code{INVALID_NOTE}, 422).
+  \item Only the case owner can add a note, and notes cannot be edited or deleted.
+  \item Notes are shown escaped.
+  \item Each note is audited as \code{note.create} with \code{note_id} and \code{length}, \textbf{never the body}.
+\end{itemize}
+
+\textbf{Evidence.} \textbf{T5.2}: the Admin cannot add a note; \textbf{T-final.6}: a note survives a restart; \code{tests/test_notes.py}: \code{::test_invalid_length_is_rejected_with_422_and_text_preserved}, \code{::test_exactly_2000_characters_is_accepted}, \code{::test_control_characters_are_rejected}, \code{::test_html_and_script_payload_is_rendered_escaped}, \code{::test_note_create_is_audited_without_the_body} and \code{::test_notes_are_append_only}.
+
+\section{FR-7 Report generation}\label{sec:fr7}
+
+\textbf{Built.} A deterministic, self-contained HTML report: \code{services/report.py} (\code{build_report_data}, \code{render_report}, \code{export_report}), the template \code{web/templates/report/report.html} and the route \code{GET /cases/{n}/report} (D-33).
+
+\textbf{How it works.}
+\begin{itemize}
+  \item The report is built only from stored data, with inline CSS and no scripts. It has no generation time, request ID, exporter name or absolute path, every collection is sorted explicitly, and autoescape is on.
+  \item Its sections are those of \code{analysis-and-report.md} \S6: evidence with the hash statement, summary counts, the decision with the disclaimer, matched rules with events, the full timeline, notes and skipped records.
+  \item Its SHA-256 is stored in \code{reports} and audited as \code{report.export}. Browser print gives a PDF if needed.
+\end{itemize}
+
+\textbf{Evidence.} \textbf{T6}: two exports are byte-identical, and the SHA-256 equals the stored and audited \code{content_hash}; \textbf{T-final.6}: the hash is the same after a restart; \code{tests/test_report.py}: \code{::test_adding_a_note_changes_the_hash_and_notes_appear_oldest_first}, \code{::test_admin_threshold_change_and_rerun_changes_the_report_hash}, \code{::test_adverse_01_content_section_order_and_no_runtime_leaks}, \code{::test_bookmarks_duplicates_quarantine_and_warnings_render_in_report} and \code{::test_th13_hostile_payloads_are_escaped_and_no_scripts_or_external_refs}.
