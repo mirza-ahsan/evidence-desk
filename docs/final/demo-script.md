@@ -30,8 +30,8 @@ Session S14a (GitHub issue #70). Implements the six required demonstrations in [
    Confirm all six lines print `PASS` and exit code `0`.
    - **After verification passes, re-seed once more** (step 1 above) and restart the server so the live demo starts with a clean case register, unused seeded cases, and fresh in-memory upload rate-limit counters (10 uploads / 10 min per user).
 4. **Prepare two separate browser profiles (or one regular + one private/incognito window):**
-   - **Window A (Analyst):** signed in at <http://127.0.0.1:8000/login> as **`analyst`**, on `/cases`.
-   - **Window B (Admin — Evidence Custodian):** signed in at <http://127.0.0.1:8000/login> as **`admin`**, on `/cases`.
+   - **Window A (Analyst):** on the split-layout **Sign in** screen at <http://127.0.0.1:8000/login>, sign in as **`analyst`** to land on **Cases** (`/cases`; columns: `Case`, `Status`, `Decision`, `Manifests`; top navigation: **Cases**, **Account**).
+   - **Window B (Admin — Evidence Custodian):** sign in at <http://127.0.0.1:8000/login> as **`admin`** to land on **Cases** (`/cases`; columns: `Case`, `Owner`, `Status`, `Manifests`; top navigation: **Cases**, **Admin**, **Account**).
    - Keeping two profiles avoids repeated sign-out/sign-in during the presentation and visibly demonstrates separation of duties (D-10, D-25).
 5. **Display & terminal hygiene:**
    - Set browser zoom to **125%** so tables, badges, and SHA-256 prefixes are legible from the back row.
@@ -61,7 +61,7 @@ Session S14a (GitHub issue #70). Implements the six required demonstrations in [
 
 **What to say:**
 - "EvidenceDesk is a local FastAPI, Jinja2, and SQLite browser-forensics triage tool built for **synthetic** browser artifacts. It preserves all seven functional requirements (**FR-1** through **FR-7**) in a layered architecture: thin routes/templates, a service layer enforcing server-side RBAC and CSRF, a pure forensic engine with no database or network access, and parameterized SQLite repositories with an append-only audit log."
-- "We have two separate browser windows open to show separation of duties: **Analyst** investigates cases, uploads artifacts, writes notes, and exports reports; **Admin** acts as the evidence custodian who registers trusted manifests, governs the global score threshold, and reviews the audit log. Everything we demo runs locally on `127.0.0.1:8000` with synthetic fixtures."
+- "We have two separate browser windows open to show separation of duties: **Analyst** investigates cases, uploads artifacts, writes notes, and exports reports; **Admin** acts as the evidence custodian who registers trusted manifests, manages accounts (**Admin** → **Users**), governs the global score threshold (**Admin** → **Analysis settings**), and reviews the **Audit log**. Everything we demo runs locally on `127.0.0.1:8000` with synthetic fixtures."
 
 ---
 
@@ -101,8 +101,8 @@ Session S14a (GitHub issue #70). Implements the six required demonstrations in [
 **Ties to:** **FR-1**, **FR-2**, **FR-5** (explainable weighted keyword rules with matched evidence), **FR-6** (validated append-only analyst notes), **TA Condition C2** (live Admin-custodian vs. Analyst separation of duties).
 
 ### Exact Clicks
-1. In **Window A (Analyst)**, click **Cases** → **New case**.
-2. Enter **Case title**: `Adverse profile — credential tools` and click **Create case**. Note the server-generated `ED-...` **Case number**.
+1. In **Window A (Analyst)**, click **Cases** → **New case** (opens the **New case** dialog).
+2. Enter **Case title**: `Adverse profile — credential tools` and click **Create case**. Note the server-generated `ED-...` **Case number** on the case detail page.
 3. Switch to **Window B (Admin)**, click **Cases**, and open **Adverse profile — credential tools** (point out that Admin sees **Case details** and **Trusted manifests** only — no Evidence, Analysis, Notes, or Report sections).
 4. Under **Trusted manifests**, click **Register a manifest (.json, at most 64 KiB)**, select `tests/fixtures/manifests/adverse-01-credential-tools.manifest.json`, and click **Register manifest**.
 5. Switch back to **Window A (Analyst)** and reload the case page.
@@ -119,7 +119,7 @@ Session S14a (GitHub issue #70). Implements the six required demonstrations in [
 ### What the Audience Should See
 - Admin window shows **Case details** + **Trusted manifests** only, and `Manifest registered.` banner after submitting the manifest.
 - Analyst window shows `Triage score: 8`, `Threshold: 5`, `Decision: Flagged`, recommended action, disclaimer, and two **Matched rules** sections:
-  - `R-CRED · Credential theft tooling v1 matched mimikatz, lazagne in 2 event(s) (+5)`
+  - `R-CRED · Credential theft tooling v1 matched mimikatz, lazagne in 3 event(s) (+5)`
   - `R-EXEC · Executable or script download v1 matched .exe in 1 event(s) (+3)`
 - **Notes** lists the newly appended note with author `analyst` and UTC timestamp.
 
@@ -139,8 +139,8 @@ Session S14a (GitHub issue #70). Implements the six required demonstrations in [
 2. In **Window B (Admin)**, click **Cases**, open **Tampered artifact check**, select `tests/fixtures/manifests/adverse-01-credential-tools.manifest.json`, and click **Register manifest**.
 3. In **Window A (Analyst)**, reload the case page. Under **Evidence**, select `adverse-01-credential-tools.json`, choose `tests/fixtures/security/security-tampered.json` (which differs from `adverse-01` by exactly **one byte**), and click **Upload and verify**.
 4. Point out the red error alert and the **Rejected attempts** table showing `HASH_MISMATCH`, while the upload form remains available (rejected attempts do not consume the case's verified slot).
-5. Switch to **Window B (Admin)**, click **Audit** in the top bar:
-   - Set **Action** to `evidence.upload`, **Result** to `Failure`, and click **Filter**.
+5. Switch to **Window B (Admin)**, click **Admin** in the top navigation, then **Audit log** in the Admin sidebar:
+   - Set **Action** to `evidence.upload`, **Result** to `Failure`, and click **Filter** (use **Reset** to clear filters afterwards).
    - Click the top `evidence.upload` button to open the **Audit event** detail modal, showing `Reason: HASH_MISMATCH` and `Metadata` containing both `expected_sha256` and `actual_sha256`. Click **Close**.
 
 ### What to Say
@@ -164,9 +164,10 @@ Session S14a (GitHub issue #70). Implements the six required demonstrations in [
 **Ties to:** Server-side RBAC (**T5**, D-25), safe errors (D-31), append-only security auditing (D-30).
 
 ### Exact Clicks
-1. In **Window A (Analyst)**, point out that the top navigation shows only **Cases** (no **Settings** or **Audit** link), then type `http://127.0.0.1:8000/admin/settings` directly into the address bar and press Enter.
-2. Show the generic **403** error page (no stack trace, no internal details, no role hint).
-3. Switch to **Window B (Admin)**, click **Audit**, set **Action** to `access.denied`, **Result** to `Denied`, click **Filter**, and click the top `access.denied` button to open the **Audit event** dialog. Point out `Actor: analyst`, `Reason: FORBIDDEN`, and `Metadata` (`method`, `path: "/admin/settings"`, `required_role: "admin"`). Click **Close**.
+1. In **Window A (Analyst)**, point out that the top navigation shows only **Cases** and **Account** (no **Admin** link), then type `http://127.0.0.1:8000/admin/settings` directly into the address bar and press Enter.
+2. Show the generic **403** error page (no stack trace, no internal details, no role hint) with its **Return home** link.
+3. Switch to **Window B (Admin)**, click **Admin** → **Audit log**, set **Action** to `access.denied`, **Result** to `Denied`, click **Filter**, and click the top `access.denied` button to open the **Audit event** dialog. Point out `Actor: analyst`, `Reason: FORBIDDEN`, and `Metadata` (`method`, `path: "/admin/settings"`, `required_role: "admin"`). Click **Close**.
+4. *(Optional — 15 seconds)* Click **Users** in the Admin sidebar (`/admin/users`) to show account management: **New user**, the user accounts table (`Username`, `Role`, `Status`, `Created`, `Actions`), and the per-user actions menu (**Disable account** / **Enable account**, **Promote to Admin**, and **Reset password**).
 
 ### What to Say
 - "Hiding links in templates is never a security control. Every route enforces authorization on the server from the server-side session (**T5**, D-25). When an Analyst requests `/admin/settings` directly, FastAPI's `require_admin` dependency denies it with a generic **403** error page — never a stack trace — and writes an `access.denied` record to the append-only audit log."
@@ -177,7 +178,7 @@ Session S14a (GitHub issue #70). Implements the six required demonstrations in [
 - Window B **Audit event** modal displays `Actor: analyst`, `Action: access.denied`, `Result: denied`, `Reason: FORBIDDEN`, `Metadata: {"method":"GET","path":"/admin/settings","required_role":"admin"}`.
 
 ### Fallback If Step 4 Fails Live
-- *If Window A happened to be signed in as `admin` instead of `analyst` (shows Settings instead of 403):* click the **Sign out** icon in the top-right, sign in as `analyst`, and navigate to `http://127.0.0.1:8000/admin/settings` again.
+- *If Window A happened to be signed in as `admin` instead of `analyst` (shows **Analysis settings** instead of 403):* click the **Sign out** icon in the top-right, sign in as `analyst`, and navigate to `http://127.0.0.1:8000/admin/settings` again.
 
 ---
 
@@ -189,15 +190,15 @@ Session S14a (GitHub issue #70). Implements the six required demonstrations in [
 1. In **Window A (Analyst)**, click **Cases** → open the seeded case **Adverse profile — threshold boundary**.
 2. Under **Evidence**, select `adverse-04-threshold-boundary.json`, choose `tests/fixtures/adverse/adverse-04-threshold-boundary.json`, and click **Upload and verify**.
 3. Show **Analysis**: `Triage score: 5`, `Threshold: 5`, `Decision: Flagged` (matched `R-EXFIL` +3 and `R-ANON` +2).
-4. Switch to **Window B (Admin)** and click **Settings** in the top navigation:
+4. Switch to **Window B (Admin)** and click **Admin** → **Analysis settings**:
    - Point out `Current value: 5`.
    - Change **Proposed threshold (1–50)** to `6` and click **Review change**.
    - On the **Confirm threshold change** screen, point out `Current: 5`, `Proposed: 6`, and `Expires (UTC)` (5-minute TTL), then click **Confirm change**.
    - Confirm the green status banner `The score threshold was changed.` and `Current value: 6`.
 5. Switch to **Window A (Analyst)** on **Adverse profile — threshold boundary** and click **Re-run analysis** in the **Analysis** header.
 6. Scroll to **Results history** showing both rows: the new **Clear** result (`Threshold: 6`, `Triage score: 5`) above the preserved original **Flagged** result (`Threshold: 5`, `Triage score: 5`).
-7. Switch to **Window B (Admin)**, click **Audit**, set **Action** to `config.threshold.change`, click **Filter**, and click the top `config.threshold.change` row to show `{"new_value":6,"old_value":5}`. Click **Close**.
-8. *(Optional tidy-up after showing the audit row)* Return to **Settings**, propose `5`, click **Review change** → **Confirm change** to restore the default threshold.
+7. Switch to **Window B (Admin)**, click **Audit log** in the Admin sidebar, set **Action** to `config.threshold.change`, click **Filter**, and click the top `config.threshold.change` row to show `{"new_value":6,"old_value":5}`. Click **Close**.
+8. *(Optional tidy-up after showing the audit row)* Return to **Analysis settings**, propose `5`, click **Review change** → **Confirm change** to restore the default threshold.
 
 ### What to Say
 - "`adverse-04` sits right on the threshold boundary: `R-EXFIL` (+3) plus `R-ANON` (+2) equals **5**, so at threshold **5** it is **Flagged**."
@@ -235,7 +236,7 @@ Session S14a (GitHub issue #70). Implements the six required demonstrations in [
      Get-FileHash "$HOME\Downloads\*-report*.html" -Algorithm SHA256 | Format-Table Hash, Path -AutoSize
      ```
 4. Open one downloaded `.html` file in a browser tab and quickly scroll through sections **1–8** (`report-format: 1`, Evidence + hash-check statement, Summary counts, Triage Decision + disclaimer, Matched Rules `R-CRED` & `R-EXEC`, Full Timeline in D-16 order, Case Notes, Skipped Records). Briefly note `Ctrl+P` / `Cmd+P` → **Save as PDF**.
-5. *(If 15 seconds remain)* Switch to **Window B (Admin)** → **Audit**, filter **Action** = `report.export`, and point out the two `report.export` rows carrying the same `content_hash`.
+5. *(If 15 seconds remain)* Switch to **Window B (Admin)** → **Admin** → **Audit log**, filter **Action** = `report.export`, and point out the two `report.export` rows carrying the same `content_hash`.
 
 ### What to Say
 - "**FR-7** and **T6** require a deterministic, self-contained HTML report with inline CSS only, no `<script>` tags, and no external URLs — critical because a downloaded file opened from disk has no server CSP header (**TH-13**), so autoescaping and plain-text rendering of URLs are its XSS defence."
@@ -248,7 +249,7 @@ Session S14a (GitHub issue #70). Implements the six required demonstrations in [
 - Admin audit log records two `report.export` events with identical `content_hash`.
 
 ### Fallback If Step 6 Fails Live
-- *If the browser overwrites the first download or saves to an unexpected folder:* download from the terminal using `scripts/demo_check.py` (Step 6 prints the verified matching SHA-256 prefix) or open **Window B (Admin)** → **Audit** (`Action: report.export`) to show the two server-computed `content_hash` digests are identical.
+- *If the browser overwrites the first download or saves to an unexpected folder:* download from the terminal using `scripts/demo_check.py` (Step 6 prints the verified matching SHA-256 prefix) or open **Window B (Admin)** → **Admin** → **Audit log** (`Action: report.export`) to show the two server-computed `content_hash` digests are identical.
 
 ---
 

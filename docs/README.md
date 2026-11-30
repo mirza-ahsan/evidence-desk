@@ -12,7 +12,7 @@ Start here:
 - [`security/`](security/): the security design (graded deliverable).
   - [`architecture.md`](security/architecture.md): the five layers and how they interact.
   - [`dfd.md`](security/dfd.md): level-1 data-flow diagram with entities, processes, stores, trust boundaries and flows F1–F34.
-  - [`threat-model.md`](security/threat-model.md): 21 STRIDE threats mapped to controls and tests, the manifest trust model, secrets and residual risks.
+  - [`threat-model.md`](security/threat-model.md): 28 STRIDE threats mapped to controls and tests, the manifest trust model, secrets and residual risks.
 - [`testing/`](testing/): evaluation (graded deliverable).
   - [`test-plan.md`](testing/test-plan.md): strategy, FR → test traceability, metric definitions and how to reproduce.
   - [`results.md`](testing/results.md): generated results (T1–T6, T-final, pass rate, coverage, rule coverage, FP/FN, latency).
