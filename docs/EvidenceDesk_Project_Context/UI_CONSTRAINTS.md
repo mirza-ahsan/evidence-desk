@@ -24,4 +24,4 @@
 
 ## Sign-in page
 
-Sign-in is the only screen with a brand panel and workflow tiles. The compact form stays in view on small screens. Other pages keep the flat, compact layout.
+Sign-in is the only screen with a brand panel and a workflow strip. The page background carries a thin diagonal line texture drawn from the content color. Panels are borderless; the showcase area is transparent so the page texture shows behind it. Each workflow step is a rounded tile with the icon above its label. No connector lines, separator glyphs, or tinted panels. The compact form stays in view on small screens. Other pages keep the flat, compact layout.
