@@ -72,7 +72,7 @@ Threat IDs are those of `docs/security/threat-model.md`.
 | `tests/test_report.py` | Report escaping, no scripts or remote content, owner-only access | TH-13 |
 | `tests/mandatory/test_t5_access_roles.py` | T5.1 Analyst denied every Admin route in `ADMIN_ROUTES`; T5.2 Admin denied every owner route. `/admin/users*` is excluded from T5.1's list | TH-01, TH-02 |
 | `tests/test_audit_allowlist.py` | Per-action metadata allowlist, including `user.username_change` (`new_username` only) and the other `user.*` actions | TH-15, TH-25 |
-| `tests/test_account_management.py` (pending PR) | Admin password reset, promote, disable/enable, self-disable, session revocation, self-service password and username change | TH-22, TH-23, TH-24, TH-25, TH-26, TH-27, TH-28 |
+| `tests/test_account_management.py` | Admin password reset, promote, disable/enable, self-disable, session revocation, self-service password and username change | TH-22, TH-23, TH-24, TH-25, TH-26, TH-27, TH-28 |
 
 ## 5. Fixtures
 

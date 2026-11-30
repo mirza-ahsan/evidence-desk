@@ -24,6 +24,13 @@ Legend: **O** = Analyst who owns the case, **A** = Admin, **U** = any signed-in 
 | GET `/admin/settings` | A | Show the current threshold and a form to propose a new value | S08 |
 | POST `/admin/settings/threshold/review` | A | Validate the proposed value and render the confirmation page with a signed token | S08 |
 | POST `/admin/settings/threshold/confirm` | A | Fields: `token`, `decision=confirm\|cancel`. On confirm, apply and audit. | S08 |
+| GET `/admin/users`, POST `/admin/users` | A | List accounts; create one (`username`, `role`, `password`, `confirm_password`). Audited `user.create`. Added after the approved scope (change record 2026-11-30). | #88 |
+| POST `/admin/users/{id}/disable`, `/enable` | A | Disable (revokes the user's sessions; an Admin cannot disable themselves) or re-enable. Audited `user.disable` / `user.enable`. | #88 |
+| POST `/admin/users/{id}/password` | A | Reset another user's password (`password`, `confirm_password`) and revoke their sessions. Audited `user.password_reset`. | #88 |
+| POST `/admin/users/{id}/promote` | A | Promote an active Analyst to Admin (`confirm=yes`) and revoke their sessions. Audited `user.promote`. | #88 |
+| GET `/account`, GET `/account/password` | U | Account settings page | #88 |
+| POST `/account/password` | U | Change own password (`current_password`, `new_password`, `confirm_password`); revokes every session. Audited `user.password_change`. | #88 |
+| POST `/account/username` | U | Change own username (`username`, `current_password`); a taken name gives `409 CONFLICT`. Audited `user.username_change`. | #88 |
 | GET `/admin/users` | A | List accounts with role, status and creation date; create-account form. | — |
 | POST `/admin/users` | A | Fields: `username`, `role`, `password`, `confirm_password`. Create an account; audit `user.create` with the Admin as actor. | — |
 | POST `/admin/users/{user_id}/disable` | A | Disable an account, revoke its sessions, audit `user.disable`. An Admin cannot disable their own account (`400 VALIDATION_FAILED`). | — |
