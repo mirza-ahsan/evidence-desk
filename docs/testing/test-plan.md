@@ -63,13 +63,16 @@ Threat IDs are those of `docs/security/threat-model.md`.
 
 | File | What it covers | Threats |
 |---|---|---|
-| `tests/security/test_route_matrix.py` | Every installed route × anonymous, owner, other Analyst and Admin; one audit row per denial; every POST without CSRF; anonymous requests not audited; Admin header view keeps notes out | TH-01, TH-02, TH-03, TH-04, TH-10, TH-14, TH-19 |
+| `tests/security/test_route_matrix.py` | Every installed route × anonymous, owner, other Analyst and Admin; one audit row per denial; every POST without CSRF; anonymous requests not audited; Admin header view keeps notes out. Includes `/admin/users*` and `/account*` | TH-01, TH-02, TH-03, TH-04, TH-10, TH-14, TH-19, TH-22, TH-23, TH-24, TH-25, TH-26, TH-27 |
 | `tests/security/test_upload_abuse.py` | Size limit at, and one byte over, 2 MiB; multipart guard; empty, non-UTF-8, deeply nested, huge-integer and NaN input; wrong extension; path-like filenames; repeated upload; foreign or non-numeric manifest ID; upload rate limit | TH-07, TH-08, TH-10, TH-20 |
 | `tests/security/test_redaction.py` | Passwords, tokens, cookies, artifact URLs and note bodies stay out of audit rows and logs | TH-15 |
 | `tests/security/test_safe_errors.py` | Every error code through HTTP with a fixed message; unhandled database error gives a generic 500 with security headers | TH-04, TH-08, TH-14, TH-16, TH-20 |
-| `tests/test_rate_limit.py`, `tests/test_login_enumeration.py` | Login limiter; constant-cost login for unknown users | TH-05, TH-06 |
-| `tests/test_session_tokens.py`, `tests/test_auth.py` | HMAC-stored sessions; secret rotation; hardened cookie; append-only audit table | TH-17, TH-18 |
+| `tests/test_rate_limit.py`, `tests/test_login_enumeration.py` | Login limiter; constant-cost login for unknown users. Does **not** cover `/account/password` or `/account/username` (TH-24) | TH-05, TH-06 |
+| `tests/test_session_tokens.py`, `tests/test_auth.py` | HMAC-stored sessions; secret rotation; hardened cookie; append-only audit table | TH-17, TH-18, TH-25 |
 | `tests/test_report.py` | Report escaping, no scripts or remote content, owner-only access | TH-13 |
+| `tests/mandatory/test_t5_access_roles.py` | T5.1 Analyst denied every Admin route in `ADMIN_ROUTES`; T5.2 Admin denied every owner route. `/admin/users*` is excluded from T5.1's list | TH-01, TH-02 |
+| `tests/test_audit_allowlist.py` | Per-action metadata allowlist, including `user.username_change` (`new_username` only) and the other `user.*` actions | TH-15, TH-25 |
+| `tests/test_account_management.py` (pending PR) | Admin password reset, promote, disable/enable, self-disable, session revocation, self-service password and username change | TH-22, TH-23, TH-24, TH-25, TH-26, TH-27, TH-28 |
 
 ## 5. Fixtures
 

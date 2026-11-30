@@ -81,16 +81,16 @@ flowchart LR
 
 | ID | Entity | Description |
 |---|---|---|
-| E1 | Admin | Signed-in user with role `admin`. Acts as **evidence custodian**: registers trusted manifests for a case, sets the score threshold and reads the audit log. Sees the case list and case header for every case, but cannot upload evidence, add notes, or view timelines or reports (D-10, D-25). |
-| E2 | Analyst | Signed-in user with role `analyst`. Creates cases and, for **their own** cases only, uploads the artifact, re-runs analysis, adds notes and exports the report (D-11, D-25). |
+| E1 | Admin | Signed-in user with role `admin`. Acts as **evidence custodian**: registers trusted manifests for a case, sets the score threshold and reads the audit log. Manages accounts on `/admin/users` (create, disable, enable, reset password, promote). Sees the case list and case header for every case, but cannot upload evidence, add notes, or view timelines or reports (D-10, D-25). |
+| E2 | Analyst | Signed-in user with role `analyst`. Creates cases and, for **their own** cases only, uploads the artifact, re-runs analysis, adds notes and exports the report (D-11, D-25). Any signed-in user (Admin or Analyst) can change their own username and password on `/account`. |
 | E3 | Fixture custodian | The trusted preparation step `scripts/make_fixtures.py`. It writes each synthetic artifact and computes its SHA-256 into a manifest under `tests/fixtures/manifests/` (D-34). It never talks to the running app. |
-| E4 | Operator CLI | A person with a shell on the host who runs `evidence-desk` (`src/evidence_desk/cli.py`): `init` / `init --rotate-secret`, `init-db`, `create-user` and `register-manifest`. This person can also read and write `var/` and `.env` directly. |
+| E4 | Operator CLI | A person with a shell on the host who runs `evidence-desk` (`src/evidence_desk/cli.py`): `init` / `init --rotate-secret`, `init-db`, `create-user`, `disable-user`, `enable-user`, `set-password` and `register-manifest`. This person can also read and write `var/` and `.env` directly. |
 
 ## Processes
 
 | ID | Process | What it does | Code |
 |---|---|---|---|
-| P1 | Authentication / RBAC | Signs users in and out, resolves the session cookie, checks role and case ownership, checks CSRF on every POST and applies the login rate limit. Every request from E1 or E2 passes P1 before any other process. Denials return a generic 401, 403, 404 or 429 and are audited. | `services/auth.py`; guards in `api/deps.py` (`require_user`, `require_admin`, `require_analyst`, `load_case_for_owner`, `load_case_for_view`, `require_csrf`); `web/routes/auth.py`; `core/rate_limit.py`; `web/middleware.py` |
+| P1 | Authentication / RBAC | Signs users in and out, resolves the session cookie, checks role and case ownership, checks CSRF on every POST and applies the login rate limit. Also owns account management: create, disable, enable, password reset, self-service password and username change, and promote (`services/auth.py`). Disable, reset, password change and promote revoke every session for the target user. Every request from E1 or E2 passes P1 before any other process. Denials return a generic 401, 403, 404 or 429 and are audited. | `services/auth.py`; guards in `api/deps.py` (`require_user`, `require_admin`, `require_analyst`, `load_case_for_owner`, `load_case_for_view`, `require_csrf`); `web/routes/{auth,users}.py`; `core/rate_limit.py`; `web/middleware.py` |
 | P2 | Intake validation | Validates every user-supplied input before it is stored: case titles, notes, manifest files, and the artifact upload's extension, size and chosen `manifest_id`. Streams the upload into a size-capped temporary file. | `services/cases.py`, `services/manifests.py`, `services/intake.py` (intake steps 1–3), `services/notes.py`; `web/middleware.py::EvidenceUploadLimitMiddleware` |
 | P3 | Hash verification | Computes SHA-256 over the raw uploaded bytes **before anything parses them** and compares it in constant time with the expected digest of the manifest the Analyst chose. On a mismatch it rejects and audits the upload, and the bytes never reach P4 (D-12). | `services/intake.py::IntakeService._spool` (SHA-256 computed while streaming the upload) and the constant-time comparison in `IntakeService._run` |
 | P4 | Parse / normalize | Parses artifact format v1, quarantines bad records, converts timestamps to UTC while keeping the original value, removes exact duplicates and stores everything in one transaction (D-09, D-14, D-15, D-17). | `engine/artifact.py`, `engine/timeline.py`, `engine/pipeline.py`; one-transaction persistence in `services/intake.py` |
@@ -120,12 +120,12 @@ D2, D3 and D4 are tables in the same SQLite file, `var/evidence-desk.sqlite3`. T
 
 | ID | From → To | Data | Boundary | Status |
 |---|---|---|---|---|
-| F1 | E2 ↔ P1 | Analyst browser traffic. Requests carry the login form (username, password), the `ed_session` cookie, the `ed_csrf` cookie and the matching form token. Responses set the HttpOnly session cookie and return generic error pages. | TB1 | implemented |
-| F2 | E1 ↔ P1 | Admin browser traffic, the same as F1. | TB1 | implemented |
-| F3 | E4 → P1 | `evidence-desk create-user`: username, role, and a password read with `getpass` (never a command-line argument). | TB3 | implemented |
-| F4 | P1 ↔ D2 | User lookup by username, Argon2id hash check, and session insert, resolve and revoke by HMAC token hash. Also the ownership-filtered case lookup (`repositories/cases.py::find_case`). | TB2 | implemented |
+| F1 | E2 ↔ P1 | Analyst browser traffic. Requests carry the login form (username, password), the `ed_session` cookie, the `ed_csrf` cookie and the matching form token, and the self-service account POSTs (`/account/username`, `/account/password`). Responses set the HttpOnly session cookie and return generic error pages. | TB1 | implemented |
+| F2 | E1 ↔ P1 | Admin browser traffic, the same as F1, plus `/admin/users*` (create, disable, enable, password reset, promote). | TB1 | implemented |
+| F3 | E4 → P1 | `evidence-desk create-user`, `disable-user`, `enable-user` and `set-password`: username, role, and a password read with `getpass` (never a command-line argument). | TB3 | implemented |
+| F4 | P1 ↔ D2 | User lookup by username, Argon2id hash check, and session insert, resolve and revoke by HMAC token hash, including `revoke_all_for_user` on disable, password reset, password change and promote. User-row updates for `is_active`, `password_hash`, `username` and `role`. Also the ownership-filtered case lookup (`repositories/cases.py::find_case`). | TB2 | implemented |
 | F5 | D3 → P1 | Secret key loaded from the environment or `.env` at startup. Startup refuses a missing or default key outside `test` (D-27). | TB2 | implemented |
-| F6 | P1 → D4 | Audit entries `auth.login`, `auth.logout`, `auth.rate_limited`, `access.denied` and `user.create`. | TB2 | implemented |
+| F6 | P1 → D4 | Audit entries `auth.login`, `auth.logout`, `auth.rate_limited`, `access.denied`, `user.create`, `user.disable`, `user.enable`, `user.password_reset`, `user.password_change`, `user.username_change` and `user.promote`. | TB2 | implemented |
 | F7 | E3 ⇢ E1 | The trusted manifest file (`<id>.manifest.json`) handed to the custodian outside the app. | TB3 (off-system) | implemented |
 | F8 | E3 ⇢ E2 | The artifact file (`<id>.json`) handed to the Analyst outside the app, on a path separate from F7. | TB3 (off-system) | implemented |
 | F9 | P1 → P2 | Authorised input forwarded for validation: case title (Analyst), note body (case owner), manifest file (Admin), and the artifact upload with the chosen `manifest_id` (case owner). | — (in process) | implemented |

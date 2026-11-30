@@ -12,7 +12,7 @@ flowchart TB
     operator["Operator shell (evidence-desk CLI)"]
 
     subgraph L1["Layer 1: Jinja2 UI"]
-        templates["web/templates/*.html<br/>autoescaped Jinja2"]
+        templates["web/templates/{auth,account,admin,cases}/*.html<br/>autoescaped Jinja2"]
         static["web/static/<br/>app.css, theme.js, audit.js, case-form.js"]
     end
 
@@ -56,7 +56,7 @@ flowchart TB
     repos --> db
     db --> sqlite
     services -- "intake writes files" --> uploads
-    operator -- "init, init-db, create-user, register-manifest" --> services
+    operator -- "init, init-db, create-user, disable-user,<br/>enable-user, set-password, register-manifest" --> services
     generator -- "deterministic bytes and SHA-256 manifests" --> fixtures
     fixtures -- "inputs and expected outcomes" --> tests
     tests -- "unit tests" --> engine
@@ -65,9 +65,9 @@ flowchart TB
 
 ## Layers
 
-**Layer 1: Jinja2 UI.** Server-rendered pages in `src/evidence_desk/web/templates/` (`base.html`, `auth/`, `cases/`, `admin/`, `error.html`) and the project's own CSS and small scripts in `src/evidence_desk/web/static/`. `web/templating.py::render` adds the CSRF token, the current user and the theme to every template. Starlette's `Jinja2Templates` turns on autoescaping for `.html` templates, and no template uses `|safe`. The UI contains no security decisions: hiding a button is never the access control (D-25).
+**Layer 1: Jinja2 UI.** Server-rendered pages in `src/evidence_desk/web/templates/` (`base.html`, `auth/`, `account/`, `cases/`, `admin/` including `users.html`, `error.html`) and the project's own CSS and small scripts in `src/evidence_desk/web/static/`. `web/templating.py::render` adds the CSRF token, the current user and the theme to every template. Starlette's `Jinja2Templates` turns on autoescaping for `.html` templates, and no template uses `|safe`. The UI contains no security decisions: hiding a button is never the access control (D-25).
 
-**Layer 2: FastAPI service layer.** `src/evidence_desk/main.py::create_app` wires the app together. The middleware in `web/middleware.py` assigns a request ID, sets security headers (CSP, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`) and issues the double-submit CSRF cookie. Routes in `web/routes/{auth,cases,admin}.py` and `api/routes/{health,me}.py` stay thin. They depend on the guards in `api/deps.py` (`require_user`, `require_admin`, `require_csrf`, `deny_access`) and call business rules in `services/` (`auth.py`, `cases.py`, `manifests.py`, `rules.py`). Cross-cutting code lives in `core/`: settings and the required secret key (`config.py`, `envfile.py`), Argon2id and HMAC token helpers (`security.py`), stable error codes and the safe exception handlers (`errors.py`), UTC time (`time.py`) and request logging (`logging.py`). `core/rate_limit.py` holds the in-memory login and upload limiters and `core/security_headers.py` the browser security headers. The other services are `intake.py` (evidence intake), `analysis.py` (panel and re-run), `timeline.py` (filters and paging), `notes.py`, `settings.py` (confirmed threshold change), `report.py` (deterministic export) and `maintenance.py` (backup, restore, demo seeding).
+**Layer 2: FastAPI service layer.** `src/evidence_desk/main.py::create_app` wires the app together. The middleware in `web/middleware.py` assigns a request ID, sets security headers (CSP, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`) and issues the double-submit CSRF cookie. Routes in `web/routes/{auth,users,cases,admin}.py` and `api/routes/{health,me}.py` stay thin. They depend on the guards in `api/deps.py` (`require_user`, `require_admin`, `require_csrf`, `deny_access`) and call business rules in `services/` (`auth.py`, `cases.py`, `manifests.py`, `rules.py`). Account management (create, disable, enable, password reset, self-service password and username change, promote) is in `services/auth.py` and `web/routes/users.py`. Cross-cutting code lives in `core/`: settings and the required secret key (`config.py`, `envfile.py`), Argon2id and HMAC token helpers (`security.py`), stable error codes and the safe exception handlers (`errors.py`), UTC time (`time.py`) and request logging (`logging.py`). `core/rate_limit.py` holds the in-memory login and upload limiters and `core/security_headers.py` the browser security headers. The other services are `intake.py` (evidence intake), `analysis.py` (panel and re-run), `timeline.py` (filters and paging), `notes.py`, `settings.py` (confirmed threshold change), `report.py` (deterministic export) and `maintenance.py` (backup, restore, demo seeding).
 
 **Layer 3: Engine.** `src/evidence_desk/engine/` contains pure functions with no database or HTTP access: SHA-256 hashing (`hashing.py`), manifest parsing (`manifest.py`), the artifact format v1 parser with quarantine and field warnings (`artifact.py`), UTC normalisation, timeline order and deduplication (`timeline.py`), keyword rules (`rules.py`) and the versioned rule catalogue (`catalogue.py`, `rules_catalogue.json`). `engine/pipeline.py::run_pipeline` chains parsing, deduplication and scoring. Services hand the engine bytes or values and store what it returns, so every forensic rule can be tested without a server.
 
