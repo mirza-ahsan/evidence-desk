@@ -6,7 +6,7 @@
     {% if theme %}<meta name="color-scheme" content="{{ theme }}">{% endif %}
     <title>{% block title %}{{ app_name }}{% endblock %}</title>
     <script src="{{ url_for('static', path='theme.js') }}?v=3"></script>
-    <link rel="stylesheet" href="{{ url_for('static', path='app.css') }}?v=44">
+    <link rel="stylesheet" href="{{ url_for('static', path='app.css') }}?v=58">
     {% block scripts %}{% endblock %}
   </head>
 {% macro theme_picker() -%}
